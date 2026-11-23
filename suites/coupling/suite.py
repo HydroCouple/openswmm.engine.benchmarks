@@ -42,6 +42,31 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+def find_engine_libraries(native, extra_dirs=None):
+    """The v6 engine shared library, wherever this platform's build put it.
+
+    Windows CI copies openswmm.engine.dll beside the CLIs in bin/Release, but
+    Linux leaves libopenswmm.engine.so in build/src/engine. Searching only
+    bin/Release made every synthetic event UNAVAILABLE on Linux (Nightly
+    2026-11-22: 3 coupling cells on Linux against 29 on Windows). Search the
+    harness's own library directories after the native-bin directory; the
+    first directory that holds a match wins.
+    """
+    dirs = [Path(native)] + [Path(d) for d in (engines.DYLIB_DIRS if extra_dirs is None else extra_dirs)]
+    seen, found = set(), []
+    for d in dirs:
+        for pattern in ('*openswmm.engine*.dylib', '*openswmm.engine*.so', '*openswmm.engine*.dll'):
+            for lib in sorted(d.glob(pattern)):
+                key = lib.resolve()
+                if key in seen:
+                    continue
+                seen.add(key)
+                found.append(lib)
+        if found:
+            return found
+    return found
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -118,9 +143,7 @@ def run(argv=None):
             capped_over_uncapped=ratio, values=fine, note='Anti-choking check; not mesh convergence.'))
 
     if not args.skip_unsteady:
-        libraries = ([args.library.resolve()] if args.library else
-                     sorted(native.glob('*openswmm.engine*.dylib')) +
-                     sorted(native.glob('*openswmm.engine*.so')) + sorted(native.glob('*openswmm.engine*.dll')))
+        libraries = ([args.library.resolve()] if args.library else find_engine_libraries(native))
         if not libraries:
             scoring.save_cell(out/'scores.json', envelope, dict(case='synthetic-events', solver='cpu',
                 reference_class='self_consistency', verdict='UNAVAILABLE', note='Native engine shared library missing'))
