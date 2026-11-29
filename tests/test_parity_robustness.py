@@ -198,6 +198,74 @@ def test_successful_run_reports_produced_output(case, tmp_path, monkeypatch):
     assert info["ok"] is True and info["produced_output"] is True
 
 
+DIVERGED_REPORT = """\
+  **************************
+  Flow Routing Continuity            hectare-m
+  **************************        ---------
+  External Outflow .........           inf
+  Final Stored Volume ......     -nan(ind)
+  Continuity Error (%) .....     -nan(ind)
+"""
+
+
+def test_diverged_run_that_exits_zero_is_not_ok(case, tmp_path, monkeypatch):
+    """Engine issue #218: legacy and EPA SWMM 5.2.4 exit 0 with a readable
+    .out after the routing blew up, and say so only as non-finite continuity.
+    That graded PASS, as a reference, against an engine that stopped."""
+    def fake_run(exe, inp, rpt, out, **kw):
+        Path(rpt).write_text(DIVERGED_REPORT, encoding="utf-8")
+        write_out(Path(out))
+        return {"ok": True, "launched": True, "returncode": 0,
+                "wall": 0.1, "stderr": ""}
+
+    monkeypatch.setattr(suite.runner, "run", fake_run)
+    engine = type("E", (), {"exe": Path("engine"), "id": "swmm-5.3.0"})()
+    info = suite._run_case(case, engine, tmp_path / "run", timeout=10)
+    assert info["ok"] is False and info["produced_output"] is False
+    assert info["report_errors"] == [
+        "DIVERGED: the report's Flow Routing Continuity continuity error is nan"]
+    assert info["stderr"].startswith("DIVERGED:")
+
+
+@pytest.mark.parametrize("documented, verdicts, code", [
+    (True, ["XFAIL", "XFAIL", "XFAIL"], 0),
+    (False, ["ERROR", "ERROR", "UNAVAILABLE"], 1),
+])
+def test_divergence_that_only_v6_reports_grades_as_documented(
+        case, tmp_path, monkeypatch, documented, verdicts, code):
+    """allow-ponding-low-ce-hydraulics: v6 stops with ERROR 14, legacy runs on
+    to nan. Undocumented, both runs gate, not just v6's; documented, both are
+    the expected outcome and the case no longer reddens the nightly."""
+    from types import SimpleNamespace
+    from harness import scoring
+
+    if documented:
+        case.meta["expected_failures"] = [
+            {"engine": "v6", "reason": "stops", "report_error": "ERROR 14"},
+            {"engine": "legacy", "reason": "runs on", "report_error": "DIVERGED:"}]
+    monkeypatch.setattr(suite, "RESULTS", tmp_path / "runs")
+    pair = SimpleNamespace(a="legacy", b="v6", rtol=1e-9, atol=1e-12, gate="fail")
+    reg = SimpleNamespace(active_comparisons=lambda: [pair])
+    resolved = {eid: SimpleNamespace(id=eid) for eid in ("legacy", "v6")}
+    errors = {"legacy": "DIVERGED: the report's Flow Routing Continuity "
+                        "continuity error is nan",
+              "v6": "ERROR 14: the routing solution diverged at node '232243'"}
+
+    def fake_run(case, engine, out_dir, *args):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        return {"ok": False, "launched": True, "produced_output": False,
+                "out": out_dir / "model.out",
+                "returncode": 0 if engine.id == "legacy" else 14,
+                "stderr": errors[engine.id], "report_errors": [errors[engine.id]]}
+
+    monkeypatch.setattr(suite, "_run_case", fake_run)
+    envelope = scoring.new_envelope("parity", "sha")
+    suite._sweep_case(case, resolved, reg, tmp_path / "scores.json", envelope,
+                      10, suite._Reclaimer(keep="none"))
+    assert [c["verdict"] for c in envelope["cells"]] == verdicts
+    assert scoring.exit_code(envelope) == code
+
+
 def test_run_uses_the_seeded_model_and_run_dir_as_cwd(case, tmp_path,
                                                       monkeypatch):
     """The model handed to the engine must be the seeded copy, and cwd must be

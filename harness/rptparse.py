@@ -14,6 +14,7 @@ quality continuity + LID performance (Appendix A gaps 4–5).
 """
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 
@@ -46,6 +47,49 @@ _CONTINUITY: list[tuple[str, str]] = [
 ]
 
 
+#: How C runtimes print a non-finite double: glibc and macOS write ``nan``,
+#: ``-nan``, ``inf`` and ``-inf``; the Microsoft runtime writes ``-nan(ind)``
+#: and, in older versions, ``1.#IND``, ``1.#INF`` and ``1.#QNAN``.
+_NONFINITE = re.compile(
+    r"^(?P<sign>[-+]?)(?:(?P<nan>nan(?:\(\w*\))?|1\.#(?:ind|qnan|snan)\d*)"
+    r"|(?P<inf>inf(?:inity)?|1\.#inf\d*))$", re.I)
+
+
+def report_number(token: str) -> float | None:
+    """A report's printed number, non-finite spellings included.
+
+    ``None`` when the token is not a number at all, such as the bare ``-``
+    SWMM prints for an undefined value. A diverged run prints ``nan`` or
+    ``inf`` (``-nan(ind)`` on Windows), which must read as the non-finite
+    value it is: dropping it would make a blown-up run look like one that had
+    nothing to report.
+    """
+    try:
+        return float(token)
+    except ValueError:
+        pass
+    m = _NONFINITE.match(token)
+    if not m:
+        return None
+    if m.group("nan"):
+        return float("nan")
+    return float("-inf") if m.group("sign") == "-" else float("inf")
+
+
+def nonfinite_continuity(parsed: dict) -> list[tuple[str, float]]:
+    """The continuity errors in a :func:`parse` result that are not finite.
+
+    A run whose mass balance is ``nan`` or ``inf`` diverged, whatever its exit
+    status: its results are not a usable reference for anything.
+    """
+    found = [(label, parsed[key]) for label, key in _CONTINUITY
+             if isinstance(parsed.get(key), float) and not math.isfinite(parsed[key])]
+    found += [(f"Quality Routing ({name})", value)
+              for name, value in (parsed.get("quality_err") or {}).items()
+              if not math.isfinite(value)]
+    return found
+
+
 def parse(path: str | Path) -> dict:
     """Global continuity / stability metrics from a ``.rpt`` (any engine).
 
@@ -60,16 +104,16 @@ def parse(path: str | Path) -> dict:
 
     for label, key in _CONTINUITY:
         m = re.search(re.escape(label)
-                      + r".*?Continuity Error \(%\)\s*\.+\s*([-\d.]+)",
+                      + r".*?Continuity Error \(%\)\s*\.+\s*(\S+)",
                       text, re.S)
         if m:
-            try:
-                out[key] = float(m.group(1))
-            except ValueError:
-                # SWMM writes a bare '-' when the value is undefined (e.g. no
-                # runoff at all). Absent is the honest representation; 0.0
-                # would read as "perfect continuity".
-                pass
+            # SWMM writes a bare '-' when the value is undefined (e.g. no
+            # runoff at all); report_number() returns None for it. Absent is
+            # the honest representation; 0.0 would read as "perfect
+            # continuity". A non-finite value is kept: it marks a diverged run.
+            value = report_number(m.group(1))
+            if value is not None:
+                out[key] = value
 
     for pat, key, cast in _SCALARS:
         m = re.search(pat, text, re.S)
@@ -95,7 +139,10 @@ def parse(path: str | Path) -> dict:
     q = quality_continuity(text)
     if q:
         out["quality_err"] = q
-        out["worst_quality_err"] = max(abs(v) for v in q.values())
+        # A non-finite error must win; max() over a NaN depends on its position.
+        bad = [v for v in q.values() if not math.isfinite(v)]
+        out["worst_quality_err"] = (abs(bad[0]) if bad
+                                    else max(abs(v) for v in q.values()))
 
     out["errors"] = errors(text)
     out["had_error"] = bool(out["errors"])
@@ -136,9 +183,8 @@ def continuity_rows(text: str) -> dict[tuple[str, str, str], float]:
         if table == "Runoff Quantity Continuity" and label == "Initial Storage":
             label = "Initial LID Storage"
         for col, token in enumerate(match.group(2).split()):
-            try:
-                value = float(token)
-            except ValueError:
+            value = report_number(token)
+            if value is None:
                 continue
             name = columns[col] if col < len(columns) else str(col)
             rows[(table, label, name)] = value

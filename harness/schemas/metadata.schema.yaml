@@ -144,7 +144,11 @@ properties:
         issue: {type: string}
         report_error:
           type: string
-          description: Exact diagnostic substring for an expected input rejection.
+          description: >-
+            Exact diagnostic substring for an expected input rejection or run
+            failure: an ERROR line of the engine's report, or the harness's own
+            "DIVERGED: ..." line for a run whose report shows non-finite
+            continuity.
 
   data_files:
     type: array

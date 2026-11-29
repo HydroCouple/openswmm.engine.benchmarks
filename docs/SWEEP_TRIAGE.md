@@ -1111,3 +1111,35 @@ readability-only count of 66 one-sided rejections was not confirmed.
 The 17 explicit shape exceptions above do not exhaust one-sided rejections.
 The regular suite's expected-rejection matcher requires an ERROR message;
 a warning alone cannot satisfy it.
+
+## F26 — a run that diverges and exits 0 is not a reference · **FIXED** (engine #218)
+
+`allow-ponding-low-ce-hydraulics` diverges at node 232243 after about 0.58 h
+in every engine (fixed 300 s DYNWAVE step, `ALLOW_PONDING YES`,
+`INERTIAL_DAMPING PARTIAL`). OpenSWMM v6 stops with ERROR 14. Legacy 5.3.0
+and EPA SWMM 5.2.4 run on and exit 0. Their reports have infinite outflow and
+flooding and a `nan` flow-routing continuity error, printed `-nan(ind)` on
+Windows. The harness graded legacy PASS and v6 ERROR, so the nightly was red
+for the one engine that said what happened.
+
+Two harness faults combined. `rptparse` read a continuity error as
+`[-\d.]+`, so `-nan(ind)` matched only its `-` and `nan` did not match at
+all. The diverged run's error then looked absent, which is SWMM's `-` for
+"undefined". And the parity suite accepted any run that exited 0 and wrote a
+readable `.out`.
+
+Now `rptparse.report_number()` reads `nan`, `inf`, `-nan(ind)` and MSVC's
+`1.#IND`/`1.#INF`, and a bare `-` is still absent.
+`rptparse.nonfinite_continuity()` lists the quantity and quality continuity
+errors that are not finite. `_run_case` records each one as the run's own
+fatal diagnostic, `DIVERGED: the report's <table> continuity error is nan`.
+Such a run therefore fails like a rejected one and never supplies a reference.
+The case records all three outcomes in `expected_failures`: `ERROR 14` for
+`openswmm-v6`, and `DIVERGED:` for `swmm-5.3.0` and `swmm-5.2.4`. Its run and
+pair cells grade XFAIL. If legacy ever stops diverging, its cell grades XPASS
+and gates.
+
+Of the 662 stored reference reports, this case's is the only one whose
+continuity is non-finite under the new parser. No other case changes grade.
+Whether legacy 5.3.0 itself should stop on a non-finite head, as v6 does, is
+an engine decision tracked in the engine issue.
