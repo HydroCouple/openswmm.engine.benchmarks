@@ -356,6 +356,16 @@ def _run_case(case: corpus.Case, engine: engines.Engine, out_dir: Path,
     parsed = rptparse.parse(rpt)
     info["report_errors"] = [s for s in parsed.get("errors", [])
                              if s.startswith("ERROR")]
+    # A run whose mass balance is nan or inf diverged, even when the engine
+    # exited 0 and wrote a readable .out: legacy and EPA SWMM 5.2.4 run on
+    # through a blow-up and report it only as non-finite continuity, which
+    # graded such a run PASS and so the engine that stopped with an error
+    # looked like the failure (engine issue #218). Record it as the run's own
+    # fatal diagnostic, so it fails like one and can be documented in
+    # `expected_failures.report_error` like one ("DIVERGED:").
+    info["report_errors"] += [
+        f"DIVERGED: the report's {label} continuity error is {value}"
+        for label, value in rptparse.nonfinite_continuity(parsed)]
     info.update({k: v for k, v in parsed.items()
                  if k in ("runoff_err", "routing_err", "groundwater_err",
                           "worst_quality_err", "pct_not_converging",

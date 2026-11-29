@@ -180,6 +180,57 @@ def test_undefined_continuity_dash_is_omitted_not_zero(tmp_path):
     assert got["routing_err"] == -0.500
 
 
+@pytest.mark.parametrize("token, expected", [
+    ("-4.052", -4.052), ("-", None), ("abc", None),
+    ("nan", "nan"), ("-nan", "nan"), ("-nan(ind)", "nan"), ("1.#IND", "nan"),
+    ("-1.#IND", "nan"), ("1.#QNAN", "nan"),
+    ("inf", float("inf")), ("-inf", float("-inf")), ("1.#INF", float("inf")),
+    ("-1.#INF00", float("-inf")),
+])
+def test_report_number_reads_every_nonfinite_spelling(token, expected):
+    """glibc and macOS print nan/inf; the Microsoft runtime prints -nan(ind)
+    and, in older versions, 1.#IND and 1.#INF."""
+    import math
+    got = rptparse.report_number(token)
+    if expected == "nan":
+        assert got is not None and math.isnan(got)
+    else:
+        assert got == expected
+
+
+@pytest.mark.parametrize("token", ["-nan(ind)", "nan", "inf"])
+def test_diverged_continuity_is_kept_not_dropped(tmp_path, token):
+    """Engine issue #218: legacy and EPA SWMM 5.2.4 run on through a blow-up
+    and print the flow-routing error as -nan(ind) (Windows) or nan. The parser
+    read only digits, so the value was dropped and the diverged run looked
+    like one with nothing to report."""
+    import math
+    p = tmp_path / "m.rpt"
+    p.write_text(CONTINUITY.replace("-4.052", token), encoding="utf-8")
+    got = rptparse.parse(p)
+    assert not math.isfinite(got["routing_err"])
+    assert got["runoff_err"] == 0.114
+    assert [label for label, _ in rptparse.nonfinite_continuity(got)] == [
+        "Flow Routing Continuity"]
+
+
+def test_nonfinite_quality_error_is_the_worst(tmp_path):
+    import math
+    p = tmp_path / "m.rpt"
+    p.write_text(QUALITY_MULTI.replace("-1.750", "-nan(ind)"), encoding="utf-8")
+    got = rptparse.parse(p)
+    assert math.isnan(got["quality_err"]["Lead"])
+    assert math.isnan(got["worst_quality_err"])
+    assert [label for label, _ in rptparse.nonfinite_continuity(got)] == [
+        "Quality Routing (Lead)"]
+
+
+def test_finite_report_has_no_nonfinite_continuity(tmp_path):
+    p = tmp_path / "m.rpt"
+    p.write_text(CONTINUITY + QUALITY_MULTI, encoding="utf-8")
+    assert rptparse.nonfinite_continuity(rptparse.parse(p)) == []
+
+
 def test_missing_file_is_not_an_exception(tmp_path):
     assert rptparse.parse(tmp_path / "nope.rpt") == {}
 
