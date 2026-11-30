@@ -1033,7 +1033,7 @@ silent win. Those verdicts and that gating rule were already defined in
 <a id="f25"></a>
 ## F25 — pinned legacy rejection of extended cross-section decks
 
-Seventeen `user1-*`, `user3-*`, and `user5-*` decks are invalid input, and
+Seventeen `user1-*`, `user3-*`, and `user5-*` decks were invalid input, and
 both engines reject them with the same diagnostic. Their metadata records it in
 `expected_failures.report_error` with `engine: '*'`:
 
@@ -1051,6 +1051,19 @@ keyword an error, as it is in legacy (v6 had run such a link as the default
 shape), so from then on v6 rejected them too and the legacy-only entries let
 v6's identical rejection gate (Nightly 45045451271, 2026-11-22). The entries
 now cover both engines.
+
+Update 2026-11-30. Benchmarks 2a6454b (2026-11-28) corrected the spelling in
+these decks. `user1/3/5-semi-circular` and `user1/3/5-semi-elliptical` now run
+on both engines and compare exactly (Nightly 46282036775: XPASS on both
+engines, pair PASS at max_rel 0 on Linux and Windows); their entries are
+retired. `user1/3/5-{all-closed-shapes,every-shape}` still fail, now on the
+`MODBASKETHANDLE` rows' zero bottom width alone (plus the undefined
+`CustomShape` in every-shape), so their ERROR 205 entries no longer match.
+That rejection, like `user1/3/5-modbaskethandle`'s, is reported differently by
+the two engines since engine PR #188 (2026-11-23): legacy 5.3.0 reports
+ERROR 119 naming the link, v6 ERROR 211, so the ERROR 211 entries now match v6
+only. These nine decks are resolved with the cross-section error code and the
+rule that a deck both engines reject with the same codes is an agreement.
 
 The former expected-failure path required two usable output files, so an input
 rejection bypassed it and produced a gating engine ERROR plus an UNAVAILABLE
