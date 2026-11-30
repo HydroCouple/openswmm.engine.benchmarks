@@ -55,7 +55,8 @@ def build_inp(case: CaseSpec, solver: SolverSpec, nx: int | None = None) -> str:
     x = np.arange(nx + 1) * dx
     z = case.z(x)
     n = case.n_manning if case.n_manning > 0.0 else N_FRICTIONLESS
-    h0 = case.h0(x) if case.h0 is not None else np.zeros_like(x)
+    h0_fn = case.h0_1d or case.h0
+    h0 = h0_fn(x) if h0_fn is not None else np.zeros_like(x)
     ymax = max_depth(case)
     # Pseudo-2D convention (casespec.py): with width_fn set, BC.q is the
     # TOTAL discharge and each conduit carries its local width B(x_mid).

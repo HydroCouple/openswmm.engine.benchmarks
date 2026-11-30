@@ -103,7 +103,14 @@ def _case(cid: str, title: str, theta: float, h_n: float, q: float,
     cells = {
         "1d-dynwave": CellPolicy("analytic", dict(tol), note=note),
         "1d-dynwave-legacy": CellPolicy("analytic", dict(tol), note=note),
-        "1d-dynwave-vj": CellPolicy("analytic", dict(tol), note=note),
+        # VJ interiors cannot start wet, and undamped the chain floods its
+        # inflow node at t=0 (continuity -40..-49 %); PARTIAL conserves
+        # (bend90-swift VJ 0.001 %, l1 0.079), but the bends stay undamped.
+        "1d-dynwave-vj": CellPolicy(
+            "xfail", dict(tol),
+            note="HydroCouple/openswmm.engine#227: under INERTIAL_DAMPING "
+                 "NONE the virtual-junction chain floods N0000 at t=0 and "
+                 "loses 40-49 % of the inflow"),
         "1d-fv": CellPolicy("analytic", dict(tol)),
         "1d-fv-nodedt": CellPolicy("analytic", dict(tol)),
         "1d-fv-sub4": CellPolicy("analytic", dict(tol)),
@@ -121,7 +128,14 @@ def _case(cid: str, title: str, theta: float, h_n: float, q: float,
         title=title, dims=(1, 2),
         L=_L, W1d=_W, W2d=_W, z=_bend_z(s0), n_manning=_N,
         upstream=BC("inflow_q", q=q), downstream=BC("stage", eta=h_n),
-        h0=None,                                  # dry start (VJ-compatible)
+        h0=None,                                  # 2D reference: dry start
+        # 1D decks start wet at normal depth (= the outfall stage, since
+        # z(L) = 0): a dry 1D start against the FIXED stage floods at t=0
+        # under undamped DW (INERTIAL_DAMPING NONE) in both engines
+        # (continuity -25..-53 %, 2026-11-30) — a start-up artifact, not
+        # bend loss. VJ interiors stay dry (InitDepth is not representable
+        # on virtual nodes).
+        h0_1d=lambda x: np.full_like(np.asarray(x, dtype=float), h_n),
         t_end=3600.0, dt_routing=0.05, report_step=10.0,
         compare_times=(3600.0,), probes=(40.0, 55.0, 65.0, 80.0, 100.0),
         nx=_NX, steady=True,

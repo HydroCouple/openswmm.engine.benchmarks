@@ -95,6 +95,11 @@ class CaseSpec:
     # Miter-bend minor-loss coefficient applied as Kentry on the conduit
     # leaving the corner node ([LOSSES] row emitted by gen1d when > 0).
     bend_k: float = 0.0
+    # 1D-only initial depth h(x); gen1d uses it in place of h0. The bend
+    # family starts its 1D decks wet at normal depth (a dry 1D start against
+    # the FIXED outfall stage floods at t=0 under DW) while its pinned 2D
+    # reference stays dry-start.
+    h0_1d: Callable | None = None
     # "analytic" = vendored formula reference (reference_blocks by case.id);
     # "2d" = pinned 2D-engine profile at cases/<id>/reference_2d.csv.
     ref_source: str = "analytic"
