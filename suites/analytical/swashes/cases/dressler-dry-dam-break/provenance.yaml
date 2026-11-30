@@ -42,7 +42,7 @@ cells:
     mode: baseline
     tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
-    note: "wet/dry front under local inertia with friction"
+    note: "re-pinned 2026-11-30 under FULL_SWE: l1 2.5 % (August local-inertial pin 13.5 %); the front gate cannot pass for a frictional solver (see the 1d-fv note), so the cell stays baseline-graded"
   2d-explicit-adv:
     mode: baseline
     tol: {'l1_h': 0.05, 'front_err_dx': 3.0}

@@ -29,7 +29,7 @@ cells:
     mode: baseline
     tol: {'l1_h': 0.05}
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
-    note: "v(t=0)=eta*omega seeded via [2D_INITIAL_VELOCITY] (engine edge-flux seeding, 2026-08-03); remaining error is local-inertia phase/front drift — XPASS flips analytic"
+    note: "v(t=0)=eta*omega seeded via [2D_INITIAL_VELOCITY] (engine edge-flux seeding, 2026-08-03). Re-pinned 2026-11-30 under FULL_SWE. ENGINE FINDING: FULL_SWE is further from analytic than the August local-inertial pin (l1 77.8 % vs 42.9 %) — XPASS flips analytic"
   2d-explicit-adv:
     mode: baseline
     tol: {'l1_h': 0.05}

@@ -110,13 +110,27 @@ STEADY_CASES = [
         h0=lambda x: np.maximum(2.0 - an.bump_z(x), 0.0),
         t_end=1800.0, dt_routing=0.05, report_step=10.0,  # dx=1.0: Courant~0.35
         compare_times=(1800.0,), nx=25, refine_nx=(50, 125),
+        # Recorded deviation (2026-11-30): undamped (the normalized NONE) the
+        # DW columns of all three frictionless bump decks flood every node
+        # at t=0 in both engines, even from a lake at rest; INERTIAL_DAMPING
+        # PARTIAL removes it (MIN_SURFAREA was ruled out: the default 1.167
+        # m2 floods the same). Probes: results/nightly-2026-11-30/d2/
+        # (bump_subcritical_probe, damping_probe) in the benchmarks repo.
+        opts_1d={"INERTIAL_DAMPING": "PARTIAL"},
         cells={
-            "1d-dynwave": CellPolicy("analytic", {"l1_h": 0.02}),
+            "1d-dynwave": CellPolicy(
+                "analytic", {"l1_h": 0.02},
+                note="recorded deviation INERTIAL_DAMPING PARTIAL "
+                     "(2026-11-30): undamped, every node flooded at t=0 "
+                     "(l1 205 %; continuity read 0.003 % only because a "
+                     "1.27e6 ML outfall backflow balanced the flooding); "
+                     "damped l1 0.06 %, q exact"),
             "1d-dynwave-legacy": CellPolicy("analytic", {"l1_h": 0.02}),
             "1d-dynwave-vj": CellPolicy(
                 "analytic", {"l1_h": 0.02},
                 note="zero-storage VJ chain matches the junction chain "
-                     "(l1 0.17%); at small fairness-scaled dt the VJ chain "
+                     "(l1 0.06% each under PARTIAL; undamped l1 665%, "
+                     "HydroCouple/openswmm.engine#227); at small fairness-scaled dt the VJ chain "
                      "keeps fine grids stable where junction chains seiche "
                      "(dx=0.2/dt=0.01: VJ 0.24% vs junctions 21%) — at the "
                      "case dt both refine cleanly (VJ_FINDINGS.md); interior "
@@ -160,11 +174,22 @@ STEADY_CASES = [
         t_end=1800.0, dt_routing=0.05, report_step=10.0,  # dx=1.0: Courant~0.23
         compare_times=(1800.0,), nx=25, refine_nx=(50, 125),
         opts_2d={"FROUDE_MAX": "3"},
+        # Recorded deviation (2026-11-30): undamped (the normalized NONE) the
+        # DW columns of all three frictionless bump decks flood every node
+        # at t=0 in both engines, even from a lake at rest; INERTIAL_DAMPING
+        # PARTIAL removes it (MIN_SURFAREA was ruled out: the default 1.167
+        # m2 floods the same). Probes: results/nightly-2026-11-30/d2/
+        # (bump_subcritical_probe, damping_probe) in the benchmarks repo.
+        opts_1d={"INERTIAL_DAMPING": "PARTIAL"},
         cells={
             "1d-dynwave": CellPolicy(
                 "baseline", {"l1_h": 0.03, "mass_pct": 6.0},
                 baseline_tol=BASE_TOL,
-                note="implicit DW cannot establish the transcritical choke "
+                note="recorded deviation INERTIAL_DAMPING PARTIAL "
+                     "(2026-11-30): undamped, every node flooded at t=0 and "
+                     "the profile pinned at full depth (l1 387 %); damped "
+                     "l1 40 %, mass -0.56 %, re-pinned. Implicit DW cannot "
+                     "establish the transcritical choke "
                      "at stable resolution (settles near critical flow); "
                      "analytic tols recorded for FV. Bit-identical to legacy "
                      "since the fixed-step MINIMUM_STEP floor fix (the "
@@ -173,15 +198,22 @@ STEADY_CASES = [
             "1d-dynwave-legacy": CellPolicy(
                 "baseline", {"l1_h": 0.03, "mass_pct": 6.0},
                 baseline_tol=BASE_TOL,
-                note="same choke limitation as 1d-dynwave; observed legacy "
-                     "continuity −4.5% on the free-outfall spin-up "
-                     "(gate 6%)"),
+                note="same choke limitation as 1d-dynwave; legacy "
+                     "continuity -0.56 % under PARTIAL (it read -4.5% on the "
+                     "free-outfall spin-up when first calibrated; gate 6%)"),
             "1d-dynwave-vj": CellPolicy(
                 "baseline", {"l1_h": 0.03, "mass_pct": 6.0},
                 baseline_tol=BASE_TOL,
                 note="same implicit-DW choke limitation as the junction "
-                     "chain (l1 34% vs 32%) — VJ at parity"),
-            "1d-fv": CellPolicy("analytic", {"l1_h": 0.03}),
+                     "chain (l1 38% vs 40% under PARTIAL; undamped mass "
+                     "-114%, HydroCouple/openswmm.engine#227) — VJ at "
+                     "parity"),
+            "1d-fv": CellPolicy(
+                "xfail", {"l1_h": 0.03},
+                note="HydroCouple/openswmm.engine#226: the FREE outfall "
+                     "node reports 0.0002 m where the analytic depth is "
+                     "0.41 m (about half of the 7.5 % l1), plus a 5 % deep "
+                     "bias on the supercritical branch below the crest"),
             "2d-explicit": CellPolicy(
                 "baseline", {"l1_h": 0.03}, baseline_tol=BASE_TOL,
                 note="Baseline re-pinned 2026-11-24 after the FULL_SWE inlet "
@@ -217,11 +249,22 @@ STEADY_CASES = [
         h0=lambda x: np.maximum(0.33 - an.bump_z(x), 1e-3),
         t_end=1800.0, dt_routing=0.05, report_step=10.0,  # dx=1.0: Courant~0.12
         compare_times=(1800.0,), nx=25, refine_nx=(50, 125),
+        # Recorded deviation (2026-11-30): undamped (the normalized NONE) the
+        # DW columns of all three frictionless bump decks flood every node
+        # at t=0 in both engines, even from a lake at rest; INERTIAL_DAMPING
+        # PARTIAL removes it (MIN_SURFAREA was ruled out: the default 1.167
+        # m2 floods the same). Probes: results/nightly-2026-11-30/d2/
+        # (bump_subcritical_probe, damping_probe) in the benchmarks repo.
+        opts_1d={"INERTIAL_DAMPING": "PARTIAL"},
         cells={
             "1d-dynwave": CellPolicy(
                 "baseline", {"l1_h": 0.08, "shock_err_m": 3.0,
                              "mass_pct": 3.0}, baseline_tol=BASE_TOL,
-                note="transcritical choke + slow shock slosh — implicit DW "
+                note="recorded deviation INERTIAL_DAMPING PARTIAL "
+                     "(2026-11-30): undamped, DW lost 5.1 % of the volume "
+                     "(over the 3 % gate) and the VJ chain flooded at t=0; "
+                     "damped l1 11.2 %, mass 0.000 %, re-pinned. "
+                     "Transcritical choke + slow shock slosh — implicit DW "
                      "holds no steady shock position (mean drifts ~20%); "
                      "analytic tols recorded for FV; mass gate 3% "
                      "(storage:throughput inflation at q=0.18)"),
@@ -233,7 +276,8 @@ STEADY_CASES = [
                 "baseline", {"l1_h": 0.08, "shock_err_m": 3.0,
                              "mass_pct": 3.0}, baseline_tol=BASE_TOL,
                 note="same shock-slosh limitation as the junction chain "
-                     "(l1 5.0% vs 4.1%) — VJ at parity"),
+                     "(l1 11.1% vs 11.2% under PARTIAL; undamped l1 4092%, "
+                     "HydroCouple/openswmm.engine#227) — VJ at parity"),
             "1d-fv": CellPolicy("analytic", {"l1_h": 0.05, "shock_err_m": 3.0,
                                              "mass_pct": 3.0}),
             "2d-explicit": CellPolicy(

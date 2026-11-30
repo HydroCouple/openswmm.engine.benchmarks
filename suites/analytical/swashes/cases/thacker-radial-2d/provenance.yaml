@@ -29,7 +29,7 @@ cells:
     mode: baseline
     tol: {'l1_h': 0.05}
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
-    note: "u=v=0 at t=0 (depth-only IC exact); phase/amplitude drift expected of local inertia — XPASS flips analytic"
+    note: "u=v=0 at t=0 (depth-only IC exact); re-pinned 2026-11-30 under FULL_SWE: l1 27.1 % (August local-inertial pin 27.9 %) — XPASS flips analytic"
   2d-explicit-adv:
     mode: baseline
     tol: {'l1_h': 0.05}

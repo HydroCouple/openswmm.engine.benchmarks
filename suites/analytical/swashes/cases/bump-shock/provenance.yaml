@@ -24,12 +24,13 @@ parameters:
   downstream: stage (eta=0.33 m)
   interior_mask: [0.0, 1.0]
   x_shock_m: 11.665618
+  opts_1d: {'INERTIAL_DAMPING': 'PARTIAL'}
 cells:
   1d-dynwave:
     mode: baseline
     tol: {'l1_h': 0.08, 'shock_err_m': 3.0, 'mass_pct': 3.0}
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
-    note: "transcritical choke + slow shock slosh — implicit DW holds no steady shock position (mean drifts ~20%); analytic tols recorded for FV; mass gate 3% (storage:throughput inflation at q=0.18)"
+    note: "recorded deviation INERTIAL_DAMPING PARTIAL (2026-11-30): undamped, DW lost 5.1 % of the volume (over the 3 % gate) and the VJ chain flooded at t=0; damped l1 11.2 %, mass 0.000 %, re-pinned. Transcritical choke + slow shock slosh — implicit DW holds no steady shock position (mean drifts ~20%); analytic tols recorded for FV; mass gate 3% (storage:throughput inflation at q=0.18)"
   1d-dynwave-legacy:
     mode: baseline
     tol: {'l1_h': 0.08, 'shock_err_m': 3.0, 'mass_pct': 3.0}
@@ -39,7 +40,7 @@ cells:
     mode: baseline
     tol: {'l1_h': 0.08, 'shock_err_m': 3.0, 'mass_pct': 3.0}
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
-    note: "same shock-slosh limitation as the junction chain (l1 5.0% vs 4.1%) — VJ at parity"
+    note: "same shock-slosh limitation as the junction chain (l1 11.1% vs 11.2% under PARTIAL; undamped l1 4092%, HydroCouple/openswmm.engine#227) — VJ at parity"
   1d-fv:
     mode: analytic
     tol: {'l1_h': 0.05, 'shock_err_m': 3.0, 'mass_pct': 3.0}

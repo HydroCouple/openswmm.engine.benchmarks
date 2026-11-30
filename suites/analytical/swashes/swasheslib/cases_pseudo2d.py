@@ -137,13 +137,14 @@ _MECH = ("non-prismatic momentum: DW junction chains drop the cross-junction "
 
 
 def _cells(dw_mode: str, tol: dict, dw_note: str = "",
-           fv_tol: dict | None = None) -> dict:
+           fv_tol: dict | None = None, base_tol: dict | None = None) -> dict:
     mk = {
-        "1d-dynwave": CellPolicy("baseline", tol, baseline_tol=BASE_TOL,
+        "1d-dynwave": CellPolicy("baseline", tol,
+                                 baseline_tol=base_tol or BASE_TOL,
                                  note=(dw_note + "; " if dw_note else "")
                                  + _MECH),
         "1d-dynwave-legacy": CellPolicy("baseline", tol,
-                                        baseline_tol=BASE_TOL),
+                                        baseline_tol=base_tol or BASE_TOL),
         "1d-fv": CellPolicy(
             "analytic", fv_tol or tol,
             note="FIXED 2026-08-13 (was a deliberate red at 5.4-16.5%): the "
@@ -166,8 +167,13 @@ PSEUDO2D_CASES = [
         h0=_puddle(an.p2d_sub_short_h, _z_sub_s, _zL_sub_s, 200.0),
         t_end=1800.0, dt_routing=0.015, report_step=10.0,  # c_max ~ 6.8 m/s
         compare_times=(1800.0,), nx=400, refine_nx=(200,),
+        # DW baselines (first pinned 2026-11-30, Mac) are platform-sensitive:
+        # Nightly 46282036775 time-mean l1 vs analytic Mac 0.5549, Linux
+        # 0.5544, Windows 0.5539 (linf spread 0.0036), so the pin tolerance is
+        # sized to that spread instead of BASE_TOL.
         cells=_cells("analytic", {"l1_h": 0.04},
-                     "non-prismatic conveyance: per-conduit local width"),
+                     "non-prismatic conveyance: per-conduit local width",
+                     base_tol={"l1_h": 0.01, "linf_h": 0.03}),
     ),
     CaseSpec(
         id="p2d-sup-short", swashes_ref="SWASHES 3.5.2",
@@ -209,11 +215,17 @@ PSEUDO2D_CASES = [
         t_end=1800.0, dt_routing=0.015, report_step=10.0,  # c_max ~ 7.9 m/s
         compare_times=(1800.0,), nx=400, refine_nx=(200,),
         interior_mask=(0.05, 1.0),      # supercritical inflow: h unpinnable
+        # DW baselines (first pinned 2026-11-30, Mac) are platform-sensitive
+        # at the jump: Nightly 46282036775 time-mean l1 vs analytic Mac and
+        # Windows 0.2899, Linux 0.2581 (DW and legacy alike), so the pin is
+        # graded on l1 only, sized to that spread; linf would read a
+        # one-cell jump shift as a regression.
         cells=_cells("baseline", {"l1_h": 0.05, "shock_err_m": 5.0},
                      "steady shock position precedent (bump-shock); "
                      "downstream eta is hex(200) of the RH-verified "
                      "construction (Table-2 hout differs — see provenance)",
-                     fv_tol={"l1_h": 0.05, "shock_err_m": 5.0}),
+                     fv_tol={"l1_h": 0.05, "shock_err_m": 5.0},
+                     base_tol={"l1_h": 0.08}),
     ),
     CaseSpec(
         id="p2d-sub-long", swashes_ref="SWASHES 3.5.5",
