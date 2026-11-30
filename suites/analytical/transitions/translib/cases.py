@@ -189,8 +189,18 @@ CASES: list[Case] = [
         # with mesh refinement: -3.1% at 20 m cells, probe4), while the
         # static-slot method melts down at the fixed 1 s step on both
         # engines (refact -37235%, legacy-slot probes -208..-356%).
-        modes={"fv": "analytic", "fv-lts": "analytic",
+        # FV and FV-LTS are expected-fail since engine #224 (owner decision
+        # 2026-11-30): the hold-mean head went from 0.12 m off (22 Aug) to
+        # 3.60 m off; removing 231a6f3d's pressurized-junction exclusion at
+        # 84f8eba7 brings it back to 0.126 m. That residual still misses the
+        # 0.10 m gate, so a fix for #224 alone will not show as XPASS.
+        modes={"fv": "xfail", "fv-lts": "xfail",
                "dw": "xfail", "dw-slot": "xfail", "dw-legacy": "xfail"},
+        xfail_notes={
+            "fv": "engine #224: pressurized junctions on the solved path put the "
+                  "hold-mean head 3.6 m off; 0.126 m (gate 0.10) without it",
+            "fv-lts": "engine #224: pressurized junctions on the solved path put "
+                      "the hold-mean head 3.6 m off; 0.126 m (gate 0.10) without it"},
         # Graded on the TIME-MEAN head over the 1500-2700 s peak hold; the
         # hold-window head range at the inflow node is reported alongside so
         # any ringing is never hidden.
