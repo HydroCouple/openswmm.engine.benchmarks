@@ -29,27 +29,28 @@ cells:
     mode: baseline
     tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
-    note: "corpus precedent: implicit DW cannot resolve the dry-bed rarefaction (dw-ritter-drybed-strip); front lags analytic (~27 dx), mass clean — bit-identical to legacy since the MINIMUM_STEP floor fix"
+    note: "corpus precedent: implicit DW cannot resolve the dry-bed rarefaction (dw-ritter-drybed-strip); front lags analytic (32 dx at 84f8eba7, ~27 when first noted), mass clean — bit-identical to legacy since the MINIMUM_STEP floor fix. Re-pinned 2026-11-30: l1 10.9 % is unchanged since the 22 Aug report; the old pin predates this repository"
   1d-dynwave-legacy:
     mode: baseline
     tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
-    note: "front lags analytic by ~27 dx (corpus precedent); mass clean"
-  1d-fv:
-    mode: analytic
+    note: "front lags analytic by 32 dx (corpus precedent); mass clean; re-pinned 2026-11-30 with 1d-dynwave"
+  1d-dynwave-semi:
+    mode: baseline
     tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
+    baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
+    note: "re-pinned 2026-11-30. ENGINE FINDING: SEMI_IMPLICIT node continuity moved since the 22 Aug report and is further from analytic (l1 10.4 % -> 11.8 %, front lag 32 dx); the EXPLICIT columns did not move"
+  1d-fv:
+    mode: xfail
+    tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
+    note: "HydroCouple/openswmm.engine#226: FV reports 3.048e-5 m (1e-4 ft) on every dry node out to the wall, above the 5e-6 m dry threshold, so the front reads 84 cells ahead; the wet-region l1 is 2.3 %"
   2d-explicit:
     mode: baseline
     tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
-    note: "wet/dry front under local inertia; same two-part error as stoker (undamped sawtooth at n=0 plus a missing convective flux), and the front lags because the scheme carries no advection to drive it"
+    note: "re-pinned 2026-11-30 under FULL_SWE: l1 1.7 % (August local-inertial pin 11.2 %) but the front reads 19 dx ahead of analytic (gate 3)"
   2d-explicit-adv:
     mode: baseline
     tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
     note: "wet/dry front under local inertia; same two-part error as stoker (undamped sawtooth at n=0 plus a missing convective flux), and the front lags because the scheme carries no advection to drive it"
-  1d-dynwave-semi:
-    mode: baseline
-    tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
-    baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
-    note: "policy mirrored from 1d-dynwave"

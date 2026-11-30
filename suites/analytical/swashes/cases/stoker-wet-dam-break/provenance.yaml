@@ -37,10 +37,9 @@ cells:
     mode: analytic
     tol: {'l1_h': 0.05}
   2d-explicit:
-    mode: baseline
-    tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
-    baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
-    note: "local-inertial; DRY_DEPTH/H_MOVE lowered to 1e-4 (depth scale is mm). TWO separate errors on the star region (exact 0.00254 flat, x 4.8-6.2): a +-4.5% sawtooth, which is what the de Almeida q-centred damping leaves at n=0 (THETA defaults to 0.8 and IS active - at zero friction the friction denominator is identically 1.0 and adds no dissipation); and a plateau 31% high (0.00333) with the shock at x~5.8 vs 6.25, which is the MISSING CONVECTIVE MOMENTUM FLUX giving wrong Rankine-Hugoniot conditions. Lowering THETA addresses only the first"
+    mode: analytic
+    tol: {'l1_h': 0.05}
+    note: "PROMOTED 2026-11-30: under FULL_SWE (the 2D default since 2026-11-13) l1 1.1 % meets the analytic gate (the August local-inertial pin was 6.0 %); graded on l1 only like the 1D cells, since a wet bed has no front (the old _DAM_TOL front gate read 'missing' and could never pass). Local-inertial record: DRY_DEPTH/H_MOVE lowered to 1e-4 (depth scale is mm). TWO separate errors on the star region (exact 0.00254 flat, x 4.8-6.2): a +-4.5% sawtooth, which is what the de Almeida q-centred damping leaves at n=0 (THETA defaults to 0.8 and IS active - at zero friction the friction denominator is identically 1.0 and adds no dissipation); and a plateau 31% high (0.00333) with the shock at x~5.8 vs 6.25, which is the MISSING CONVECTIVE MOMENTUM FLUX giving wrong Rankine-Hugoniot conditions. Lowering THETA addresses only the first"
   2d-explicit-adv:
     mode: baseline
     tol: {'l1_h': 0.05, 'front_err_dx': 3.0}

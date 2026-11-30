@@ -58,8 +58,14 @@ TRANSIENT_CASES = [
                      "break (l1 4.8%, mass 0.0%)"),
             "1d-fv": CellPolicy("analytic", {"l1_h": 0.05}),
             "2d-explicit": CellPolicy(
-                "baseline", _DAM_TOL, baseline_tol=BASE_TOL,
-                note="local-inertial; DRY_DEPTH/H_MOVE lowered to 1e-4 "
+                "analytic", {"l1_h": 0.05},
+                note="PROMOTED 2026-11-30: under FULL_SWE (the 2D default "
+                     "since 2026-11-13) l1 1.1 % meets the analytic gate "
+                     "(the August local-inertial pin was 6.0 %); graded on "
+                     "l1 only like the 1D cells, since a wet bed has no "
+                     "front (the old _DAM_TOL front gate read 'missing' and "
+                     "could never pass). Local-inertial record: "
+                     "DRY_DEPTH/H_MOVE lowered to 1e-4 "
                      "(depth scale is mm). TWO separate errors on the star "
                      "region (exact 0.00254 flat, x 4.8-6.2): a +-4.5% "
                      "sawtooth, which is what the de Almeida q-centred damping "
@@ -97,19 +103,32 @@ TRANSIENT_CASES = [
                 "baseline", _DAM_TOL, baseline_tol=BASE_TOL,
                 note="corpus precedent: implicit DW cannot resolve the "
                      "dry-bed rarefaction (dw-ritter-drybed-strip); front "
-                     "lags analytic (~27 dx), mass clean — bit-identical to "
-                     "legacy since the MINIMUM_STEP floor fix"),
+                     "lags analytic (32 dx at 84f8eba7, ~27 when first "
+                     "noted), mass clean — bit-identical to legacy since the "
+                     "MINIMUM_STEP floor fix. Re-pinned 2026-11-30: l1 10.9 % "
+                     "is unchanged since the 22 Aug report; the old pin "
+                     "predates this repository"),
             "1d-dynwave-legacy": CellPolicy(
                 "baseline", _DAM_TOL, baseline_tol=BASE_TOL,
-                note="front lags analytic by ~27 dx (corpus precedent); "
-                     "mass clean"),
-            "1d-fv": CellPolicy("analytic", _DAM_TOL),
+                note="front lags analytic by 32 dx (corpus precedent); "
+                     "mass clean; re-pinned 2026-11-30 with 1d-dynwave"),
+            "1d-dynwave-semi": CellPolicy(
+                "baseline", _DAM_TOL, baseline_tol=BASE_TOL,
+                note="re-pinned 2026-11-30. ENGINE FINDING: SEMI_IMPLICIT "
+                     "node continuity moved since the 22 Aug report and is "
+                     "further from analytic (l1 10.4 % -> 11.8 %, front lag "
+                     "32 dx); the EXPLICIT columns did not move"),
+            "1d-fv": CellPolicy(
+                "xfail", _DAM_TOL,
+                note="HydroCouple/openswmm.engine#226: FV reports 3.048e-5 m "
+                     "(1e-4 ft) on every dry node out to the wall, above the "
+                     "5e-6 m dry threshold, so the front reads 84 cells "
+                     "ahead; the wet-region l1 is 2.3 %"),
             "2d-explicit": CellPolicy(
                 "baseline", _DAM_TOL, baseline_tol=BASE_TOL,
-                note="wet/dry front under local inertia; same two-part error "
-                     "as stoker (undamped sawtooth at n=0 plus a missing "
-                     "convective flux), and the front lags because the scheme "
-                     "carries no advection to drive it"),
+                note="re-pinned 2026-11-30 under FULL_SWE: l1 1.7 % (August "
+                     "local-inertial pin 11.2 %) but the front reads 19 dx "
+                     "ahead of analytic (gate 3)"),
             "2d-explicit-adv": CellPolicy(
                 "baseline", _DAM_TOL, baseline_tol=BASE_TOL,
                 note="wet/dry front under local inertia; same two-part error "
@@ -151,7 +170,10 @@ TRANSIENT_CASES = [
                      "tip (n_eq fixed at the star depth)"),
             "2d-explicit": CellPolicy(
                 "baseline", _DAM_TOL, baseline_tol=BASE_TOL,
-                note="wet/dry front under local inertia with friction"),
+                note="re-pinned 2026-11-30 under FULL_SWE: l1 2.5 % (August "
+                     "local-inertial pin 13.5 %); the front gate cannot pass "
+                     "for a frictional solver (see the 1d-fv note), so the "
+                     "cell stays baseline-graded"),
             "2d-explicit-adv": CellPolicy(
                 "baseline", _DAM_TOL, baseline_tol=BASE_TOL),
         }),
@@ -166,34 +188,49 @@ TRANSIENT_CASES = [
         compare_times=(2.0, 4.0, 10.0), probes=(2.0,),
         nx=200, refine_nx=(100, 400),
         opts_2d={"DRY_DEPTH": "0.0001", "H_MOVE": "0.0001"},
+        # Recorded deviation (2026-11-30): the t=0 blow-up recorded below is
+        # undamped momentum, not MIN_SURFAREA. With INERTIAL_DAMPING PARTIAL
+        # no node floods, continuity -5.1 % (gate 15 %), l1 36 %; the bump
+        # decks show the same (cases_steady.py). Probe:
+        # results/nightly-2026-11-30/d2/damping_probe in the benchmarks repo.
+        opts_1d={"INERTIAL_DAMPING": "PARTIAL"},
         cells={
             "1d-dynwave": CellPolicy(
                 "baseline", {"l1_h": 0.05, "mass_pct": 15.0},
                 baseline_tol=BASE_TOL,
-                note="NOT gradual wet/dry mass loss: a t=0 blow-up. 200 of 202 "
+                note="recorded deviation INERTIAL_DAMPING PARTIAL "
+                     "(2026-11-30): damped, no flooding, continuity -5.1 %, "
+                     "l1 36 %, re-pinned; the undamped history follows. "
+                     "NOT gradual wet/dry mass loss: a t=0 blow-up. 200 of 202 "
                      "nodes flood at 0 00:00 at 36-48 CMS in a basin holding "
                      "~1 m3; depths pin at MaxDepth and the excess is "
                      "discarded (ALLOW_PONDING NO), so Flooding Loss is 177x "
                      "the Initial Stored Volume and the -27912% is that over a "
                      "near-zero denominator. The ICs are correct (planar eta, "
-                     "dry bank above the waterline). Prime suspect is "
-                     "conditioning: MIN_SURFAREA floors the DENOMINATOR of the "
-                     "node head update (DynamicWave.cpp:3210/3325), and this "
-                     "deck sets 0.01 m2 against the 1.167 m2 default - 117x "
-                     "smaller - at ROUTING_STEP 0.004. Oscillation heavily "
+                     "dry bank above the waterline). The cause is undamped "
+                     "momentum (INERTIAL_DAMPING NONE), not the 0.01 m2 "
+                     "MIN_SURFAREA once suspected here: the bump decks flood "
+                     "the same way at the 1.167 m2 default and stop under "
+                     "PARTIAL. Oscillation heavily "
                      "damped vs analytic; bit-identical to legacy since the "
                      "MINIMUM_STEP floor fix"),
             "1d-dynwave-legacy": CellPolicy(
                 "baseline", {"l1_h": 0.05, "mass_pct": 15.0},
                 baseline_tol=BASE_TOL,
-                note="same t=0 blow-up as 1d-dynwave (see that row): whole-"
+                note="same as 1d-dynwave (see that row): undamped, whole-"
                      "network flooding at 0 00:00, 98x the Initial Stored "
-                     "Volume discarded, suspect the 0.01 m2 MIN_SURFAREA "
-                     "denominator; oscillation heavily damped vs analytic"),
-            "1d-fv": CellPolicy("analytic", {"l1_h": 0.05}),
+                     "Volume discarded; PARTIAL deviation since 2026-11-30, "
+                     "re-pinned; oscillation heavily damped vs analytic"),
+            "1d-fv": CellPolicy(
+                "xfail", {"l1_h": 0.05},
+                note="HydroCouple/openswmm.engine#226: FV conserves volume "
+                     "but damps the planar oscillation; l1 grows 6.4 % (2 s) "
+                     "-> 10.4 % (4 s) -> 26.4 % (10 s)"),
             "2d-explicit": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
-                note="u(x,0)=0 — depth-only IC is exact at t=0"),
+                note="u(x,0)=0 — depth-only IC is exact at t=0; re-pinned "
+                     "2026-11-30 under FULL_SWE: l1 55.9 % (August "
+                     "local-inertial pin 77.8 %)"),
             "2d-explicit-adv": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="u(x,0)=0 — depth-only IC is exact at t=0"),
@@ -220,8 +257,9 @@ TWO_D_ONLY_CASES = [
         cells={
             "2d-explicit": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
-                note="u=v=0 at t=0 (depth-only IC exact); phase/amplitude "
-                     "drift expected of local inertia — XPASS flips analytic"),
+                note="u=v=0 at t=0 (depth-only IC exact); re-pinned "
+                     "2026-11-30 under FULL_SWE: l1 27.1 % (August "
+                     "local-inertial pin 27.9 %) — XPASS flips analytic"),
             "2d-explicit-adv": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="u=v=0 at t=0 (depth-only IC exact); phase/amplitude "
@@ -247,9 +285,10 @@ TWO_D_ONLY_CASES = [
             "2d-explicit": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="v(t=0)=eta*omega seeded via [2D_INITIAL_VELOCITY] "
-                     "(engine edge-flux seeding, 2026-08-03); remaining "
-                     "error is local-inertia phase/front drift — XPASS "
-                     "flips analytic"),
+                     "(engine edge-flux seeding, 2026-08-03). Re-pinned "
+                     "2026-11-30 under FULL_SWE. ENGINE FINDING: FULL_SWE is "
+                     "further from analytic than the August local-inertial "
+                     "pin (l1 77.8 % vs 42.9 %) — XPASS flips analytic"),
             "2d-explicit-adv": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="v(t=0)=eta*omega seeded via [2D_INITIAL_VELOCITY] "

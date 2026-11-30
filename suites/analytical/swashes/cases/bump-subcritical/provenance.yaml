@@ -23,17 +23,19 @@ parameters:
   upstream: inflow_q (q=4.42 m2/s)
   downstream: stage (eta=2.0 m)
   interior_mask: [0.0, 1.0]
+  opts_1d: {'INERTIAL_DAMPING': 'PARTIAL'}
 cells:
   1d-dynwave:
     mode: analytic
     tol: {'l1_h': 0.02}
+    note: "recorded deviation INERTIAL_DAMPING PARTIAL (2026-11-30): undamped, every node flooded at t=0 (l1 205 %; continuity read 0.003 % only because a 1.27e6 ML outfall backflow balanced the flooding); damped l1 0.06 %, q exact"
   1d-dynwave-legacy:
     mode: analytic
     tol: {'l1_h': 0.02}
   1d-dynwave-vj:
     mode: analytic
     tol: {'l1_h': 0.02}
-    note: "zero-storage VJ chain matches the junction chain (l1 0.17%); at small fairness-scaled dt the VJ chain keeps fine grids stable where junction chains seiche (dx=0.2/dt=0.01: VJ 0.24% vs junctions 21%) — at the case dt both refine cleanly (VJ_FINDINGS.md); interior ICs not representable, dry-start spin-up"
+    note: "zero-storage VJ chain matches the junction chain (l1 0.06% each under PARTIAL; undamped l1 665%, HydroCouple/openswmm.engine#227); at small fairness-scaled dt the VJ chain keeps fine grids stable where junction chains seiche (dx=0.2/dt=0.01: VJ 0.24% vs junctions 21%) — at the case dt both refine cleanly (VJ_FINDINGS.md); interior ICs not representable, dry-start spin-up"
   1d-fv:
     mode: analytic
     tol: {'l1_h': 0.02}
