@@ -810,6 +810,68 @@ def test_a_rejection_documented_for_every_engine_xfails_both(case, tmp_path, mon
     assert scoring.exit_code(envelope) == 0
 
 
+@pytest.mark.parametrize("legacy,v6,verdicts,gates", [
+    # same codes, different wording and order: an agreement (owner 2026-11-30)
+    ({"errors": ["ERROR 209: undefined object X at line 4", "ERROR 211: invalid number -1"]},
+     {"errors": ["ERROR 211: invalid number -1.", "ERROR 209: undefined object X."]},
+     ["XFAIL", "XFAIL", "XFAIL"], 0),
+    # different codes: one engine finds a fault the other does not report
+    ({"errors": ["ERROR 119: invalid cross section for Link 1"]},
+     {"errors": ["ERROR 211: invalid number in the cross-section geometry of link 1"]},
+     ["ERROR", "ERROR", "UNAVAILABLE"], 1),
+    # one engine accepts the deck
+    ({"errors": ["ERROR 205: invalid keyword X"]}, {"accepted": True},
+     ["ERROR", "PASS", "UNAVAILABLE"], 1),
+    # a timeout is not a rejection even when the other engine's codes are empty too
+    ({"errors": ["ERROR 205: invalid keyword X"], "returncode": -9},
+     {"errors": ["ERROR 205: invalid keyword X"]},
+     ["ERROR", "ERROR", "UNAVAILABLE"], 1),
+    # refusing with no reported error (exit code only) is no agreement
+    ({"errors": []}, {"errors": []}, ["ERROR", "ERROR", "UNAVAILABLE"], 1),
+    # a divergence carries no code
+    ({"errors": ["DIVERGED: the report's flow routing continuity error is nan"]},
+     {"errors": ["DIVERGED: the report's flow routing continuity error is nan"]},
+     ["ERROR", "ERROR", "UNAVAILABLE"], 1),
+    # only one engine launched: nothing to agree with
+    ({"errors": ["ERROR 205: invalid keyword X"]}, {"launched": False},
+     ["ERROR", "UNAVAILABLE", "UNAVAILABLE"], 1),
+])
+def test_both_engines_rejecting_with_the_same_codes_agree(
+        case, tmp_path, monkeypatch, legacy, v6, verdicts, gates):
+    """Owner decision 2026-11-30: a deck both engines reject with the same
+    error codes is an agreement and does not gate; different codes do."""
+    from types import SimpleNamespace
+    from harness import scoring
+
+    case.meta["expected_failures"] = []
+    monkeypatch.setattr(suite, "RESULTS", tmp_path / "runs")
+    pair = SimpleNamespace(a="legacy", b="v6", rtol=1e-9, atol=1e-12, gate="fail")
+    reg = SimpleNamespace(active_comparisons=lambda: [pair])
+    resolved = {eid: SimpleNamespace(id=eid) for eid in ("legacy", "v6")}
+    spec = {"legacy": legacy, "v6": v6}
+
+    def fake_run(case, engine, out_dir, *args):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        s = spec[engine.id]
+        out = out_dir / "model.out"
+        if s.get("accepted"):
+            write_out(out)
+            return {"ok": True, "launched": True, "produced_output": True, "out": out,
+                    "returncode": 0, "report_errors": [], "stderr": ""}
+        return {"ok": False, "launched": s.get("launched", True), "produced_output": False,
+                "out": out, "returncode": s.get("returncode", 1),
+                "report_errors": s.get("errors", []), "stderr": ""}
+
+    monkeypatch.setattr(suite, "_run_case", fake_run)
+    envelope = scoring.new_envelope("parity", "sha")
+    suite._sweep_case(case, resolved, reg, tmp_path / "scores.json", envelope,
+                      10, suite._Reclaimer(keep="none"))
+    assert [c["verdict"] for c in envelope["cells"]] == verdicts
+    assert scoring.exit_code(envelope) == gates
+    if gates == 0:
+        assert all("ERROR 209, ERROR 211" in c["note"] for c in envelope["cells"])
+
+
 def test_readable_output_with_fatal_footer_is_not_usable(tmp_path):
     import struct
     p = write_out(tmp_path / 'fatal.out')

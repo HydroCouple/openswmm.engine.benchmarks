@@ -592,6 +592,33 @@ def _expected_rejection(case, eid, info):
                          for s in info.get("report_errors", []))), None)
 
 
+def _rejection_codes(info) -> frozenset[str]:
+    """The ERROR codes of a run that rejected its input; empty for anything else.
+
+    A timeout, a launch failure, a run with output, a divergence (it carries
+    no code) and a refusal with no reported error all give an empty set."""
+    if (not info or not info.get("launched") or info.get("produced_output")
+            or info.get("returncode", 0) < 0):
+        return frozenset()
+    return frozenset(re.findall(r"ERROR (\d+)",
+                                " ".join(info.get("report_errors", []))))
+
+
+def _shared_rejection(runs: dict) -> frozenset[str]:
+    """The error codes, when every engine that ran rejected the deck with the
+    same codes; empty otherwise.
+
+    Owner decision 2026-11-30: two engines refusing a deck for the same reasons
+    agree, so the deck does not gate. It is still run every night and the
+    cells say so, because the deck itself needs repair. Different codes stay
+    gating: one engine finds a fault the other does not report."""
+    launched = [info for info in runs.values() if info and info.get("launched")]
+    if len(launched) < 2:
+        return frozenset()
+    codes = {_rejection_codes(info) for info in launched}
+    return next(iter(codes)) if len(codes) == 1 else frozenset()
+
+
 def _sweep_case(case, resolved, reg, scores, envelope, timeout,
                 reclaimer: "_Reclaimer", trim_h: float | None = None) -> bool:
     """Run one case through every engine and evaluate every pair.
@@ -603,9 +630,15 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
     case_failed = False
     if True:            # noqa: SIM103 — keeps the body's indentation stable
         for eid, engine in resolved.items():
-            info = _run_case(case, engine, RESULTS / case.id / eid, timeout,
-                             trim_h)
-            runs[eid] = info
+            runs[eid] = _run_case(case, engine, RESULTS / case.id / eid,
+                                  timeout, trim_h)
+        # Graded after every engine has run: whether the engines agree on a
+        # rejection needs all of them.
+        shared = _shared_rejection(runs)
+        agreement = ("both engines reject the deck with the same errors ("
+                     + ", ".join(f"ERROR {c}" for c in sorted(shared, key=int))
+                     + "): an agreement, the deck needs repair") if shared else ""
+        for eid, info in runs.items():
             rejection = _expected_rejection(case, eid, info)
             expected_rejection = any(
                 x.get("engine") in (eid, "*") and x.get("report_error")
@@ -615,7 +648,8 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
                 "reference_class": case.reference_class,
                 # a launch failure is an environment problem, not a
                 # result: UNAVAILABLE, which does not gate CI
-                "verdict": ("XFAIL" if rejection else
+                "verdict": ("XFAIL" if rejection or (shared and info.get("launched"))
+                            else
                             "XPASS" if expected_rejection and info["ok"] else
                             "PASS" if info["ok"]
                             else "ERROR" if info.get("launched", True)
@@ -645,7 +679,8 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
                 # The trim rides on the cell: a shortened run's numbers must
                 # never be published as if they came from the full period.
                 "trimmed": bool(info.get("trim_note")),
-                "note": "; ".join(x for x in (info.get("trim_note"),
+                "note": "; ".join(x for x in (agreement if info.get("launched") else "",
+                                              info.get("trim_note"),
                                               info.get("localized_note"),
                                               info.get("stderr", ""))
                                   if x)[:280]})
@@ -662,13 +697,15 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
                 # no .out. Match the actual diagnostic before calling that
                 # expected; unavailable binaries and unrelated errors remain
                 # visible through their ordinary run verdicts.
-                expected = all(_expected_rejection(case, eid, runs.get(eid))
-                               for eid in missing)
+                expected = bool(shared) or all(
+                    _expected_rejection(case, eid, runs.get(eid)) for eid in missing)
                 scoring.save_cell(scores, envelope, {
                     "case": case.id, "pair": f"{pair.a} vs {pair.b}",
                     "reference_class": case.reference_class,
                     "verdict": "XFAIL" if expected else "UNAVAILABLE",
-                    "note": f"no usable output from {', '.join(missing)}"})
+                    "note": "; ".join(x for x in (
+                        agreement,
+                        f"no usable output from {', '.join(missing)}") if x)})
                 case_failed = True
                 continue
             rtol, atol = case.tolerances(pair.rtol, pair.atol)

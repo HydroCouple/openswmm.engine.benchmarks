@@ -157,6 +157,12 @@ and failed, ``UNAVAILABLE`` when the executable could not be launched. An
 input rejection into ``XFAIL``, and a run that succeeds despite that entry
 into ``XPASS``.
 
+When every engine that launched rejected the deck with the same set of
+``ERROR`` codes, the engines agree, and each run cell is ``XFAIL`` with a note
+naming the codes, as is the pair cell. The deck still runs every night; the
+note says it needs repair. Different codes, a timeout, a divergence, or a
+refusal with no reported error stay ``ERROR``.
+
 The report figures ride on the run cell but do not change its verdict:
 ``continuity_err`` (routing continuity, percent), ``runoff_err``,
 ``quality_err`` (worst pollutant), ``pct_not_converging`` and ``wall``. The
