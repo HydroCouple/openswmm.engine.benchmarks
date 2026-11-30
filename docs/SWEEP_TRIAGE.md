@@ -1065,6 +1065,14 @@ ERROR 119 naming the link, v6 ERROR 211, so the ERROR 211 entries now match v6
 only. These nine decks are resolved with the cross-section error code and the
 rule that a deck both engines reject with the same codes is an agreement.
 
+Resolved 2026-11-30: engine 1eecf006 reports an invalid cross section as
+ERROR 119 in v6 too, and both engines reject all fifteen
+`user1-5-{all-closed-shapes,every-shape,modbaskethandle}` decks with the same
+codes (ERROR 119, plus ERROR 209 for the undefined `CustomShape`), which the
+parity suite grades as an agreement (XFAIL). The nine stale entries are
+retired; `user3/5-custom-shape` keep theirs, which still match both engines.
+The decks themselves still need repair before they test their shapes.
+
 The former expected-failure path required two usable output files, so an input
 rejection bypassed it and produced a gating engine ERROR plus an UNAVAILABLE
 comparison. The suite now marks the matching legacy rejection and its missing
