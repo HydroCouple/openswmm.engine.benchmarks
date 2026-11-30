@@ -102,7 +102,13 @@ def regression(path,case,data,identity,reference_hash,required=False):
     if any(m.get(k)!=v for k,v in expected.items()):raise ValueError('Baseline identity mismatch')
     if digest((folder/'baseline.npz').read_bytes())!=m['data_sha256']:raise ValueError('Baseline data hash mismatch')
     with np.load(folder/'baseline.npz') as f:
-        if not np.array_equal(f['times'],data['times']) or f['values'].shape!=data['values'].shape:raise ValueError('Baseline sample grid mismatch')
+        if not np.array_equal(f['times'],data['times']) or f['values'].shape!=data['values'].shape:
+            # Say what differs: CI reported this on uk-river-l/-l-fine (Nightly 46282036775) while the
+            # same output resampled elsewhere matched the baseline exactly.
+            same=f['times'].shape==data['times'].shape
+            raise ValueError(f"Baseline sample grid mismatch: times {f['times'].shape} vs {data['times'].shape}"
+                             +(f", max |dt| {float(abs(f['times']-data['times']).max()):.3g} s" if same else '')
+                             +f", values {f['values'].shape} vs {data['values'].shape}")
         passed=np.allclose(f['values'],data['values'],rtol=m['rtol'],atol=m['atol'])
         return dict(status='checked',verdict='BASELINE-PASS' if passed else 'BASELINE-FAIL',maximum_absolute_change=float(abs(f['values']-data['values']).max()))
 

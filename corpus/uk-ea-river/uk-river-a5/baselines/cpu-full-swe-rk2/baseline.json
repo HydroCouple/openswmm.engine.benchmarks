@@ -1,16 +1,17 @@
 {
   "model_sha256": "7601ef523b3e2c71f9666869cd41c7e8e5e0af62cc9252e2de4a50855bd6b6cd",
   "probes_sha256": "929f5245ed463f2e15cb41116fe46f22b8d6da3f915fbd260ccd402959cc442d",
-  "analysis_sha256": "6b54de7847e51d1b9d89c9a6e62de582e162f944288b3bc07286809570b41d08",
+  "analysis_sha256": "2e8a9a83ea76c503680d004f7a71f106a45d1caf7d985bccf75a0bb451f8afed",
   "reference_sha256": "8b42b13f6456b01bb8b5d39ee7f7865390b86b9a1a4aa4f0708d3f09257136ec",
-  "data_sha256": "660b42ce01b9efe8e457ec5cc7bc8bc57d7c552331754196c1f7ad42d09f0a49",
-  "rtol": 1e-07,
-  "atol": 1e-08,
-  "review": "Initial numerical anchors reviewed against checksum-locked source inputs and full-duration output; finite fields, conservation, original laboratory tables and analytical profile sampling checked. Gate opening, sidewall/friction-law differences and pending physical qualification remain explicit. No fit calibration. UTF-8 and probe identity bindings verified; cross-platform tolerances remain unqualified.",
-  "engine_sha": "0ff03ce1ba06f23bd0ffe7077f9886ca04d4cea4+output-freshness-fix",
+  "data_sha256": "f6d44380745d941b8c11f942bcd1ebaefe8ca05c3987d9a2d723e804946d85e5",
+  "rtol": 1e-05,
+  "atol": 1e-06,
+  "review": "Re-pinned 2026-11-30 on engine 84f8eba7 after the owner's case review (benchmarks plans/FAILING_BENCHMARKS_PLAN_2026-11-22.md, G7). The 2026-10-22 anchor engine (0ff03ce1 plus the 1397f7bc output fix) was rebuilt and reproduced the old anchor exactly, so every change below is the engine's from 0ff03ce1 to 84f8eba7. Finite fields and conservation checks pass. Analytic level fit rmse 0.096 -> 0.059 m: depth at the outlet probe C99 0.43 -> 0.78 m and speed at C98 5.2 -> 2.8 m/s (early), as in a2. Tolerance rtol 1e-5, atol 1e-6 (owner).",
+  "engine_sha": "84f8eba7",
   "binaries": {
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine.benchmarks/results/uk_2d/output-freshness-fix/bin/libopenswmm.engine.6.0.0.dylib": "94fd5c6211fb5f2fe25d8c143e57705877934991bc38a3f58e432eccaee902a3",
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine.benchmarks/results/uk_2d/output-freshness-fix/bin/openswmm": "ace881e1dc46b9240d25be1e3ba2d4a4e6b0b58a2d3aae903dc0f8e3a054d58e"
+    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-11-30/build/darwin-parity/bin/Release/libopenswmm.engine.6.0.0.dylib": "21c355bd792f8cc0c3eb331be434b7ffb9578a19b250d89ca1d198105bf91a30",
+    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-11-30/build/darwin-parity/bin/Release/libopenswmm.legacy.engine.6.0.0.dylib": "cbf08d4cdf22c1c652aef033a71c65d6d759e7c17a84f7c3b35952e30adb77ef",
+    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-11-30/build/darwin-parity/bin/Release/openswmm": "4db7e50120d1a17314f98b463db7e73c5b7be4c27e7a9b23456eb2138381301e"
   },
   "meaning": "Initial numerical change-control anchor only; not laboratory/analytical acceptance or qualified cross-platform tolerance."
 }

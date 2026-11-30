@@ -1,17 +1,18 @@
 {
-  "engine_sha": "0ff03ce1ba06f23bd0ffe7077f9886ca04d4cea4+output-freshness-fix",
+  "engine_sha": "84f8eba7",
   "model_sha256": "18b9561a63ab2a431f96c26c6e2f5a5b42b144003aa915aa922ae32333df19dd",
   "probes_sha256": "834a28aa1c6925ada893d635dd8860a4bb026fea501cf322c6e4a9dc33675258",
   "analysis_sha256": "e4ef7a069dd68989c1c2bc8d0dc711be0ab8002b5a6f84a66763e240906e1e86",
-  "reviewer": "Codex",
-  "reason": "Initial corrected-output local numerical anchor: complete canonical duration, finite nonnegative depths and independently checked water conservation. Measured fit is report-only; material G2 mismatch is not accepted as validation. No cross-platform qualification.",
-  "date": "2026-10-22T18:27:47.837720+00:00",
+  "reviewer": "Owner decision 2026-11-30; review prepared by Claude",
+  "reason": "Re-pinned 2026-11-30 on engine 84f8eba7 after the owner's case review (benchmarks plans/FAILING_BENCHMARKS_PLAN_2026-11-22.md, G7). The 2026-10-22 anchor engine (0ff03ce1 plus the 1397f7bc output fix) was rebuilt and reproduced the old anchor exactly, so every change below is the engine's from 0ff03ce1 to 84f8eba7. Finite fields and conservation checks pass. Largest depth change 0.049 m at probe 5; speed at probe 6 at 1800 s 4.74 -> 0.31 m/s; mean speed change 0.6 % of its range.",
+  "date": "2026-11-30T13:09:07.770919+00:00",
   "binary_sha256": {
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine.benchmarks/results/uk_2d/output-freshness-fix/bin/libopenswmm.engine.6.0.0.dylib": "94fd5c6211fb5f2fe25d8c143e57705877934991bc38a3f58e432eccaee902a3",
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine.benchmarks/results/uk_2d/output-freshness-fix/bin/openswmm": "ace881e1dc46b9240d25be1e3ba2d4a4e6b0b58a2d3aae903dc0f8e3a054d58e"
+    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-11-30/build/darwin-parity/bin/Release/libopenswmm.engine.6.0.0.dylib": "21c355bd792f8cc0c3eb331be434b7ffb9578a19b250d89ca1d198105bf91a30",
+    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-11-30/build/darwin-parity/bin/Release/libopenswmm.legacy.engine.6.0.0.dylib": "cbf08d4cdf22c1c652aef033a71c65d6d759e7c17a84f7c3b35952e30adb77ef",
+    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-11-30/build/darwin-parity/bin/Release/openswmm": "4db7e50120d1a17314f98b463db7e73c5b7be4c27e7a9b23456eb2138381301e"
   },
   "atol": 1e-06,
   "rtol": 1e-05,
-  "data_sha256": "e005a22ad050e832da51a9c129c490dc9a0568b33bdbc9eee3d7584af7635c72",
+  "data_sha256": "be9cc2cafac1cc4089ff17bfe34a308b30200fc6f7809b6aee203eb523208b15",
   "qualification": "Initial local numerical regression anchor; no observed accuracy or cross-platform qualification implied"
 }
