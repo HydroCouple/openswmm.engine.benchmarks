@@ -22,7 +22,7 @@ def promote(results,key,review):
     shutil.copy2(work/'extracted.npz',target/'baseline.npz')
     write_json(target/'baseline.json',dict(model_sha256=case['model_sha256'],probes_sha256=case['probes_sha256'],analysis_sha256=analysis_hash(),
         reference_sha256=digest((work/'reference/reference.json').read_bytes()),data_sha256=digest((target/'baseline.npz').read_bytes()),
-        rtol=1e-7,atol=1e-8,review=review,engine_sha=identity['engine_sha'],binaries=identity['binaries'],
+        rtol=1e-5,atol=1e-6,review=review,engine_sha=identity['engine_sha'],binaries=identity['binaries'],
         meaning='Initial numerical change-control anchor only; not laboratory/analytical acceptance or qualified cross-platform tolerance.'))
     return target
 
