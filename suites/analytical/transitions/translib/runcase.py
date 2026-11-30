@@ -169,6 +169,8 @@ def run_cell(case: Case, solver: SolverSpec, *, force: bool = False) -> dict:
     verdict, reasons = _grade(case, solver.id, m, cell["mass_pct"])
     if cell["mode"] == "xfail":
         cell["verdict"] = "XPASS" if verdict == "PASS" else "XFAIL"
+        if case.xfail_notes.get(solver.id):
+            cell["note"] = case.xfail_notes[solver.id]
     else:
         cell["verdict"] = verdict
     cell["reasons"] = reasons
