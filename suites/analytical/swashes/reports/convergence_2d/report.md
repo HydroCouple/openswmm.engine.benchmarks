@@ -291,6 +291,19 @@ path computes); the note in `cases_transient.py` line 291 ("FULL_SWE is further 
 the hydraulics-reference Thacker 2D figures may share the cause (**unverified**). I did **not** change `gen2d._step` or re-pin any baseline (that changes existing suite grades); my
 driver rewrites fractional steps to `H:MM:SS.ss` in the deck text (`convergence2d._fix_step`, correct for steps of 60 s and more as well).
 
+**Update 2026-12-01 (fixed after this report was written).** `gen2d._step` now writes fractional steps as `H:MM:SS.ss` and the driver workaround
+(`convergence2d._fix_step`) is removed; the 14 level decks kept under `levels/` regenerate byte-identically. The two suite cells (solver `2d-explicit`, nx = 80, engine fdef8d32)
+were rerun before and after and re-pinned; evidence in `findings/report_step/regrade.csv`, `regrade/`, script `regrade_thacker.py`:
+
+| case | frames before -> after | analytic L1(h), old (end-of-run frame) | analytic L1(h), fixed (at compare times) | vs old pin, fixed deck | vs new pin |
+|---|---|---|---|---|---|
+| thacker-radial-2d | 1 -> 28 | 27.1 % | 30.1 % | BASELINE-FAIL (13.6 %) | BASELINE-PASS |
+| thacker-planar-2d | 1 -> 52 | 77.8 % | 29.3 % | BASELINE-FAIL (78.8 %) | BASELINE-PASS |
+
+Before the fix, engine fdef8d32 reproduced the existing pins to 1e-9 (BASELINE-PASS), so the old pins were this engine's end-of-run frame. Both cells remain far outside the
+5 % analytic tolerance, so both stay `baseline` cells. The "77.8 % vs 42.9 %" FULL_SWE note is withdrawn in `cases_transient.py`. Not updated: `SWASHES_REPORT.md` (needs the
+full matrix), the `2d-explicit-adv.csv` pins of the retired solver, and the hydraulics-reference Thacker figures (still unverified).
+
 ### Finding 2: RECONSTRUCTION_ORDER 2 does not keep a lake at rest (engine defect within the tested envelope)
 
 Statement the evidence supports: **RECONSTRUCTION_ORDER 2 preserves exact rest data, but perturbations about rest grow on walled union-jack strips 2-8 rows wide. Growth on a flat bed

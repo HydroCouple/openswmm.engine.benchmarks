@@ -30,12 +30,15 @@ def _hms(seconds: float) -> str:
 
 
 def _step(seconds: float) -> str:
-    """Timestep token: H:MM:SS for whole seconds, else plain seconds (the
-    refactored engine's parse_time_seconds accepts a bare number; H:MM:SS
-    cannot carry the sub-second report steps the Thacker cases need)."""
+    """Timestep token for REPORT_STEP/WET_STEP/DRY_STEP: H:MM:SS for whole
+    seconds, else H:MM:SS.ss. A bare decimal must not be written here: the
+    engine reads it as legacy decimal HOURS (OptionsHandler.cpp, legacyTime),
+    so "0.25" meant 900 s and the run reported a single end-of-run frame."""
     if abs(seconds - round(seconds)) < 1e-9:
         return _hms(seconds)
-    return f"{seconds:g}"
+    whole = int(seconds)
+    frac = f"{seconds - whole:.6f}".rstrip("0")[1:]        # ".25"
+    return _hms(whole) + frac
 
 
 def strip_ny(case: CaseSpec) -> int:

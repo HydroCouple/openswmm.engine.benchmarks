@@ -258,8 +258,9 @@ TWO_D_ONLY_CASES = [
             "2d-explicit": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="u=v=0 at t=0 (depth-only IC exact); re-pinned "
-                     "2026-11-30 under FULL_SWE: l1 27.1 % (August "
-                     "local-inertial pin 27.9 %) — XPASS flips analytic"),
+                     "2026-12-01 under FULL_SWE with the report step fixed "
+                     "(l1 30.1 %); earlier pins held one end-of-run frame, "
+                     "not the compare times — XPASS flips analytic"),
             "2d-explicit-adv": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="u=v=0 at t=0 (depth-only IC exact); phase/amplitude "
@@ -286,9 +287,10 @@ TWO_D_ONLY_CASES = [
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="v(t=0)=eta*omega seeded via [2D_INITIAL_VELOCITY] "
                      "(engine edge-flux seeding, 2026-08-03). Re-pinned "
-                     "2026-11-30 under FULL_SWE. ENGINE FINDING: FULL_SWE is "
-                     "further from analytic than the August local-inertial "
-                     "pin (l1 77.8 % vs 42.9 %) — XPASS flips analytic"),
+                     "2026-12-01 under FULL_SWE with the report step fixed "
+                     "(l1 29.3 %); earlier pins held one end-of-run frame, so "
+                     "the 77.8 % vs 42.9 % FULL_SWE finding is withdrawn — "
+                     "XPASS flips analytic"),
             "2d-explicit-adv": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="v(t=0)=eta*omega seeded via [2D_INITIAL_VELOCITY] "

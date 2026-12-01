@@ -21,7 +21,6 @@ exactly these ways (gen2d.py itself keeps its defaults):
     (gen2d.build_inp(init_depth_fmt=".17g", z_fmt=".17g")), so the initial
     state is the DISCRETE rest state to rounding, not off by ~5e-7 m;
   * [2D_OPTIONS] OUTPUT_PRECISION FLOAT64 (default FLOAT32);
-  * sub-second REPORT/WET/DRY steps are written as H:MM:SS.ss (see _fix_step);
   * THREADS 3.
 
 Definitions (also in report.md)
@@ -312,21 +311,6 @@ def parse_rpt(path: Path) -> dict:
     return out
 
 
-def _fix_step(m) -> str:
-    """gen2d._step writes a bare '0.25' for sub-second steps. In [OPTIONS]
-    REPORT_STEP/WET_STEP/DRY_STEP a bare decimal is legacy decimal HOURS
-    (OptionsHandler.cpp:539-571), so 0.25 is 900 s, clamped to the run length,
-    and surface.h5 gets ONE frame. H:MM:SS.ss is honoured. Fixed here only;
-    gen2d.py is deliberately untouched. Correct for any step (>= 60 s too)."""
-    v = float(m.group(3))
-    if abs(v - round(v)) < 1e-9:
-        return m.group(0)               # whole seconds were already H:MM:SS
-    h = int(v // 3600)
-    mi = int((v - 3600 * h) // 60)
-    s = v - 3600 * h - 60 * mi
-    return f"{m.group(1)}{m.group(2)}{h}:{mi:02d}:{s:05.2f}"
-
-
 def deck_text(case_n, scheme: str, extra_opts: dict | None = None) -> str:
     """Deck for an already-resized CaseSpec; shared with the findings scripts."""
     opts = dict(SCHEMES[scheme])
@@ -337,8 +321,6 @@ def deck_text(case_n, scheme: str, extra_opts: dict | None = None) -> str:
     text = gen2d.build_inp(case_n, solver, "surface.h5",
                            init_depth_fmt=".17g", z_fmt=".17g")
     text = re.sub(r"(?m)^THREADS\s+\d+\s*$", f"{'THREADS':<20s} {THREADS}", text)
-    text = re.sub(r"(?m)^(REPORT_STEP|WET_STEP|DRY_STEP)(\s+)([\d.]+)\s*$",
-                  _fix_step, text)
     return text
 
 
