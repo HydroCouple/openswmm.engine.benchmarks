@@ -748,3 +748,97 @@ def thacker2d_planar(x: np.ndarray, y: np.ndarray, t: float,
     u = np.where(h > 0.0, -eta_p * w * np.sin(w * t), 0.0)
     v = np.where(h > 0.0, eta_p * w * np.cos(w * t), 0.0)
     return h, u, v
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Sampson, Easton & Singh (2006) — frictional parabolic canal (SWASHES §4.2.3)
+#   J. Sampson, A. Easton, M. Singh, "Moving boundary shallow water flow above
+#   parabolic bottom topography", ANZIAM J. 47 (EMAC2005) C373-C387.
+#   Equation numbers below are the paper's. Read from the published PDF.
+#   Also documented as SWASHES §4.2.3 "Planar surface in a parabola with
+#   friction" (Delestre et al. 2013, arXiv:1110.0288): same a, h0, tau, B;
+#   SWASHES uses L = 10 000 m, here L = 9 000 m. Implemented independently from
+#   the paper and cross-checked against the SWASHES §4.2.3 formulas in
+#   swasheslib/tests/test_sampson.py.
+#
+#   Model (27)-(29): U_t + U U_x + V U_y + tau U + g zeta_x = 0 (same for V),
+#   zeta_t + ((h+zeta)U)_x + ((h+zeta)V)_y = 0 with LINEAR friction tau*U and
+#   bed z = -h, h = h0 (1 - x^2/a^2)   (34)   — a parabolic CANAL (bed depends
+#   on x only; flow is uniform in y, V = 0), not a paraboloid.
+#   U = u0(t) (30), V = 0 (31), zeta = zeta0(t) + x zeta1(t) (32).
+#   u0'' + tau u0' + (2 g h0/a^2) u0 = 0 (38),  p = sqrt(8 g h0)/a (42).
+#
+#   Regimes: tau < p (under-damped, 4.1, eqs 43-50) is implemented here.
+#   tau = p (critical, 4.3) and tau > p (over-damped, 4.2) are NOT
+#   implemented (raise NotImplementedError).
+#
+#   x is measured from the canal centre in the paper; the functions below take
+#   deck coordinates x in [0, L] and shift by L/2 (as thacker_*), so the
+#   still-water datum is eta = 0 and z_raw = h0 (xc^2/a^2 - 1).
+# ═══════════════════════════════════════════════════════════════════════════
+SA_A, SA_H0, SA_B, SA_TAU, SA_L = 3000.0, 10.0, 5.0, 1.0e-3, 9000.0
+
+
+def sampson_p(a: float = SA_A, h0: float = SA_H0) -> float:
+    """(42) p = sqrt(8 g h0)/a."""
+    return np.sqrt(8.0 * G * h0) / a
+
+
+def sampson_s(tau: float, a: float = SA_A, h0: float = SA_H0) -> float:
+    """(44) s = sqrt(p^2 - tau^2)/2 (under-damped, tau < p)."""
+    p = sampson_p(a, h0)
+    if not tau < p:
+        raise NotImplementedError(
+            f"tau={tau} >= p={p:.6g}: critically/over-damped regimes "
+            "(paper 4.2, 4.3) are not implemented")
+    return 0.5 * np.sqrt(p * p - tau * tau)
+
+
+def sampson_zeta(xc: np.ndarray, t: float, a: float = SA_A, h0: float = SA_H0,
+                 *, tau: float, B: float = SA_B):
+    """Free-surface elevation zeta (47) above the still-water datum, with the
+    centred coordinate xc, plus (u0, zeta0, zeta1)."""
+    s = sampson_s(tau, a, h0)
+    e = np.exp(-tau * t)
+    u0 = B * np.exp(-0.5 * tau * t) * np.sin(s * t)                      # (43)
+    z0 = (a * a * B * B * e / (8.0 * G * G * h0)
+          * (-s * tau * np.sin(2 * s * t)
+             + (0.25 * tau * tau - s * s) * np.cos(2 * s * t))
+          - B * B * e / (4.0 * G))                                       # (45)
+    z1 = -(B * np.exp(-0.5 * tau * t) / G
+           * (s * np.cos(s * t) + 0.5 * tau * np.sin(s * t)))            # (46)
+    return z0 + z1 * xc, u0, z0, z1
+
+
+def sampson_z_raw(x: np.ndarray, a: float = SA_A, h0: float = SA_H0,
+                  L: float = SA_L) -> np.ndarray:
+    """Bed z = -h = h0 (xc^2/a^2 - 1) (34); min = -h0 at the canal centre."""
+    return h0 * (((np.asarray(x) - L / 2.0) / a) ** 2 - 1.0)
+
+
+def sampson_z(x: np.ndarray, y: np.ndarray, a: float = SA_A,
+              h0: float = SA_H0, L: float = SA_L) -> np.ndarray:
+    """Datum-anchored (+h0): min z = 0, as thacker_z (depth unchanged)."""
+    return sampson_z_raw(x, a, h0, L) + h0 + 0.0 * np.asarray(y)
+
+
+def sampson_canal(x: np.ndarray, y: np.ndarray, t: float, a: float = SA_A,
+                  h0: float = SA_H0, *, tau: float, B: float = SA_B,
+                  L: float = SA_L) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(h, u, v) of the under-damped solution; v == 0, u = u0(t) where wet.
+    tau is REQUIRED (no default: SA_TAU would silently add friction). tau = 0 is the frictionless limit (== thacker_planar_1d with u0(0) = 0)."""
+    xc = np.asarray(x, dtype=float) - L / 2.0
+    zeta, u0, _, _ = sampson_zeta(xc, t, a, h0, tau=tau, B=B)
+    h = np.maximum(zeta - sampson_z_raw(x, a, h0, L), 0.0)
+    u = np.where(h > 0.0, u0, 0.0) + 0.0 * np.asarray(y)
+    return h + 0.0 * np.asarray(y), u, np.zeros_like(u)
+
+
+def sampson_shore(t: float, a: float = SA_A, h0: float = SA_H0,
+                  *, tau: float, B: float = SA_B, L: float = SA_L,
+                  ) -> tuple[float, float]:
+    """(x_left, x_right) in deck coordinates, from (50): the shorelines are
+    xc = a^2 zeta1/(2 h0) -/+ a  (zeta1 per (46); (50) is the same line)."""
+    _, _, _, z1 = sampson_zeta(np.zeros(1), t, a, h0, tau=tau, B=B)
+    xcen = a * a * z1 / (2.0 * h0)
+    return L / 2.0 + xcen - a, L / 2.0 + xcen + a

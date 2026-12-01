@@ -1,0 +1,30 @@
+id: sampson-canal-2d
+title: "Sampson-Easton-Singh parabolic canal, frictionless limit"
+verification_class: analytical
+source:
+  citation: "Sampson, Easton & Singh (2006), Moving boundary shallow water flow above parabolic bottom topography, ANZIAM J. 47 (EMAC2005) C373-C387"
+  url: https://journal.austms.org.au/ojs/index.php/ANZIAMJ/article/view/1050/983
+  section: "4.1 flow for tau < p, eqs (43)-(50). Also documented as SWASHES 4.2.3 (Delestre et al. 2013, arXiv:1110.0288), same a, h0, tau, B; SWASHES uses L = 10000 m, here 9000 m. Implemented independently from the paper and cross-checked against the SWASHES 4.2.3 formulas"
+reference:
+  file: reference.csv
+  columns: [t_s, x_m, h_m, q_m2_per_s]
+  note: "reference.csv is the tau = 0 (FRICTIONLESS) solution: the engine has Manning friction only, so it is the only variant the engine can be graded against. The linear-friction solution (tau = 1e-3 1/s) is reference_frictional.csv and is NOT graded (formulation mismatch)."
+  frictional_file: reference_frictional.csv
+  generator: "python run_swashes.py gen-refs --cases sampson-canal-2d"
+  independent_implementation: true
+license: unverified   # formula transcribed from the paper; no data vendored
+parameters:
+  L_m: 9000.0
+  W1d_m: 1.0
+  W2d_m: 200.0
+  n_manning: 0.0
+  nx: 180
+  dt_routing_s: 0.0
+  report_step_s: 50.0
+  t_end_s: 3400.0
+  compare_times_s: [1000.0, 2000.0, 3000.0]
+  upstream: wall
+  downstream: wall
+  interior_mask: [0.0, 1.0]
+  opts_2d: {'MAX_TIMESTEP': '20'}
+cells:
