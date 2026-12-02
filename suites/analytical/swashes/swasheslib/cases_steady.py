@@ -209,11 +209,12 @@ STEADY_CASES = [
                      "-114%, HydroCouple/openswmm.engine#227) — VJ at "
                      "parity"),
             "1d-fv": CellPolicy(
-                "xfail", {"l1_h": 0.03},
-                note="HydroCouple/openswmm.engine#226: the FREE outfall "
-                     "node reports 0.0002 m where the analytic depth is "
-                     "0.41 m (about half of the 7.5 % l1), plus a 5 % deep "
-                     "bias on the supercritical branch below the crest"),
+                "analytic", {"l1_h": 0.03},
+                note="l1 1.2 % at FV_MIN_CELLS 4 (2026-12-02), FREE outfall "
+                     "station not graded: every engine reports min(normal, "
+                     "critical) depth ~0 there (HydroCouple/openswmm.engine"
+                     "#226). At one cell per conduit first-order dissipation "
+                     "read 5.2 %"),
             "2d-explicit": CellPolicy(
                 "baseline", {"l1_h": 0.03}, baseline_tol=BASE_TOL,
                 note="Baseline re-pinned 2026-11-24 after the FULL_SWE inlet "

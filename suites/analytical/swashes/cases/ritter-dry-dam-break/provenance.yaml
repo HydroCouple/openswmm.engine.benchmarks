@@ -41,9 +41,10 @@ cells:
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
     note: "re-pinned 2026-11-30. ENGINE FINDING: SEMI_IMPLICIT node continuity moved since the 22 Aug report and is further from analytic (l1 10.4 % -> 11.8 %, front lag 32 dx); the EXPLICIT columns did not move"
   1d-fv:
-    mode: xfail
+    mode: baseline
     tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
-    note: "HydroCouple/openswmm.engine#226: FV reports 3.048e-5 m (1e-4 ft) on every dry node out to the wall, above the 5e-6 m dry threshold, so the front reads 84 cells ahead; the wet-region l1 is 2.3 %"
+    baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
+    note: "pinned 2026-12-02 at FV_MIN_CELLS 4: l1 1.0 % but the front reads 6 stations ahead, a first-order precursor above the 5e-6 m dry threshold (4-6 stations at 1-16 cells per conduit). The 1e-4 ft film that read 84 stations ahead was seeded water, fixed in HydroCouple/openswmm.engine#226"
   2d-explicit:
     mode: baseline
     tol: {'l1_h': 0.05, 'front_err_dx': 3.0}
