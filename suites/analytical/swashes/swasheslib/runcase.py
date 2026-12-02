@@ -58,6 +58,13 @@ def _analytic_metrics(case: CaseSpec, res: dict) -> dict:
         h_ref, _ = _reference_at(case, x, t)
         q_ref_mid = _reference_at(case, prof["x_q"], t)[1]
         imask = (x >= a * case.L) & (x <= b * case.L)
+        # A FREE outfall node's depth is SWMM's boundary rule, min(normal,
+        # critical depth), not the scheme's solution: with these near-
+        # frictionless decks every engine reports ~0 there (bump-transcritical:
+        # FV 2.4e-4 m, DW and legacy 4.2e-4 m, analytic 0.41 m). Owner decision
+        # 2026-12-02 (engine #226): that station is not graded.
+        if case.downstream.kind == "free":
+            imask &= ~np.isclose(x, case.L)
         q_interp = np.interp(x, prof["x_q"], prof["q"])
         qr_interp = np.interp(x, prof["x_q"], q_ref_mid)
         m = metrics.profile_errors(x, prof["h"], h_ref,

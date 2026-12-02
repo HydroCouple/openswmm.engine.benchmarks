@@ -37,9 +37,9 @@ cells:
     baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
     note: "same as 1d-dynwave (see that row): undamped, whole-network flooding at 0 00:00, 98x the Initial Stored Volume discarded; PARTIAL deviation since 2026-11-30, re-pinned; oscillation heavily damped vs analytic"
   1d-fv:
-    mode: xfail
+    mode: analytic
     tol: {'l1_h': 0.05}
-    note: "HydroCouple/openswmm.engine#226: FV conserves volume but damps the planar oscillation; l1 grows 6.4 % (2 s) -> 10.4 % (4 s) -> 26.4 % (10 s)"
+    note: "l1 4.9 % at FV_MIN_CELLS 4 (2026-12-02). At one cell per conduit first-order dissipation damped the oscillation to 24.5 % (HydroCouple/openswmm.engine#226); it converges, 0.97 % at 16 cells"
   2d-explicit:
     mode: baseline
     tol: {'l1_h': 0.05}

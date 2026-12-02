@@ -119,11 +119,13 @@ TRANSIENT_CASES = [
                      "further from analytic (l1 10.4 % -> 11.8 %, front lag "
                      "32 dx); the EXPLICIT columns did not move"),
             "1d-fv": CellPolicy(
-                "xfail", _DAM_TOL,
-                note="HydroCouple/openswmm.engine#226: FV reports 3.048e-5 m "
-                     "(1e-4 ft) on every dry node out to the wall, above the "
-                     "5e-6 m dry threshold, so the front reads 84 cells "
-                     "ahead; the wet-region l1 is 2.3 %"),
+                "baseline", _DAM_TOL, baseline_tol=BASE_TOL,
+                note="pinned 2026-12-02 at FV_MIN_CELLS 4: l1 1.0 % but the "
+                     "front reads 6 stations ahead, a first-order precursor "
+                     "above the 5e-6 m dry threshold (4-6 stations at 1-16 "
+                     "cells per conduit). The 1e-4 ft film that read 84 "
+                     "stations ahead was seeded water, fixed in "
+                     "HydroCouple/openswmm.engine#226"),
             "2d-explicit": CellPolicy(
                 "baseline", _DAM_TOL, baseline_tol=BASE_TOL,
                 note="re-pinned 2026-11-30 under FULL_SWE: l1 1.7 % (August "
@@ -222,10 +224,11 @@ TRANSIENT_CASES = [
                      "Volume discarded; PARTIAL deviation since 2026-11-30, "
                      "re-pinned; oscillation heavily damped vs analytic"),
             "1d-fv": CellPolicy(
-                "xfail", {"l1_h": 0.05},
-                note="HydroCouple/openswmm.engine#226: FV conserves volume "
-                     "but damps the planar oscillation; l1 grows 6.4 % (2 s) "
-                     "-> 10.4 % (4 s) -> 26.4 % (10 s)"),
+                "analytic", {"l1_h": 0.05},
+                note="l1 4.9 % at FV_MIN_CELLS 4 (2026-12-02). At one cell "
+                     "per conduit first-order dissipation damped the "
+                     "oscillation to 24.5 % (HydroCouple/openswmm.engine#226); "
+                     "it converges, 0.97 % at 16 cells"),
             "2d-explicit": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="u(x,0)=0 — depth-only IC is exact at t=0; re-pinned "

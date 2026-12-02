@@ -65,8 +65,18 @@ SOLVERS: list[SolverSpec] = [
     #   1d-fv-vj     interior virtual junctions — symptom workaround
     # FV_JUNCTION_MODEL is retired engine-side: junctions are always
     # algebraic interfaces now, with degree-2 pass-through built in.
+    #
+    # FV_MIN_CELLS 4 since 2026-12-02 (owner decision, engine #226): the FV
+    # scheme is first order, and at one cell per conduit its dissipation, not a
+    # defect, was what missed analytic: thacker-planar-1d l1 24.5 % / 4.9 % /
+    # 0.97 % and bump-transcritical (outfall station excluded) 5.2 % / 1.2 % /
+    # 0.35 % at 1 / 4 / 16 cells per conduit. FV no longer shares the DW
+    # columns' dx; the DW columns keep the case's nx. Cost, accepted: 4x the
+    # cells and 4x the CFL substeps is ~16x the work — the CI-resolution FV
+    # column measured 13 min (31 cells, none above 60 s) and the full local
+    # run 65 min, 30 of them macdonald-periodic at nx=5000.
     SolverSpec(id="1d-fv", dim=1, exe="refact", flow_routing="FV",
-               opts_1d={"FV_MIN_CELLS": "1"}),
+               opts_1d={"FV_MIN_CELLS": "4"}),
     # The 2D axis is exactly two columns: the local-acceleration (local-
     # inertial) marcher as shipped, and the same marcher with the convective
     # momentum flux switched on. Everything else about the two decks is
