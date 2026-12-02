@@ -1,8 +1,8 @@
 <!--
 DRAFT - not posted. Target: HydroCouple/openswmm.engine issues.
-Status: measured on swmm6_rel at fdef8d32 only. The recheck on the current
-swmm6_rel tip is PENDING; the "Tested on" line and the tables must be updated
-(or the issue withdrawn) once it has run. Searched open and closed issues on
+Status: measured on swmm6_rel at fdef8d32 and rechecked on tip 4c5fcc92
+(2026-12-01): reproduces. Recheck again if the tip has moved before posting.
+Searched open and closed issues on
 2026-12-01 for reconstruction / MUSCL / lake / well-balanced /
 RECONSTRUCTION_ORDER: no duplicate found.
 -->
@@ -15,7 +15,7 @@ With `MOMENTUM_EQUATION FULL_SWE` and `RECONSTRUCTION_ORDER 2`, a closed basin t
 
 Setting `OPENSWMM_2D_MUSCL_OFF=1` (reconstruction disabled, SSP-RK2 kept) also stays at rest, so the growth comes from the reconstruction / limiter / wall-face path and not from the two-stage time stepping.
 
-Tested on `swmm6_rel` at fdef8d32, CPU backend (`OPENSWMM_2D_BACKEND=cpu`), macOS x86-64, Release build. **Not yet rechecked on the current tip.**
+Tested on `swmm6_rel` at 4c5fcc92 (2026-12-01) and at fdef8d32, CPU backend (`OPENSWMM_2D_BACKEND=cpu`), macOS x86-64, Release build. The first table and the two MUSCL-off rows were measured on both commits and agree to the digits shown; the CFL and strip-width rows are from fdef8d32 only.
 
 ### Minimal reproduction
 
@@ -88,8 +88,8 @@ Related doc/code drift noticed on the way: Chapter 7 (line 200) describes Green-
 ### Scope and limits of this report
 
 - Triangular union-jack meshes only; walled strips 2 to 10 rows wide; CPU backend; global time step (`LTS_TIERS 1`). Quad or mixed meshes, wider domains, the Kokkos plugin and local time stepping were not tested.
-- One engine commit (fdef8d32), one machine.
-- Possibly related, not established: on smooth analytic cases (Thacker planar and radial, Sampson canal) order 2 gave observed L1 orders near 1, not 2, and on the Sampson canal its error grew with refinement. Those are a separate observation with a different error pattern and are not claimed as the same defect.
+- Two engine commits (fdef8d32 and 4c5fcc92), one machine.
+- Possibly related, not established: on smooth analytic cases (Thacker planar and radial, Sampson canal; four refinement levels, fdef8d32) order 2 gave observed L1 orders of 1 or less that fall with refinement on Thacker, and on the Sampson canal its L-infinity error grew with refinement (2.9, 7.1, 25, 36 m). Those are a separate observation with a different error pattern and are not claimed as the same defect.
 
 ### Files
 
@@ -98,5 +98,6 @@ From `openswmm.engine.benchmarks`, branch `bench/y1-convergence-2d` (local, not 
 - `findings/lake_flat_o2_nx25/model.inp` - minimal reproducer (flat bed, CFL 0.5)
 - `levels/lake-at-rest-immersed/o2_nx25/model.inp` - bump bed
 - `findings/o2_cfl_sensitivity/fu_*_muscloff/model.inp` - same decks, run with `OPENSWMM_2D_MUSCL_OFF=1`
-- `findings/lake_o2_checks.csv`, `findings/o2_cfl_sensitivity/results_followups.csv` - the numbers in the tables
+- `findings/lake_o2_checks.csv`, `findings/o2_cfl_sensitivity/results_followups.csv` - the numbers in the tables (fdef8d32)
+- `findings/tip_recheck/results.csv` - the same matrix on 4c5fcc92
 - `report.md`, section "Finding 2" - full write-up

@@ -71,11 +71,11 @@ RATIO = 2.0
 CASE_PLAN = {
     "lake-at-rest-immersed": dict(levels=(25, 50, 100), t_end=None),
     "lake-at-rest-emerged": dict(levels=(25, 50, 100), t_end=None),
-    "thacker-planar-2d": dict(levels=(40, 80, 160), t_end="max_compare"),
-    "thacker-radial-2d": dict(levels=(40, 80, 160), t_end="max_compare"),
+    "thacker-planar-2d": dict(levels=(40, 80, 160, 320), t_end="max_compare"),
+    "thacker-radial-2d": dict(levels=(40, 80, 160, 320), t_end="max_compare"),
     "ritter-dry-dam-break": dict(levels=(100, 200, 400), t_end="max_compare"),
     "stoker-wet-dam-break": dict(levels=(100, 200, 400), t_end="max_compare"),
-    "sampson-canal-2d": dict(levels=(90, 180, 360), t_end=None),
+    "sampson-canal-2d": dict(levels=(90, 180, 360, 720), t_end=None),
 }
 #: every scheme: FULL_SWE written explicitly, global dt (LTS_TIERS 1), so o1 and
 #: o2 differ only in RECONSTRUCTION_ORDER (spatial; order 2 also SSP-RK2 in time).
@@ -716,8 +716,9 @@ def analyze() -> None:
     grows = []
     for key, dd in sorted(fby.items()):
         nxs = sorted(dd)
-        if len(nxs) != 3:
+        if len(nxs) < 3:
             continue
+        nxs = nxs[-3:]                     # GCI on the three finest levels
         f3, f2, f1 = (dd[n][0] for n in nxs)
         ex = dd[nxs[-1]][1]
         g = functional_gci(key[1], f3, f2, f1, ex)

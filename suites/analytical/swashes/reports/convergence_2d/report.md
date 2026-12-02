@@ -383,6 +383,55 @@ So the o2 Sampson error is **not a thin-film or shoreline artefact**: it sits we
 error; the plain correlation coefficient with |u| is small, 0.09, because of that lag) and collapses near the turning points. Whether this is the same mechanism as Finding 2 is **not established**;
 the common factor is that both are o2-only.
 
+## Addendum 2026-12-01: fourth level and recheck on the engine tip
+
+Added after the report above was reviewed. The tables and text above are unchanged and describe three levels on fdef8d32; the aggregate CSVs and log-log plots were regenerated
+and now include the fourth level. `functionals_gci.csv` now uses the three finest levels, so for the two Thacker cases and Sampson its rows differ from the GCI table above.
+
+### Finding 2 reproduces on swmm6_rel tip 4c5fcc92 (99 commits after fdef8d32)
+
+Same ten decks (`findings/tip_recheck/`, `results.csv`, script `tip_recheck.py`); Release build with the Y0 configure settings, cpu backend, THREADS 3. Cells: max |eta - eta0| (m) / max speed (m/s).
+
+| bed | scheme | nx | env | t=100 s | t=200 s |
+|---|---|---|---|---|---|
+| flat | o1 | 25 | - | 0 / 4.9e-17 | 0 / 3.9e-17 |
+| flat | o1 | 100 | - | 0 / 3.9e-17 | 0 / 3.9e-17 |
+| flat | o2 | 25 | - | 1.5e-01 / 7.3e-01 | 1.9e-01 / 1.3e+00 |
+| flat | o2 | 100 | - | 2.5e-02 / 3.3e-01 | 8.2e-02 / 5.7e-01 |
+| immersed | o1 | 25 | - | 0 / 6.5e-16 | 0 / 6.5e-16 |
+| immersed | o1 | 100 | - | 6.7e-16 / 1.2e-14 | 6.1e-16 / 2.2e-14 |
+| immersed | o2 | 25 | - | 9.1e-02 / 1.1e+00 | 1.8e-01 / 8.6e-01 |
+| immersed | o2 | 100 | - | 2.2e-02 / 2.8e-01 | 8.3e-02 / 4.7e-01 |
+| flat | o2 | 25 | OPENSWMM_2D_MUSCL_OFF | 0 / 8.8e-17 | 0 / 8.8e-17 |
+| immersed | o2 | 25 | OPENSWMM_2D_MUSCL_OFF | 0 / 6.5e-16 | 0 / 6.7e-16 |
+
+To the digits shown these equal the fdef8d32 values. The CFL and strip-width follow-ups, the convergence cases and the Sampson case were NOT rerun on the tip.
+
+### Fourth level (fdef8d32): Thacker nx = 320, Sampson nx = 720
+
+Pair orders p of the depth error at the last compare time, coarse to fine (the third value is new). Six runs, 559 s engine time; `levels/*/o?_nx320`, `levels/*/o?_nx720`.
+
+| case | mask | norm | o1 | o2 |
+|---|---|---|---|---|
+| thacker-planar-2d | all | L1 | 0.86, 0.96, 0.98 | 1.14, 0.82, 0.64 |
+| thacker-planar-2d | all | Linf | 0.71, 0.86, 0.83 | 0.75, 0.62, 0.40 |
+| thacker-planar-2d | interior | L1 | 0.06, 0.59, 0.82 | 0.26, 0.38, 0.50 |
+| thacker-radial-2d | all | L1 | 0.72, 1.35, 1.50 | 1.01, 1.18, 0.91 |
+| thacker-radial-2d | all | Linf | 0.74, 1.63, 0.82 | 1.14, 0.88, 0.52 |
+| thacker-radial-2d | interior | L1 | 0.30, 1.05, 1.62 | 0.74, 1.00, 0.78 |
+| sampson-canal-2d | all | L1 | 0.80, 0.90, 0.92 | -0.06, 0.37, 0.78 |
+| sampson-canal-2d | all | Linf | 0.72, 0.77, 0.76 | -1.30, -1.82, -0.53 |
+| sampson-canal-2d | interior | L1 | 0.63, 0.81, 0.87 | -0.43, 0.39, 0.75 |
+
+What it shows:
+- **o1 settles near 1** on Thacker planar (0.98) and Sampson (0.92). Thacker radial o1 is not settled (1.35, 1.50 in L1 while Linf drops back to 0.82).
+- **o2 does not approach 2 and its L1 order falls with refinement on both Thacker cases** (planar 1.14, 0.82, 0.64; radial 1.01, 1.18, 0.91; Linf 0.40 and 0.52 at the finest pair). On
+  Thacker radial the o2 advantage over o1 is nearly gone at nx = 320 (L1 2.75e-3 vs 3.01e-3 m^3); on planar o2 is still 3.6 times smaller (1.91e-3 vs 6.83e-3).
+- **Sampson o2 Linf keeps growing**: 2.9, 7.1, 25, 36 m at dx = 100, 50, 25, 12.5 m. Its L1 order rises to 0.78 but the L1 error (4.8e5 m^3) is still 4.7 times the o1 error (1.03e5).
+- So the three-level picture was not a pre-asymptotic artefact: a fourth level makes the o2 shortfall clearer, not smaller.
+
+The `extract.npz` field files of these six levels (97 MB) are kept on disk but not committed (`.gitignore` here); their `errors.csv`, `functionals.csv`, `run_info.json` and engine reports are.
+
 ## Acceptance criteria (brief Y1)
 
 | criterion | verdict | evidence |
