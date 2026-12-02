@@ -1,0 +1,1 @@
+[BUG] `RECONSTRUCTION_ORDER 2` does not keep a lake at rest: perturbations grow to 0.1-0.2 m on walled strips
