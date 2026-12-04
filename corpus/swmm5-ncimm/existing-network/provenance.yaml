@@ -5,3 +5,10 @@ date_added: '2026-08-22'
 original_units: US
 notes: Provenance carried over mechanically during the corpus migration; the repository's
   blanket public-domain dedication applies. Refine if the specific origin is known.
+modifications: 'Repaired 2026-12-04 so both engines can read it: all 672 subcatchments
+  had zero area and are removed. The deck set START = END (a zero-length run) and
+  now runs 24 h from 02/04/2014. 467 DWF rows named patterns the deck lacks; the names
+  are dropped, so those flows are constant. Its 15 RDII unit hydrographs name rain
+  gages 1 to 15, which the deck lacks; they are added on a 2 h triangular storm of
+  1 in, CORPUS_DESIGN_STORM, written into the deck. Its kinematic-wave network has
+  30 adverse slopes and a node with two outlets, so it now routes with DYNWAVE.'
