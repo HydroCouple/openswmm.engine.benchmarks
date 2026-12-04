@@ -1,12 +1,12 @@
 {
   "model_sha256": "ce30396efb9ab7ed94c47f8c1649fff95db1d06d8fe697e14a2866df04b96bca",
   "probes_sha256": "1a5f1b42ce2faeafb5ae5f36371fc59f6624f8c4cac686a1fc616d014e03ea88",
-  "analysis_sha256": "2e8a9a83ea76c503680d004f7a71f106a45d1caf7d985bccf75a0bb451f8afed",
+  "analysis_sha256": "5681a555ccd923bde537e0428348bb39d28fbc96b45d0b032b84d985742abd9b",
   "reference_sha256": "4b270a0ba895ebf1e9b75be3f369fbc65e1fcad8bea272b1746ac7157bab8185",
   "data_sha256": "fd9fb1c60c3ee04f11788ed08345e3a4cdb6bb2cecddffa82abb8afbdb517d02",
   "rtol": 1e-05,
   "atol": 1e-06,
-  "review": "Re-pinned 2026-11-30 on engine 84f8eba7 after the owner's case review (benchmarks plans/FAILING_BENCHMARKS_PLAN_2026-11-22.md, G7). The 2026-10-22 anchor engine (0ff03ce1 plus the 1397f7bc output fix) was rebuilt and reproduced the old anchor exactly, so every change below is the engine's from 0ff03ce1 to 84f8eba7. Finite fields and conservation checks pass. Analytic depth fit unchanged (rmse at 72000 s 0.492 -> 0.486 m). Speed at the end probe X50000 roughly doubles (1.27 -> 3.27 m/s at 2880 s); depth there -0.07 m. Tolerance rtol 1e-5, atol 1e-6 (owner).",
+  "review": "Re-pinned 2026-11-30 on engine 84f8eba7 after the owner's case review (benchmarks plans/FAILING_BENCHMARKS_PLAN_2026-11-22.md, G7). The 2026-10-22 anchor engine (0ff03ce1 plus the 1397f7bc output fix) was rebuilt and reproduced the old anchor exactly, so every change below is the engine's from 0ff03ce1 to 84f8eba7. Finite fields and conservation checks pass. Analytic depth fit unchanged (rmse at 72000 s 0.492 -> 0.486 m). Speed at the end probe X50000 roughly doubles (1.27 -> 3.27 m/s at 2880 s); depth there -0.07 m. Tolerance rtol 1e-5, atol 1e-6 (owner). Re-stamped 2026-12-04: the regression now compares sample times to 1e-8 s (x86 runs sampled the Mac-pinned grid up to 1.78e-15 s off, Nightly 47069960086), which changes the analysis hash. Data kept; the engine 57ca5975 run matches it within rtol 1e-05 / atol 1e-06 (max |change| 0).",
   "engine_sha": "84f8eba7",
   "binaries": {
     "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-11-30/build/darwin-parity/bin/Release/libopenswmm.engine.6.0.0.dylib": "21c355bd792f8cc0c3eb331be434b7ffb9578a19b250d89ca1d198105bf91a30",

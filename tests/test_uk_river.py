@@ -133,6 +133,26 @@ def test_changed_analysis_or_reference_invalidates_numerical_anchor(tmp_path):
         suite.regression(tmp_path,dict(model_sha256='model',probes_sha256='probes'),{},None,'ref')
 
 
+def _pin_baseline(tmp_path,times,values):
+    folder=tmp_path/'baselines/cpu-full-swe-rk2';folder.mkdir(parents=True)
+    np.savez(folder/'baseline.npz',times=times,values=values)
+    (folder/'baseline.json').write_text(json.dumps(dict(model_sha256='model',probes_sha256='probes',
+        analysis_sha256=suite.analysis_hash(),reference_sha256='ref',rtol=0.0,atol=1e-9,
+        data_sha256=suite.digest((folder/'baseline.npz').read_bytes()))),encoding='utf-8')
+
+
+def test_baseline_sample_times_compare_within_rounding(tmp_path):
+    """uk-river-l/-l-fine read ERROR every Nightly since 46282036775: the Mac-pinned sample
+    times and the x86 run's differed by at most 1.78e-15 s on the same 250-sample grid."""
+    times=np.arange(250)*0.04;values=np.ones((250,12))
+    _pin_baseline(tmp_path,times,values)
+    case=dict(model_sha256='model',probes_sha256='probes')
+    data=dict(times=times+1.78e-15,values=values)
+    assert suite.regression(tmp_path,case,data,None,'ref')['verdict']=='BASELINE-PASS'
+    with pytest.raises(ValueError,match='Baseline sample grid mismatch'):
+        suite.regression(tmp_path,case,dict(times=times+0.5,values=values),None,'ref')
+
+
 def test_numerical_pass_cannot_be_badged_as_analytical_validation():
     env=dict(suite='uk_river',cells=[dict(case='uk-river-a1',solver='swmm2d-cpu-full-swe-rk2',
         reference_class='self_consistency',independent_reference_class='analytic',verdict='PASS')],
