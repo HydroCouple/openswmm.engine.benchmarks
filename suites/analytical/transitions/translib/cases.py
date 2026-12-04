@@ -135,14 +135,12 @@ CASES: list[Case] = [
         front_stations=(250.0, 480.0),   # arrival times reported (informational)
         q_grade=2.0,
         max_depth=12.0,
-        # FV, FV-LTS and DW-slot are expected-fail since engine regressions,
-        # owner decision 2026-11-30 (Nightly 46282036775): see xfail_notes.
-        modes={**ANALYTIC_ALL, "fv": "xfail", "fv-lts": "xfail", "dw-slot": "xfail"},
+        # DW-slot is expected-fail since an engine regression, owner decision
+        # 2026-11-30 (Nightly 46282036775): see xfail_notes. FV and FV-LTS were
+        # too until engine #224 was fixed; they XPASSed from Nightly 46807874067
+        # (head drop 0.118 m off, tol 0.15).
+        modes={**ANALYTIC_ALL, "dw-slot": "xfail"},
         xfail_notes={
-            "fv": "engine #224: since 231a6f3d a pressurized degree-2 junction takes "
-                  "the solved path; the post-fill head drop is ~1.3 m off",
-            "fv-lts": "engine #224: since 231a6f3d a pressurized degree-2 junction "
-                      "takes the solved path; the post-fill head drop is ~1.3 m off",
             "dw-slot": "engine #225: since b4febca8 (#186) the monotonic slot area "
                        "moves routing continuity from -0.82 % to -2.35 % (gate 2 %)"},
         # Front SPEED is graded (least-squares x_f(t) over 150-450 m), not
