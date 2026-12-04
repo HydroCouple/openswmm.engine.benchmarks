@@ -1,18 +1,18 @@
 {
-  "engine_sha": "84f8eba7",
+  "engine_sha": "57ca5975",
   "model_sha256": "b52c72a4f57b9fe58fbf6a6b028325602161db51ad7a6ab84f0003e0697253eb",
   "probes_sha256": "3f3f1d782eb43f5a714a3e72fee83623fefe6987e9988e2b602860cd9b1fcfd3",
   "analysis_sha256": "e4ef7a069dd68989c1c2bc8d0dc711be0ab8002b5a6f84a66763e240906e1e86",
-  "reviewer": "Owner decision 2026-12-01; review prepared by Claude",
-  "reason": "Re-pinned 2026-12-01 on engine 84f8eba7 after the owner's case review (benchmarks plans/FAILING_BENCHMARKS_PLAN_2026-11-22.md, t03 bisects); engines e2ef911f and 60df1e98 give the same result bit for bit. The 2026-10-22 anchor engine (0ff03ce1 plus the 1397f7bc output fix) reproduces the old anchor exactly. Two engine commits account for the change. 336ca729 (SWE reconstruction and reflective-wall stage consistency, 2026-10-26) moves depths by up to 0.05 m and removes a 4.98 m/s speed spike at probe 1. d6e28759 (engine #214: a prescribed-flow inflow held at no less than critical depth, 2026-11-24) moves the front from 44 to 62 s at probe 1 and from 92 to 134 s at probe 2; probe 2 peaks at 0.075 m, still rising at 900 s, instead of 0.119 m at 368 s. A critical-depth inlet carries the least momentum flux for the prescribed discharge; the old inlet jet carried more. A third step of at most 2.5 mm lies between the two (not bisected). No independent reference; conservation checks pass. Accepted on review; not a fit claim.",
-  "date": "2026-12-01T21:21:55.793984+00:00",
+  "reviewer": "Owner decision 2026-12-04; review prepared by Claude",
+  "reason": "Re-pinned 2026-12-04 on engine 57ca5975 after the owner's case review (benchmarks plans/FAILING_BENCHMARKS_PLAN_2026-11-22.md, Nightly red 2026-12-04). 57ca5975 with b95bec1e (engine #228: order-2 SWE wall faces bounded in the limiter) reverted reproduced the previous pin exactly, so every change below is #228's. Finite fields and conservation checks pass. Largest depth change 0.0035 m at probe 1 (174 s); speed at probe 1 at 60 s 0.633 -> 0.842 m/s (wall faces of the obstruction); mean speed change 0.12 % of its range.",
+  "date": "2026-12-04T14:25:21.172638+00:00",
   "binary_sha256": {
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-11-30/build/darwin-parity/bin/Release/libopenswmm.engine.6.0.0.dylib": "21c355bd792f8cc0c3eb331be434b7ffb9578a19b250d89ca1d198105bf91a30",
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-11-30/build/darwin-parity/bin/Release/libopenswmm.legacy.engine.6.0.0.dylib": "cbf08d4cdf22c1c652aef033a71c65d6d759e7c17a84f7c3b35952e30adb77ef",
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-11-30/build/darwin-parity/bin/Release/openswmm": "4db7e50120d1a17314f98b463db7e73c5b7be4c27e7a9b23456eb2138381301e"
+    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-12-04/build/darwin-parity/bin/Release/libopenswmm.engine.6.0.0.dylib": "d57d3ba8cdb31ec4fbc10432a7ef2732b086caf4fffe8dd3b94caad0c09b78ef",
+    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-12-04/build/darwin-parity/bin/Release/libopenswmm.legacy.engine.6.0.0.dylib": "0af36b587b63fae488d81d2fc2f072c828a7d4ac90131280e14c957bb010ca33",
+    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine-worktrees/bench-nightly-2026-12-04/build/darwin-parity/bin/Release/openswmm": "e85e724db8f7f0c69a2cf8e377dcab4db289749e9bcb34b4900437d10afffb1d"
   },
   "atol": 1e-06,
   "rtol": 1e-05,
-  "data_sha256": "e5f004189686d0beb972c5d8736a0c5ee605512a4b0148d51289a1e7af55411a",
+  "data_sha256": "e6b45ceb48f223771b719f8971ab1700a42f9ddbd0c58b1e01e788a9ac5e4e70",
   "qualification": "Initial local numerical regression anchor; no observed accuracy or cross-platform qualification implied"
 }
