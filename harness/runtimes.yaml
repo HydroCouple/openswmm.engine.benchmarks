@@ -117,10 +117,10 @@ suites:
       timed_out: true
       wall_s: 600.0
     14600-nodes:
-      engine: openswmm-v6
-      sweep: '2026-09-03T15:25:53'
+      engine: swmm-5.3.0 and openswmm-v6 (local, macOS arm64)
+      sweep: 2026-12-04 local, engine 57ca5975; 12-15 of 2,520 simulated hours in 900 s
       timed_out: true
-      wall_s: 600.0
+      wall_s: 900.0
     1465-nodes:
       engine: swmm-5.3.0
       sweep: '2026-09-03T15:25:53'

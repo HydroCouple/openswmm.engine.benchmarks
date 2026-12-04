@@ -9,3 +9,9 @@ notes: 'Provenance carried over mechanically during the corpus migration; the re
   corpus, from an engine and version that were not recorded. It is the evidence behind
   this case''s surcharge/flooding/flow_instability tags. It is NOT a grading reference:
   the case is graded as self_consistency.'
+modifications: 'Repaired 2026-12-04 so both engines can read it: 50 object names that
+  contain spaces (for example "DEVLIN MH - 10") renamed with underscores ("DEVLIN_MH_-_10")
+  in every section that names them. The deck is tab-delimited, so each name''s extent was
+  certain; both engines split a bare name at its spaces, and legacy 5.3.0 (like EPA 5.2.4)
+  does not accept a quoted name with spaces. Non-physical: no parameter, element, or option
+  affecting results was changed.'
