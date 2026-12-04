@@ -5,3 +5,13 @@ date_added: '2026-08-22'
 original_units: SI
 notes: Provenance carried over mechanically during the corpus migration; the repository's
   blanket public-domain dedication applies. Refine if the specific origin is known.
+modifications: 'Repaired 2026-12-04 so both engines can read it: its subcatchments
+  name rain gage 1, which the deck lacks; it is added on a 2 h triangular storm of
+  25.4 mm, CORPUS_DESIGN_STORM, written into the deck. 25 links with Geom1 = 0 are
+  removed. The deck set START = END (a zero-length run) and now runs 24 h from 10/13/2012.
+  590 junctions with a negative MaxDepth get 0. 2960 DWF rows named patterns the deck
+  lacks; these are InfoWorks per-capita patterns, so the base values are populations
+  rather than flows, and the rows are removed. Subcatchments S4261.3 and S7217 drained
+  to nodes the deck lacks and are removed. Its kinematic-wave network has 79 adverse
+  slopes and nodes with more than one outlet, so it now routes with DYNWAVE. Outfall
+  12517 had two inlets; the second now ends at a copy of it, 12517_2.'
