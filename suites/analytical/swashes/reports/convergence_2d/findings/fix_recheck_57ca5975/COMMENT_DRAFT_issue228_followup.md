@@ -2,7 +2,7 @@
 
 Thanks for the quick fix. I reran the full study on `swmm6_rel` at 57ca5975 (contains b95bec1e), same decks and settings, CPU backend, `LTS_TIERS 1`.
 
-**Confirmed.** Flat and immersed-bump strips, 25 x 2 and 100 x 2, order 2: max |eta - eta0| is 5.1e-15 to 7.3e-15 m at 200 s (was 0.08 to 0.19 m). Order 1 and MUSCL-off unchanged.
+**Confirmed.** Flat and immersed-bump strips, 25 x 2 and 100 x 8 squares, order 2: max |eta - eta0| is 5.1e-15 to 7.3e-15 m at 200 s (was 0.08 to 0.19 m). Order 1 and MUSCL-off unchanged.
 
 **The Sampson canal was the same defect.** Order-2 L-infinity depth error at dx = 100, 50, 25, 12.5 m: 0.32, 0.21, 0.15, 0.098 m (was 2.9, 7.1, 25, 36 m and growing). L1 pair orders are now 0.96, 1.08, 1.25. That strip is 2 to 16 rows wide, so it was dominated by wall cells.
 
