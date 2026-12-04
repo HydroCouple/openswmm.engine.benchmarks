@@ -5,3 +5,8 @@ date_added: '2026-08-22'
 original_units: US
 notes: Provenance carried over mechanically during the corpus migration; the repository's
   blanket public-domain dedication applies. Refine if the specific origin is known.
+modifications: 'Repaired 2026-12-04 so both engines can read it: one pump curve listed
+  in decreasing x is reversed (the same points). Subcatchment MCWF003C0012''s Horton
+  minimum rate (1.0) was above its maximum (0.2); the two are swapped. Pump curve
+  PUMPCURVEforPUMP14@32116043 listed x = 10, 20, 15; its out-of-order point (15, 5.25)
+  is dropped.'

@@ -5,3 +5,12 @@ date_added: '2026-08-22'
 original_units: SI
 notes: Provenance carried over mechanically during the corpus migration; the repository's
   blanket public-domain dedication applies. Refine if the specific origin is known.
+modifications: 'Repaired 2026-12-04 so both engines can read it: the deck set no dates
+  (a zero-length run) and now runs 24 h from SWMM''s default start, 01/01/2004. 6,066
+  links ran from nodes the deck lacks (the InfoWorks `!` nodes) and are removed. Its
+  subcatchments name rain gage -1, the exporter''s stand-in for a design-storm profile
+  it could not write; the gage is added on a 2 h triangular storm of 25.4 mm, CORPUS_DESIGN_STORM,
+  written into the deck. 27 cross sections of shape UNKNOWN become RECT_CLOSED with
+  the same sizes. 345 IRREGULAR links named transects that the empty [TRANSECTS] lacks
+  and are removed. The section header [CURVE] is now [CURVES]. Storage curve 10N636
+  named depth 0.1 twice; the first of the two points, (0.1, 10), is dropped.'
