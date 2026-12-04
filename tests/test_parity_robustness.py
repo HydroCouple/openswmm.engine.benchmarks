@@ -872,6 +872,60 @@ def test_both_engines_rejecting_with_the_same_codes_agree(
         assert all("ERROR 209, ERROR 211" in c["note"] for c in envelope["cells"])
 
 
+_CAPPED = ["ERROR 209: undefined object -1 at line %d" % i for i in range(100)]
+
+
+@pytest.mark.parametrize("legacy,v6,gates,note", [
+    # v6 reports a later check legacy never reaches (1000-h-h-elements, 2d)
+    ({"errors": ["ERROR 209: undefined object 2250 at line 972"]},
+     {"errors": ["ERROR 119: invalid cross section", "ERROR 209: undefined object 2250."]},
+     0, "openswmm-v6: ERROR 119, ERROR 209; swmm-5.3.0: ERROR 209"),
+    # legacy stopped at its 100-error cap before the fault v6 lists (10103-subs-nodes)
+    ({"errors": _CAPPED}, {"errors": ["ERROR 119: invalid cross section"]},
+     0, "swmm-5.3.0 stopped at the 100-error cap"),
+    # one fault, two diagnoses, no cap (water): stays red
+    ({"errors": ["ERROR 131: the following links form cyclic loops"]},
+     {"errors": ["ERROR 133: Node 11 has more than one outlet link."]}, 1, None),
+    # overlapping codes, neither list contains the other (no-max-depth-all-junctions)
+    ({"errors": ["ERROR 119: x", "ERROR 209: y", "ERROR 227: z"]},
+     {"errors": ["ERROR 119: x", "ERROR 143: y", "ERROR 227: z", "ERROR 317: w"]}, 1, None),
+    # a crash is no rejection (14600-nodes)
+    ({"errors": [], "returncode": -11}, {"errors": ["ERROR 205: invalid keyword S26/2__."]},
+     1, None),
+])
+def test_rejections_whose_codes_nest_or_hit_the_cap_agree(
+        case, tmp_path, monkeypatch, legacy, v6, gates, note):
+    """Owner decision 2026-12-04: both engines rejecting a deck agree when one
+    engine's code set contains the other's, or when either list stopped at the
+    100-error cap both engines share (a truncated list cannot be compared).
+    Nightly 47069960086 graded 31 such decks ERROR on 'different codes'."""
+    from types import SimpleNamespace
+    from harness import scoring
+
+    case.meta["expected_failures"] = []
+    monkeypatch.setattr(suite, "RESULTS", tmp_path / "runs")
+    pair = SimpleNamespace(a="swmm-5.3.0", b="openswmm-v6", rtol=1e-9, atol=1e-12, gate="fail")
+    reg = SimpleNamespace(active_comparisons=lambda: [pair])
+    resolved = {eid: SimpleNamespace(id=eid) for eid in ("swmm-5.3.0", "openswmm-v6")}
+    spec = {"swmm-5.3.0": legacy, "openswmm-v6": v6}
+
+    def fake_run(case, engine, out_dir, *args):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        s = spec[engine.id]
+        return {"ok": False, "launched": True, "produced_output": False,
+                "out": out_dir / "model.out", "returncode": s.get("returncode", 1),
+                "report_errors": s["errors"], "stderr": ""}
+
+    monkeypatch.setattr(suite, "_run_case", fake_run)
+    envelope = scoring.new_envelope("parity", "sha")
+    suite._sweep_case(case, resolved, reg, tmp_path / "scores.json", envelope,
+                      10, suite._Reclaimer(keep="none"))
+    assert scoring.exit_code(envelope) == gates
+    if note:
+        assert [c["verdict"] for c in envelope["cells"]] == ["XFAIL", "XFAIL", "XFAIL"]
+        assert all(note in c["note"] for c in envelope["cells"])
+
+
 def test_readable_output_with_fatal_footer_is_not_usable(tmp_path):
     import struct
     p = write_out(tmp_path / 'fatal.out')
