@@ -9,5 +9,6 @@ notes: Provenance carried over mechanically during the corpus migration; the rep
 modifications: 'Repaired 2026-12-04 so both engines can read it: its subcatchments
   name rain gages 1, 2 and 3, which the deck lacks; they are added on a 2 h triangular
   storm of 1 in, CORPUS_DESIGN_STORM, written into the deck. 47 links with a cross
-  section of Geom1 = 0 are removed. 194 DWF rows named patterns the deck lacks; the
-  names are dropped, so those flows are constant.'
+  section of Geom1 = 0 are removed. 194 DWF rows named patterns the deck lacks; these
+  are InfoWorks per-capita patterns, so the base values are populations rather than
+  flows, and the rows are removed.'
