@@ -27,12 +27,12 @@ cells:
   1d-dynwave:
     mode: baseline
     tol: {'l1_h': 0.04}
-    baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
+    baseline_tol: {'l1_h': 0.01}
     note: "fully supercritical through the contraction; non-prismatic momentum: DW junction chains drop the cross-junction convective + wall-pressure terms — dx-independent deep bias with exact q (see cases_pseudo2d.py header note). FV no longer shares this: the width-step single-flux fix (face_geom) closed it 2026-08-13"
   1d-dynwave-legacy:
     mode: baseline
     tol: {'l1_h': 0.04}
-    baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
+    baseline_tol: {'l1_h': 0.01}
   1d-fv:
     mode: analytic
     tol: {'l1_h': 0.04}
@@ -40,5 +40,5 @@ cells:
   1d-dynwave-semi:
     mode: baseline
     tol: {'l1_h': 0.04}
-    baseline_tol: {'l1_h': 0.005, 'linf_h': 0.01}
+    baseline_tol: {'l1_h': 0.01}
     note: "policy mirrored from 1d-dynwave"

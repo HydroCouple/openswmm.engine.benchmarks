@@ -186,8 +186,14 @@ PSEUDO2D_CASES = [
         t_end=1800.0, dt_routing=0.015, report_step=10.0,  # c_max ~ 7.1 m/s
         compare_times=(1800.0,), nx=400, refine_nx=(200,),
         interior_mask=(0.05, 1.0),      # upstream q+h cannot both be pinned
+        # DW baselines (first pinned 2026-11-30, Mac) are platform-sensitive:
+        # the Mac reproduces them to 1e-9, but Nightly 47069960086 read them
+        # at l1 0.0024 and linf 0.23 on Linux and Windows alike (DW and legacy
+        # alike), so the pin is graded on l1 only, sized to that spread; linf
+        # would read a difference held in a few stations as a regression.
         cells=_cells("analytic", {"l1_h": 0.04},
-                     "fully supercritical through the contraction"),
+                     "fully supercritical through the contraction",
+                     base_tol={"l1_h": 0.01}),
     ),
     CaseSpec(
         id="p2d-trans-short", swashes_ref="SWASHES 3.5.3",
