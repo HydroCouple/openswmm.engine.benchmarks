@@ -9,3 +9,7 @@ notes: 'Provenance carried over mechanically during the corpus migration; the re
   corpus, from an engine and version that were not recorded. It is the evidence behind
   this case''s surcharge/flooding/flow_instability tags. It is NOT a grading reference:
   the case is graded as self_consistency.'
+modifications: 'Repaired 2026-12-04 so both engines can read it: the control rule''s
+  condition `If SimulationTime > 0` is not SWMM syntax and is now `IF SIMULATION TIME
+  > 0`; its OUTLET 90010 setting 2.0 (legacy accepts at most 1) is now 1.0, the default,
+  so the rule no longer changes the flow.'

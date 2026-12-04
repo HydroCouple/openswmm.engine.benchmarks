@@ -5,17 +5,17 @@
 ;;Option             Value
 FLOW_UNITS           CFS
 INFILTRATION         HORTON
-FLOW_ROUTING         KINWAVE
+FLOW_ROUTING         DYNWAVE
 LINK_OFFSETS         DEPTH
 MIN_SLOPE            0
 ALLOW_PONDING        NO
 SKIP_STEADY_STATE    NO
 
-START_DATE           04/08/2023
+START_DATE           01/01/2003
 START_TIME           00:00:00
-REPORT_START_DATE    04/08/2023
+REPORT_START_DATE    01/01/2003
 REPORT_START_TIME    00:00:00
-END_DATE             04/08/2023
+END_DATE             01/02/2003
 END_TIME             00:00:00
 SWEEP_START          1/1
 SWEEP_END            12/31
@@ -77,12 +77,13 @@ Node1            10         0          0          0          0
 ;;Name           Elevation  Type       Stage Data       Gated    Route To        
 ;;-------------- ---------- ---------- ---------------- -------- ----------------
 Outfall1         0          FREE                        NO                       
+Outfall1_2       0          FREE                        NO                       
 
 [CONDUITS]
 ;;Name           From Node        To Node          Length     Roughness  InOffset   OutOffset  InitFlow   MaxFlow   
 ;;-------------- ---------------- ---------------- ---------- ---------- ---------- ---------- ---------- ----------
 Link1            Node1            Outfall1         500        0.015      0          0          0          0         
-Link2            Node1            Outfall1         600        0.015      0          0          0          0         
+Link2            Node1            Outfall1_2       600        0.015      0          0          0          0         
 
 [XSECTIONS]
 ;;Link           Shape        Geom1            Geom2      Geom3      Geom4      Barrels    Culvert   
@@ -120,6 +121,7 @@ Units      None
 ;;-------------- ------------------ ------------------
 Node1            1000.000           2000.000          
 Outfall1         1500.000           2000.000          
+Outfall1_2       1500.000           2000.000          
 
 [VERTICES]
 ;;Link           X-Coord            Y-Coord           

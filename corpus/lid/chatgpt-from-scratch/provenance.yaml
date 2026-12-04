@@ -9,3 +9,9 @@ notes: 'Provenance carried over mechanically during the corpus migration; the re
   corpus, from an engine and version that were not recorded. It is the evidence behind
   this case''s surcharge/flooding/flow_instability tags. It is NOT a grading reference:
   the case is graded as self_consistency.'
+modifications: 'Repaired 2026-12-04 so both engines can read it: the run ended where
+  it started and began on 04/08/2023, after its rain series (01/01/2003); it now runs
+  24 h from 01/01/2003 00:00. Routing is DYNWAVE instead of KINWAVE, which does not
+  allow its two parallel conduits into one outfall. That outfall had two inlet links,
+  where SWMM allows one; the second now drains to its own outfall, Outfall1_2, at
+  the same invert, boundary and coordinates.'
