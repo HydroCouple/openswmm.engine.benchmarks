@@ -195,6 +195,11 @@ suites:
       engine: swmm-5.3.0 (Windows-x64)
       sweep: 2026-11-21 CI nightly run 44917809878, engine develop 8dd7387c
       wall_s: 510.6
+    23754-nodes:
+      engine: swmm-5.3.0 and openswmm-v6 (local, macOS arm64)
+      sweep: 2026-12-04 local, engine 57ca5975; a 6 h trim of the 36 h run timed out on both
+      timed_out: true
+      wall_s: 600.0
     23865-nodes:
       engine: swmm-5.3.0 (Windows-x64)
       sweep: 2026-11-21 CI nightly run 44917809878, engine develop 8dd7387c

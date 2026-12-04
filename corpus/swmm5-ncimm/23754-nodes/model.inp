@@ -13673,7 +13673,7 @@ MCWF003C0008     1.0        0.1        0.00056    0.001      0
 MCWF003C0009     1.0        0.1        0.00056    0.001      0         
 MCWF003C0010     1.0        0.1        0.00056    0.001      0         
 MCWF003C0011     1.0        0.1        0.00056    0.001      0         
-MCWF003C0012     0.2        1.0        0.1        0.001      0         
+MCWF003C0012     1.0        0.2        0.1        0.001      0         
 MCWF003C0013     1.0        0.1        0.00056    0.001      0         
 MCWF003C0019     1.0        0.1        0.00056    0.001      0         
 MCWF003C0020     1.0        0.1        0.00056    0.001      0         
@@ -163057,13 +163057,12 @@ PUMPCURVEforPUMP12@DRPREREG PUMP4      0.0        110.0
 PUMPCURVEforPUMP12@DRPREREG            50.0       110.0     
 PUMPCURVEforPUMP12@DRPREREG            100.0      110.0     
 ;
-PUMPCURVEforPUMP13@32116041 PUMP3      10.0       5.5       
-PUMPCURVEforPUMP13@32116041            5.0        5.5       
-PUMPCURVEforPUMP13@32116041            0.0        5.5       
+PUMPCURVEforPUMP13@32116041 PUMP3      0          5.5
+PUMPCURVEforPUMP13@32116041            5          5.5
+PUMPCURVEforPUMP13@32116041            10         5.5
 ;
-PUMPCURVEforPUMP14@32116043 PUMP2      10.0       5.23      
-PUMPCURVEforPUMP14@32116043            20.0       5.24      
-PUMPCURVEforPUMP14@32116043            15.0       5.25      
+PUMPCURVEforPUMP14@32116043 PUMP2      10         5.23
+PUMPCURVEforPUMP14@32116043            20         5.24
 
 [TIMESERIES]
 ;;Name           Date       Time       Value     
