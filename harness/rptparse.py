@@ -77,7 +77,7 @@ def report_number(token: str) -> float | None:
 
 
 def nonfinite_continuity(parsed: dict) -> list[tuple[str, float]]:
-    """The continuity errors in a :func:`parse` result that are not finite.
+    """The continuity errors in a ``parse()`` result that are not finite.
 
     A run whose mass balance is ``nan`` or ``inf`` diverged, whatever its exit
     status: its results are not a usable reference for anything.
