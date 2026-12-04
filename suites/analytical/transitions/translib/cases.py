@@ -136,13 +136,15 @@ CASES: list[Case] = [
         q_grade=2.0,
         max_depth=12.0,
         # DW-slot is expected-fail since an engine regression, owner decision
-        # 2026-11-30 (Nightly 46282036775): see xfail_notes. FV and FV-LTS were
+        # 2026-11-30 (Nightly 46282036775): first on continuity (#225), then,
+        # once 91d10286 fixed that, on front speed (#231; an A/B with 91d10286
+        # reverted restores -2.35 % and 3.07 m/s exactly). FV and FV-LTS were
         # too until engine #224 was fixed; they XPASSed from Nightly 46807874067
         # (head drop 0.118 m off, tol 0.15).
         modes={**ANALYTIC_ALL, "dw-slot": "xfail"},
         xfail_notes={
-            "dw-slot": "engine #225: since b4febca8 (#186) the monotonic slot area "
-                       "moves routing continuity from -0.82 % to -2.35 % (gate 2 %)"},
+            "dw-slot": "engine #231: since 91d10286 (the #225 fix) the bore runs "
+                       "2.66 m/s, 11 % slow (tol 10 %); continuity -0.92 %"},
         # Front SPEED is graded (least-squares x_f(t) over 150-450 m), not
         # absolute arrival: bore formation from the step inflow costs a ~50 s
         # intercept every solver shares, while the propagation speed is the
@@ -191,14 +193,14 @@ CASES: list[Case] = [
         # 2026-11-30): the hold-mean head went from 0.12 m off (22 Aug) to
         # 3.60 m off; removing 231a6f3d's pressurized-junction exclusion at
         # 84f8eba7 brings it back to 0.126 m. That residual still misses the
-        # 0.10 m gate, so a fix for #224 alone will not show as XPASS.
+        # 0.10 m gate after the #224 fix (Nightly 47069960086): engine #232.
         modes={"fv": "xfail", "fv-lts": "xfail",
                "dw": "xfail", "dw-slot": "xfail", "dw-legacy": "xfail"},
         xfail_notes={
-            "fv": "engine #224: pressurized junctions on the solved path put the "
-                  "hold-mean head 3.6 m off; 0.126 m (gate 0.10) without it",
-            "fv-lts": "engine #224: pressurized junctions on the solved path put "
-                      "the hold-mean head 3.6 m off; 0.126 m (gate 0.10) without it"},
+            "fv": "engine #232: the hold-mean head sits 0.126 m off the analytic "
+                  "HGL (gate 0.10) since the #224 fix; DW holds it to 1.4 mm",
+            "fv-lts": "engine #232: the hold-mean head sits 0.126 m off the "
+                      "analytic HGL (gate 0.10) since the #224 fix; DW holds it to 1.4 mm"},
         # Graded on the TIME-MEAN head over the 1500-2700 s peak hold; the
         # hold-window head range at the inflow node is reported alongside so
         # any ringing is never hidden.
