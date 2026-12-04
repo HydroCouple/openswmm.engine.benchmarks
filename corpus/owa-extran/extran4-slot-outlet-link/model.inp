@@ -99,8 +99,8 @@ DRY_ONLY         NO
 
 [CONTROLS]
 rule 1
-If SimulationTime > 0
-Then  OUTLET 90010 Setting = 2.0
+IF SIMULATION TIME > 0
+Then  OUTLET 90010 Setting = 1.0
 
 [INFLOWS]
 ;;Node           Constituent      Time Series      Type     Mfactor  Sfactor  Baseline Pattern
