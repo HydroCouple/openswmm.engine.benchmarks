@@ -104,12 +104,13 @@ def _est_out_bytes(case: corpus.Case) -> int:
         except ValueError:
             return default
 
+    # Both engines start a deck without START_DATE on 01/01/2004.
     try:
         start = _dt.datetime.strptime(
-            f"{opts.get('START_DATE', '1/1/2000')} {opts.get('START_TIME', '0:00:00')}",
+            f"{opts.get('START_DATE', '1/1/2004')} {opts.get('START_TIME', '0:00:00')}",
             "%m/%d/%Y %H:%M:%S")
         end = _dt.datetime.strptime(
-            f"{opts.get('END_DATE', opts.get('START_DATE', '1/1/2000'))} "
+            f"{opts.get('END_DATE', opts.get('START_DATE', '1/1/2004'))} "
             f"{opts.get('END_TIME', '24:00:00')}", "%m/%d/%Y %H:%M:%S")
         span = (end - start).total_seconds()
     except ValueError:
