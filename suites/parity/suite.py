@@ -604,19 +604,45 @@ def _rejection_codes(info) -> frozenset[str]:
                                 " ".join(info.get("report_errors", []))))
 
 
-def _shared_rejection(runs: dict) -> frozenset[str]:
-    """The error codes, when every engine that ran rejected the deck with the
-    same codes; empty otherwise.
+#: Both engines stop listing input errors at 100: legacy input.c MAXERRS and
+#: openswmm-v6 DefaultReportPlugin kMaxErrs. A list that long is truncated.
+_REPORT_ERROR_CAP = 100
+
+
+def _shared_rejection(runs: dict) -> str:
+    """Why the engines agree that the deck is invalid; empty when they do not.
 
     Owner decision 2026-11-30: two engines refusing a deck for the same reasons
     agree, so the deck does not gate. It is still run every night and the
-    cells say so, because the deck itself needs repair. Different codes stay
-    gating: one engine finds a fault the other does not report."""
-    launched = [info for info in runs.values() if info and info.get("launched")]
+    cells say so, because the deck itself needs repair. Widened 2026-12-04
+    (Nightly 47069960086 graded 31 decks ERROR on 'different codes'): they
+    also agree when one engine's codes contain the other's (one engine checks
+    further than the other) or when either list stopped at the error cap (a
+    truncated list cannot be compared). Codes that differ both ways stay
+    gating: each engine finds a fault the other does not report."""
+    launched = {eid: info for eid, info in runs.items() if info and info.get("launched")}
     if len(launched) < 2:
-        return frozenset()
-    codes = {_rejection_codes(info) for info in launched}
-    return next(iter(codes)) if len(codes) == 1 else frozenset()
+        return ""
+    codes = {eid: _rejection_codes(info) for eid, info in launched.items()}
+    if not all(codes.values()):
+        return ""
+    if len(set(codes.values())) == 1:
+        return ("both engines reject the deck with the same errors ("
+                + _code_list(next(iter(codes.values()))) + ")")
+    capped = [eid for eid, info in launched.items()
+              if len(info.get("report_errors", [])) >= _REPORT_ERROR_CAP]
+    nested = all(a <= b or b <= a for a in codes.values() for b in codes.values())
+    if not (capped or nested):
+        return ""
+    why = (", ".join(capped) + " stopped at the 100-error cap") if capped \
+        else "one list contains the other"
+    return ("both engines reject the deck ("
+            + "; ".join(f"{eid}: {_code_list(c)}" for eid, c in sorted(codes.items()))
+            + f"; {why})")
+
+
+def _code_list(codes: frozenset[str]) -> str:
+    return ", ".join(f"ERROR {c}" for c in sorted(codes, key=int))
 
 
 def _sweep_case(case, resolved, reg, scores, envelope, timeout,
@@ -635,9 +661,7 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
         # Graded after every engine has run: whether the engines agree on a
         # rejection needs all of them.
         shared = _shared_rejection(runs)
-        agreement = ("both engines reject the deck with the same errors ("
-                     + ", ".join(f"ERROR {c}" for c in sorted(shared, key=int))
-                     + "): an agreement, the deck needs repair") if shared else ""
+        agreement = (shared + ": an agreement, the deck needs repair") if shared else ""
         for eid, info in runs.items():
             rejection = _expected_rejection(case, eid, info)
             expected_rejection = any(
