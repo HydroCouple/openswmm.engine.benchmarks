@@ -432,6 +432,50 @@ What it shows:
 
 The `extract.npz` field files of these six levels (97 MB) are kept on disk but not committed (`.gitignore` here); their `errors.csv`, `functionals.csv`, `run_info.json` and engine reports are.
 
+## Addendum 2026-12-03: rerun on the engine with the #228 fix (57ca5975)
+
+Engine issue HydroCouple/openswmm.engine#228 (Finding 2) was closed on 2026-12-02 with a fix in b95bec1e: wall faces now take the same Barth-Jespersen bound as
+connected faces. The whole study (7 cases, 2 schemes, all levels incl. the fourth: 48 runs, same decks, same settings) was rerun on swmm6_rel 57ca5975, which
+contains the fix. Results are in `reports/convergence_2d_57ca5975/` (same layout; `extract.npz` not committed); everything above this addendum is still fdef8d32.
+
+### Lake at rest, order 2
+
+`findings/fix_recheck_57ca5975/results.csv` (same ten decks as `tip_recheck/`): flat and immersed bump, nx 25 and 100, order 2: max |eta - eta0| 5.1e-15 to 7.3e-15 m at
+200 s (was 0.08 to 0.19 m). Order 1 and MUSCL-off unchanged.
+
+Study levels (`lake_rest.csv`), order 2, max |eta - eta0| at end / max speed at end:
+
+| case | nx | fdef8d32 | 57ca5975 |
+|---|---|---|---|
+| immersed | 25 / 50 / 100 | (see Lake at rest above: 2.8e-3 to 0.18 m) | 7.3e-15 / 7.0e-15 / 7.0e-15 m; speeds <= 3.6e-14 m/s |
+| emerged | 25 | 2.9e-02 m / 0.54 m/s | 6.4e-15 m / 6.6e-14 m/s |
+| emerged | 50 | 2.5e-02 m / 0.25 m/s | **1.3e-02 m / 0.13 m/s** |
+| emerged | 100 | 2.8e-03 m / 0.045 m/s | 3.4e-15 m / 5.8e-14 m/s |
+
+**Residual failure: lake-at-rest-emerged, order 2, nx = 50 (4 rows, 400 cells) still leaves rest** (0.013 m, 0.13 m/s at 200 s; 0.18 m/s peak). Rerun once: bit-identical.
+The neighbouring levels nx 25 and 100 of the same case hold rest. This case has a wet/dry shoreline on the emerged bump; the immersed and flat cases, which the fix's
+regression tests cover, do not. Cause not investigated. Reproducer: `reports/convergence_2d_57ca5975/levels/lake-at-rest-emerged/o2_nx50/` (deck regenerates with
+`convergence2d.build_level("lake-at-rest-emerged", "o2", 50)`).
+
+### Observed orders, L1 of depth, all cells, last compare time (pair orders coarse to fine)
+
+| case | o1 fdef8d32 | o1 57ca5975 | o2 fdef8d32 | o2 57ca5975 |
+|---|---|---|---|---|
+| thacker-planar-2d | 0.86, 0.96, 0.98 | same | 1.14, 0.82, 0.64 | same |
+| thacker-radial-2d | 0.72, 1.35, 1.50 | same | 1.01, 1.18, 0.91 | same |
+| sampson-canal-2d | 0.80, 0.90, 0.92 | same | -0.06, 0.37, 0.78 | **0.96, 1.08, 1.25** |
+| stoker-wet-dam-break | 0.79, 0.79 | same | 1.02, 1.10 | 1.05, 1.10 |
+| ritter-dry-dam-break | 0.35, 0.26 | same | 0.18, 0.09 | 0.11, 0.05 |
+
+"same" = identical to the digits shown. Order 1 is unchanged in every case.
+
+- **Finding 3 (Sampson order 2) was the wall-face defect.** With the fix the Sampson o2 L1 error is 1.16e5, 5.94e4, 2.80e4, 1.18e4 m^3 (was 1.03e6 ... 4.8e5) and
+  Linf(h) is 0.32, 0.21, 0.15, 0.098 m (was 2.9, 7.1, 25, 36 m, growing). At the finest level o2 is now 8.7 times more accurate than o1 in L1. The Sampson strip is
+  2 to 16 rows wide, i.e. dominated by wall cells, which is where the missing bound acted. Its observed order is still 1.0 to 1.25, not 2 (Linf 0.5 to 0.6).
+- **The Thacker shortfall is NOT the wall-face defect.** Both Thacker cases are unchanged to the digits shown: order-2 L1 orders at or below 1 and falling with
+  refinement. Their walls are dry (the paraboloid shoreline lies inside the domain), so the wall-face bound never acts. This remains an open, separate observation.
+- Ritter and Stoker order 2 move slightly (Ritter o2 a little lower); the conclusions above stand.
+
 ## Acceptance criteria (brief Y1)
 
 | criterion | verdict | evidence |

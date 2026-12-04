@@ -5,7 +5,8 @@ Same decks as ../lake_o2_checks.py (flat / immersed bump, o1 / o2, nx 25 and
 100, CFL 0.5, 200 s, 1 s output) plus the two order-2 nx 25 decks rerun with
 OPENSWMM_2D_MUSCL_OFF=1. Point OPENSWMM_EXE and OPENSWMM_ENGINE_DIR at the
 build under test, then from suites/analytical/swashes:
-    python reports/convergence_2d/findings/tip_recheck/tip_recheck.py
+    python reports/convergence_2d/findings/tip_recheck/tip_recheck.py [out_dir_name]
+(out_dir_name: a sibling folder of this one, default this folder.)
 Runs are sequential, caffeinate/nice, THREADS 3, cpu backend. Writes
 results.csv here and keeps deck, engine report and stderr per run.
 """
@@ -33,6 +34,10 @@ TIMES = (1.0, 10.0, 100.0, 200.0)
 
 
 def main() -> int:
+    global HERE
+    if len(sys.argv) > 1:
+        HERE = HERE.parent / sys.argv[1]
+        HERE.mkdir(exist_ok=True)
     commit = cv._engine_commit()
     rows = []
     for kind, scheme, nx, env in RUNS:

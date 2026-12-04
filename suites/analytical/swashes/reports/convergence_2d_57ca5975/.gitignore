@@ -1,0 +1,2 @@
+# field data is regenerable: convergence-2d run with SWASHES_CONV2D_REPORT_DIR set
+levels/*/*/extract.npz

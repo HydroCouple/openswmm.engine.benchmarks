@@ -59,7 +59,10 @@ _REPO = config.SUITE_ROOT.parents[2]          # benchmarks repo root (harness/)
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
-REPORT_DIR = config.SUITE_ROOT / "reports" / "convergence_2d"
+# SWASHES_CONV2D_REPORT_DIR redirects levels + aggregates (e.g. a rerun on
+# another engine build) so the reviewed tree is not overwritten.
+REPORT_DIR = Path(os.environ.get("SWASHES_CONV2D_REPORT_DIR")
+                  or config.SUITE_ROOT / "reports" / "convergence_2d")
 # NOT "runs/": .gitignore ignores suites/**/runs/ (generated run trees).
 LEVELS_DIR = REPORT_DIR / "levels"
 

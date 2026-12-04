@@ -1,0 +1,63 @@
+{
+ "case": "lake-at-rest-emerged",
+ "scheme": "o1",
+ "nx": 50,
+ "dx_m": 0.5,
+ "n_cells": 400,
+ "strip_rows": 4,
+ "wall_s": 0.123,
+ "threads": 3,
+ "cpu_model": "Intel(R) Core(TM) i5-1038NG7 CPU @ 2.00GHz",
+ "engine_commit": "57ca5975",
+ "returncode": 0,
+ "loadavg_1m_before": 3.24,
+ "t_end_s": 200.0,
+ "stderr_notes": "",
+ "steps": "2800",
+ "face_evals": "1484000",
+ "avg_dt_s": "0.0714",
+ "continuity_pct": "0.000",
+ "rpt_notes": "WARNING 04: minimum elevation drop used for Conduit CD1 | THREADS = 3 reduced to 1 for dynamic wave: the model has only 1 conduits (2000 per thread minimum). | 2D solver: cpu (explicit marcher); MOMENTUM_EQUATION FULL_SWE; LTS_TIERS 1; 400 cells (0 quads) | LTS Tier 0 Occupancy (%) .         100.0",
+ "h5_depth_dtype": "float64",
+ "h5_coord_dtype": "float64",
+ "output_times_s": [
+  5.0,
+  10.0,
+  15.0,
+  "...",
+  195.0,
+  200.0
+ ],
+ "n_frames": 40,
+ "area_cell_m2": 0.125,
+ "area_domain_m2": 50.0,
+ "compare_time_mismatch_s": [
+  -3.9581209421157837e-07
+ ],
+ "compare_times_used_s": [
+  200.0
+ ],
+ "extract_npz_bytes": 2949,
+ "strip_metrics": {
+  "n_graded": 44,
+  "l1_h": 1.4179916715096345e-16,
+  "l2_h": 1.410987128919726e-16,
+  "linf_h": 1.3877787807814457e-16,
+  "l1_q": 1.2576745200831851e-17,
+  "linf_q": 1.2576745200831851e-17,
+  "l1_q_absolute": true
+ },
+ "lake": {
+  "eta0_m": 0.1,
+  "initial_max_abs_eta_dev_m": 0.0,
+  "max_abs_eta_dev_end_m": 1.3877787807814457e-17,
+  "max_abs_eta_dev_run_m": 1.3877787807814457e-17,
+  "max_speed_first_frame_ms": 3.0665868333667483e-16,
+  "max_speed_end_ms": 1.6203654470509613e-16,
+  "max_speed_run_ms": 4.771278004451716e-16,
+  "n_wet_end": 352,
+  "t_end_out_s": 199.9999996041879,
+  "n_frames": 40
+ },
+ "status": "ok"
+}
