@@ -7,4 +7,8 @@ notes: Provenance carried over mechanically during the corpus migration; the rep
   blanket public-domain dedication applies. Refine if the specific origin is known.
 modifications: '1 absolute SAVE path(s) in [FILES] rewritten to the bare filename
   so the model runs off its authoring machine (and to remove leaked directory names).
-  Non-physical: no parameter, element, or option affecting results was changed.'
+  Non-physical: no parameter, element, or option affecting results was changed.
+  Repaired 2026-12-04 so both engines can read it: five pump-curve comments in [CURVES]
+  had been split across lines ("; ABS_" / "Piranha S26/2__" / "3.4/2.6kw"), so their
+  tails read as curve rows (legacy 5.3.0 crashed on the one-token rows, v6 rejected
+  S26/2__ as a curve type); the five tails are commented out again. Non-physical.'
