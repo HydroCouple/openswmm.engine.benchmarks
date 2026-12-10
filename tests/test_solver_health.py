@@ -130,6 +130,15 @@ def test_expected_fail_note_names_the_issue():
     assert "org/repo#1" in c["note"]
 
 
+def test_expected_fail_note_keeps_the_measured_value_when_the_reason_is_long():
+    k = case(xfail=True)
+    k.meta["expected_failures"][0]["reason"] = "long reason " * 40
+    c = cell(0.0, -26.8)
+    sh.apply(c, k, {})
+    assert len(c["note"]) == 280
+    assert c["note"].startswith("continuity 26.8 over ceiling 1")
+
+
 # ── cells that cannot be graded ────────────────────────────────────────────
 
 @pytest.mark.parametrize("nc, ce", [(None, 0.1), (0.1, None), (None, None),
@@ -211,6 +220,17 @@ def test_load_pins_reads_the_file_and_reports_a_missing_one(tmp_path):
     assert sh.load_pins("Linux", ENG, tmp_path) == {"c": (12.5, 3.25)}
 
 
+def test_a_missing_pin_file_is_an_error_on_a_pinned_platform_only(tmp_path):
+    assert sh.require_pins("macOS", ENG, tmp_path) is None
+    assert sh.load_pins("Darwin", ENG, tmp_path) is None
+    for platform in sh.PINNED_PLATFORMS:
+        with pytest.raises(FileNotFoundError):
+            sh.require_pins(platform, ENG, tmp_path)
+    sh.pin_path("Linux", ENG, tmp_path).write_text(
+        "case,pct_not_converging,continuity_err\nc,12.5,-3.25\n")
+    assert sh.require_pins("Linux", ENG, tmp_path) == {"c": (12.5, 3.25)}
+
+
 def _scores(tmp_path, name, cells, platform="Linux", sha="abc"):
     f = tmp_path / name / "scores_nightly.json"
     f.parent.mkdir(parents=True)
@@ -280,6 +300,32 @@ def test_the_tool_refuses_to_raise_a_pin_without_an_issue(tmp_path, monkeypatch)
     assert sh.load_pins("Linux", ENG, out) == {"b": (12.0, 2.0)}
 
 
+def test_the_tool_needs_an_issue_to_add_a_pin_to_an_existing_file_and_records_it(tmp_path, monkeypatch):
+    k = case()
+    k.id = "new"
+    monkeypatch.setattr(pin_tool.corpus, "load", lambda: [k])
+    folder = _scores(tmp_path, "s", _cells("new", (40.0, 0.2), (40.0, 0.2)))
+    out = tmp_path / "pins"
+    path = sh.pin_path("Linux", ENG, out)
+    path.parent.mkdir()
+    path.write_text("# b: org/repo#1\ncase,pct_not_converging,continuity_err\nb,10.0,2.0\n")
+    assert pin_tool.main([str(folder), "--out", str(out)]) == 1
+    assert "new" not in (sh.load_pins("Linux", ENG, out) or {})
+    assert pin_tool.main([str(folder), "--out", str(out), "--allow-raise", "org/repo#9"]) == 0
+    assert sh.load_pins("Linux", ENG, out) == {"new": (40.0, 0.2)}
+    assert pin_tool.issue_notes(path) == {"new": "org/repo#9"}
+
+
+def test_the_tool_seeds_a_new_pin_file_without_an_issue(tmp_path, monkeypatch):
+    k = case()
+    k.id = "slow"
+    monkeypatch.setattr(pin_tool.corpus, "load", lambda: [k])
+    folder = _scores(tmp_path, "s", _cells("slow", (12.0, 0.2), (12.0, 0.2)))
+    out = tmp_path / "pins"
+    assert pin_tool.main([str(folder), "--out", str(out)]) == 0
+    assert sh.load_pins("Linux", ENG, out) == {"slow": (12.0, 0.2)}
+
+
 # ── the corpus cases this check was applied to ─────────────────────────────
 
 @functools.lru_cache(maxsize=1)
@@ -294,7 +340,7 @@ def _corpus_case(case_id):
 
 def test_still_water_slot_case_is_an_expected_fail_of_the_health_check_only():
     k = _corpus_case("still-slot-2p0")
-    assert k.reference_class == "analytic"
+    assert k.reference_class == "self_consistency"
     entry = sh.health_xfail(k.meta)
     assert entry["issue"].endswith("#249")
     # the measured -7.757 % continuity error grades XFAIL, and a fix grades XPASS

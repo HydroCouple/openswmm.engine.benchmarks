@@ -52,6 +52,10 @@ TAG_CE = "expected_high_continuity"
 
 PIN_FIELDS = ("case", "pct_not_converging", "continuity_err")
 
+# Platforms that run the nightly and so must have a pin file per engine. macOS has
+# none by design and stays "unpinned". Add a platform here when its first pins land.
+PINNED_PLATFORMS = ("Linux", "Windows")
+
 
 def pin_path(platform: str, engine: str, pin_dir: Path = PIN_DIR) -> Path:
     return Path(pin_dir) / f"{platform}-{engine}.csv"
@@ -66,6 +70,17 @@ def load_pins(platform: str, engine: str, pin_dir: Path = PIN_DIR) -> dict | Non
             if ln.strip() and not ln.startswith("#"))
     return {r["case"]: (float(r["pct_not_converging"]), abs(float(r["continuity_err"])))
             for r in csv.DictReader(rows)}
+
+
+def require_pins(platform: str, engine: str, pin_dir: Path = PIN_DIR) -> dict | None:
+    """load_pins for a run: a missing file on a PINNED_PLATFORMS platform is an error,
+    so a renamed engine id or a deleted pin file cannot switch the gate off."""
+    pins = load_pins(platform, engine, pin_dir)
+    if pins is None and platform in PINNED_PLATFORMS:
+        raise FileNotFoundError(
+            f"no solver-health pin file {pin_path(platform, engine, pin_dir)}; "
+            f"{platform} is a pinned platform (seed it with tools/solver_health_pins.py)")
+    return pins
 
 
 def health_xfail(meta: dict) -> dict | None:
@@ -156,9 +171,11 @@ def apply(cell: dict, case, pins: dict | None) -> dict:
     verdict, health, detail = grade(cell, case.tags, xfail, pins)
     cell["verdict"], cell["health"] = verdict, health
     if xfail:
+        # Measured detail first: the note is cut at 280 characters and the reason is long.
         detail = "; ".join(x for x in (
-            "XFAIL: " + xfail["reason"] + (f" ({xfail['issue']})" if xfail.get("issue") else ""),
-            detail) if x)
+            detail,
+            "XFAIL: " + xfail["reason"] + (f" ({xfail['issue']})" if xfail.get("issue") else ""))
+            if x)
     if health in ("worse", "improved", "unpinned", "no_data") or xfail:
         cell["note"] = "; ".join(x for x in (cell.get("note"), "solver health: " + detail
                                              if not xfail else detail) if x)[:280]

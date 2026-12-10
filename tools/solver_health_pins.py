@@ -17,13 +17,17 @@ never grandfathered.
 
 The pin file is data, reviewed like code. The script prints every pin that
 was added, removed, lowered or raised against the file on disk. It refuses to
-raise a pin unless --allow-raise ISSUE names the issue that justifies it.
+raise a pin, or to add a pin to a pin file that already exists (a case that
+regressed past its ceiling shows up as an added pin), unless --allow-raise ISSUE
+names the issue that justifies it. The issue is written into the file as a
+`# <case>: <issue>` comment line. Seeding a new pin file needs no issue.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -78,9 +82,19 @@ def build(runs: dict, cases: dict) -> dict:
     return out
 
 
-def write(path: Path, platform: str, engine: str, sha: str, pins: dict) -> None:
+def issue_notes(path: Path) -> dict:
+    """{case: issue} from the `# <case>: <issue>` comment lines of a pin file."""
+    if not path.exists():
+        return {}
+    found = (re.match(r"# (\S+): (.+)$", ln) for ln in path.read_text(encoding="utf-8").splitlines())
+    return {m.group(1): m.group(2) for m in found if m}
+
+
+def write(path: Path, platform: str, engine: str, sha: str, pins: dict,
+          notes: dict | None = None) -> None:
     lines = [f"# solver-health pins: {platform} {engine}, engine commit {sha}",
              "# regenerate with tools/solver_health_pins.py; see harness/solver_health.py",
+             *(f"# {c}: {i}" for c, i in sorted((notes or {}).items()) if c in pins),
              ",".join(sh.PIN_FIELDS)]
     lines += [f"{c},{nc!r},{ce!r}" for c, (nc, ce) in sorted(pins.items())]
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -107,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=sh.PIN_DIR)
     ap.add_argument("--dry-run", action="store_true", help="report the changes, write nothing")
     ap.add_argument("--allow-raise", metavar="ISSUE",
-                    help="issue number that justifies raising existing pins")
+                    help="issue number that justifies raising or adding pins to an existing file")
     args = ap.parse_args(argv)
 
     platform, sha, runs = collect(args.scores)
@@ -116,16 +130,23 @@ def main(argv: list[str] | None = None) -> int:
     status = 0
     for eng, pins in sorted(new.items()):
         path = sh.pin_path(platform, eng, args.out)
-        changes = diff(sh.load_pins(platform, eng, args.out), pins)
+        old = sh.load_pins(platform, eng, args.out)
+        changes = diff(old, pins)
         print(f"{path.name}: {len(pins)} pins, {len(changes)} changed")
         for kind, case, text in changes:
             print(f"  {kind:8s} {case}: {text}")
-        if any(k == "raised" for k, _c, _t in changes) and not args.allow_raise:
-            print("  refused: raising a pin needs --allow-raise ISSUE", file=sys.stderr)
+        # An added pin in an existing file is a regression grandfathered, like a raise.
+        guarded = {"raised", "added"} if old is not None else {"raised"}
+        needs_issue = [c for k, c, _t in changes if k in guarded]
+        if needs_issue and not args.allow_raise:
+            print("  refused: raising or adding a pin to an existing file needs "
+                  "--allow-raise ISSUE", file=sys.stderr)
             status = 1
             continue
         if not args.dry_run:
-            write(path, platform, eng, sha, pins)
+            notes = issue_notes(path)
+            notes.update({c: args.allow_raise for c in needs_issue})
+            write(path, platform, eng, sha, pins, notes)
     return status
 
 

@@ -585,10 +585,11 @@ _HEALTH_PINS: dict = {}
 
 
 def _health_pins(eid):
-    """This platform's solver-health pins for one engine; None if it has no pin file."""
+    """This platform's solver-health pins for one engine; None on a platform with no pins
+    by design (macOS). A missing file on a pinned platform raises."""
     key = (solver_health.current_platform(), eid)
     if key not in _HEALTH_PINS:
-        _HEALTH_PINS[key] = solver_health.load_pins(*key)
+        _HEALTH_PINS[key] = solver_health.require_pins(*key)
     return _HEALTH_PINS[key]
 
 
