@@ -1,0 +1,9 @@
+source: Constructed for the dynamic-wave solver-health and initial-state test plan (plans/DW_SOLVER_HEALTH_AND_INITIAL_STATE_TEST_PLAN_2026-12-09.md in the SWMM_dev workspace)
+license: public-domain
+contributed_by: HydroCouple
+date_added: '2026-12-10'
+original_units: SI
+notes: >-
+  Ten flat 300 m x 1 m circular pipes, fully surcharged by a fixed 2.0 m tailwater,
+  0.02 m3/s inflow at J1 for 6 h, conduit InitFlow 0.02 m3/s. The same deck is
+  tests/unit/engine/data/dw_initial_state/initflow_extran_0p02.inp in the engine repository.
