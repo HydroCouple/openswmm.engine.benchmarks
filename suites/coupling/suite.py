@@ -67,6 +67,18 @@ def find_engine_libraries(native, extra_dirs=None):
     return found
 
 
+def run_env(native, library=None):
+    """Subprocess environment: the native-bin directory on the loader path,
+    then the directory of the engine library when it lives elsewhere, so the
+    libraries it depends on are found beside it."""
+    dirs = [str(native)]
+    if library is not None and Path(library).parent != Path(native):
+        dirs.append(str(Path(library).parent))
+    env = engines.env(threads=1, dylib_dirs=dirs)
+    env['OPENSWMM_2D_BACKEND'] = 'cpu'
+    return env
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -81,8 +93,7 @@ def run(argv=None):
     envelope['interpretation'] = ('PASS means numerical checks passed, not experimental validation. '
                                   'Steady fit is report-only; synthetic events have no measured reference.')
     manifest = {}
-    env = engines.env(threads=1, dylib_dirs=[str(native)])
-    env['OPENSWMM_2D_BACKEND'] = 'cpu'
+    env = run_env(native)
     for kind in ('steady', 'model'):
         exe = native / ('test_engine_2d_exchange_rubinato_' + kind + suffix)
         if not exe.exists():
@@ -149,6 +160,7 @@ def run(argv=None):
                 reference_class='self_consistency', verdict='UNAVAILABLE', note='Native engine shared library missing'))
         else:
             library = libraries[0]
+            env = run_env(native, library)
             manifest[library.name] = digest(library)
             spec = importlib.util.spec_from_file_location('rubinato_decks', COLLECTION/'_tools/make_decks.py')
             decks = importlib.util.module_from_spec(spec)

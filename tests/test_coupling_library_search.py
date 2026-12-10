@@ -13,7 +13,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from suites.coupling.suite import find_engine_libraries  # noqa: E402
+from suites.coupling.suite import find_engine_libraries, run_env  # noqa: E402
 
 
 def _touch(p: Path) -> Path:
@@ -44,3 +44,13 @@ def test_legacy_library_alone_is_not_mistaken_for_the_engine(tmp_path):
     native = tmp_path / "bin" / "Release"
     _touch(native / "libopenswmm.legacy.engine.so")
     assert find_engine_libraries(native, extra_dirs=[]) == []
+
+
+def test_worker_loader_path_includes_the_library_directory(tmp_path):
+    native = tmp_path / "bin" / "Release"
+    lib = tmp_path / "src" / "engine" / "libopenswmm.engine.so"
+    for var in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
+        assert run_env(native, lib)[var].split(":")[:2] == [str(native), str(lib.parent)]
+        assert run_env(native, native / "openswmm.engine.dll")[var].split(":")[0] == str(native)
+        assert str(lib.parent) not in run_env(native)[var].split(":")
+
