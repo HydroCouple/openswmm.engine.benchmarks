@@ -49,8 +49,10 @@ def test_legacy_library_alone_is_not_mistaken_for_the_engine(tmp_path):
 def test_worker_loader_path_includes_the_library_directory(tmp_path):
     native = tmp_path / "bin" / "Release"
     lib = tmp_path / "src" / "engine" / "libopenswmm.engine.so"
+    # No split on ":": a Windows path carries one after its drive letter.
     for var in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
-        assert run_env(native, lib)[var].split(":")[:2] == [str(native), str(lib.parent)]
-        assert run_env(native, native / "openswmm.engine.dll")[var].split(":")[0] == str(native)
-        assert str(lib.parent) not in run_env(native)[var].split(":")
+        assert run_env(native, lib)[var].startswith(f"{native}:{lib.parent}")
+        beside = run_env(native, native / "openswmm.engine.dll")[var]
+        assert beside.startswith(str(native)) and str(lib.parent) not in beside
+        assert str(lib.parent) not in run_env(native)[var]
 
