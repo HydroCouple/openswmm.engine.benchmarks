@@ -27,3 +27,6 @@ expected_failures:
   check: solver_health
   issue: not yet filed
   reason: "Known defect: with SURCHARGE_METHOD DYNAMIC_SLOT the still-water deck at 2.0 m head shows about -14.147 % routing continuity error (exact answer 0). Expected-fail so a fix surfaces as XPASS."
+- engine: swmm-5.3.0
+  report_error: 'invalid keyword DYNAMIC_SLOT'
+  reason: "SWMM 5.3.0 (legacy engine) has no DYNAMIC_SLOT surcharge method and rejects the deck at [OPTIONS] line 8 (ERROR 205: invalid keyword DYNAMIC_SLOT). The v6 engine runs it; this is an expected input rejection, not a parity defect."

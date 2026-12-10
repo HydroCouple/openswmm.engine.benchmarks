@@ -20,5 +20,9 @@ notes: >-
   Exact solution: a closed system at rest stays at rest. Every link flow is zero,
   every node head stays at 0.5 m and the stored volume is unchanged, so the routing
   continuity error is zero. The solver-health check (1 % ceiling) stands in for the
-  stored-volume test. Measured routing continuity error 0.000 % (no expected failure).
+  stored-volume test. Measured routing continuity error 0.000 % (no solver-health expected failure).
 routing: DYNWAVE
+expected_failures:
+- engine: swmm-5.3.0
+  report_error: 'invalid keyword DYNAMIC_SLOT'
+  reason: "SWMM 5.3.0 (legacy engine) has no DYNAMIC_SLOT surcharge method and rejects the deck at [OPTIONS] line 8 (ERROR 205: invalid keyword DYNAMIC_SLOT). The v6 engine runs it; this is an expected input rejection, not a parity defect."
