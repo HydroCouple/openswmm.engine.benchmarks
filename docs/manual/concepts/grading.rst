@@ -196,7 +196,9 @@ its verdict replaced. Two tiers:
   held to the ceiling.
 * **Unpinned.** Over a ceiling on a platform and engine with no pin file
   (macOS has no nightly shard) grades ``UNAVAILABLE`` with ``health:
-  unpinned``: not a pass, and it does not gate.
+  unpinned``: not a pass, and it does not gate. On a platform in
+  ``PINNED_PLATFORMS`` (Linux, Windows) a missing pin file is an error
+  instead, so a renamed engine id or a deleted file cannot switch the gate off.
 * **No figure.** A dynamic-wave run whose report has no
   convergence or continuity figure grades ``UNAVAILABLE`` with ``health:
   no_data``; it is never passed.
@@ -210,8 +212,9 @@ nightly run (all shards of one platform):
 
 It prints every pin added, removed, lowered or raised against the file on
 disk, pins both engines at the better value where they disagree, and refuses
-to raise a pin unless ``--allow-raise ISSUE`` names the issue that justifies
-it.
+to raise a pin, or to add one to a pin file that already exists, unless
+``--allow-raise ISSUE`` names the issue that justifies it; the issue is written
+into the file as a ``# <case>: <issue>`` comment.
 
 Two exemptions and one expected failure:
 

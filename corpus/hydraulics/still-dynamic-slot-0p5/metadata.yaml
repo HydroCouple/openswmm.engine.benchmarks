@@ -15,7 +15,7 @@ runtime_class: fast
 tiers:
 - nightly
 reference:
-  class: analytic
+  class: self_consistency
 notes: >-
   Exact solution: a closed system at rest stays at rest. Every link flow is zero,
   every node head stays at 0.5 m and the stored volume is unchanged, so the routing
