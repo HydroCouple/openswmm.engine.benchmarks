@@ -18,6 +18,10 @@ Verdicts (per matrix cell):
   UNAVAILABLE                — solver/exe not present in this environment
 
 CI gate: nonzero iff any {FAIL, BASELINE-FAIL, ERROR, XPASS}.
+
+Engine run cells of dynamic-wave cases also carry a solver-health verdict
+(harness/solver_health.py); it reuses the verdicts above, and `UNAVAILABLE`
+there means no pin (over a ceiling) or no convergence figure.
 """
 from __future__ import annotations
 
@@ -225,12 +229,21 @@ def badges(envelopes: list[dict], *, corpus_count: int | None = None) -> dict[st
 
     st = [c for c in _cells(envelopes, lambda c: "pct_not_converging" in c)]
     if st:
-        stable = sum(1 for c in st
-                     if float(c.get("pct_not_converging") or 0.0) <= 1.0)
-        pct = 100.0 * stable / len(st)
-        out["stability"] = badge(
-            "stability", f"{pct:.0f}% stable",
-            BADGE_GREEN if pct >= 99 else BADGE_YELLOW if pct >= 90 else BADGE_RED)
+        # Same rule as the mass-balance badge: a case tagged
+        # `expected_not_converging` is excluded and the count disclosed.
+        excluded = [c for c in st if c.get("expected_not_converging")]
+        graded = [c for c in st if not c.get("expected_not_converging")]
+        if graded:
+            stable = sum(1 for c in graded
+                         if float(c.get("pct_not_converging") or 0.0) <= 1.0)
+            pct = 100.0 * stable / len(graded)
+            msg = f"{pct:.0f}% stable"
+            color = BADGE_GREEN if pct >= 99 else BADGE_YELLOW if pct >= 90 else BADGE_RED
+        else:
+            msg, color = "none graded", BADGE_GREY
+        if excluded:
+            msg += f" · {len(excluded)} by design"
+        out["stability"] = badge("stability", msg, color)
 
     if corpus_count is not None:
         out["models"] = badge("models", f"{corpus_count:,}", "blue")

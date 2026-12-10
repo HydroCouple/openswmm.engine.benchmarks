@@ -166,12 +166,67 @@ engine's codes, as is the pair cell. The deck still runs every night; the note
 says it needs repair. Codes that differ both ways, a timeout, a crash, a
 divergence, or a refusal with no reported error stay ``ERROR``.
 
-The report figures ride on the run cell but do not change its verdict:
-``continuity_err`` (routing continuity, percent), ``runoff_err``,
-``quality_err`` (worst pollutant), ``pct_not_converging`` and ``wall``. The
+The report figures ride on the run cell: ``continuity_err`` (routing
+continuity, percent), ``runoff_err``, ``quality_err`` (worst pollutant),
+``pct_not_converging`` and ``wall``. For a dynamic-wave case the first and
+fourth also set the verdict (below); the others only feed the badges. The
 ``continuity_warn_pct`` and ``continuity_fail_pct`` fields in the metadata
-schema are not read by any code; mass balance and stability are graded only
-by the badges below.
+schema are not read by any code.
+
+.. _grading-solver-health:
+
+Solver health
+~~~~~~~~~~~~~
+
+A ``PASS`` run cell of a dynamic-wave case (``routing: DYNWAVE``) is then
+graded on ``pct_not_converging`` and the absolute ``continuity_err`` by
+:mod:`harness.solver_health`. The cell gets a ``health`` field and may have
+its verdict replaced. Two tiers:
+
+* **Tier 1, the ceiling.** At most 1 % of steps not converging and at most
+  1 % absolute routing continuity error, exactly. Every case without a pin is
+  held to it, so a new case that is over fails (``FAIL``).
+* **Tier 2, the pin.** A case already over a ceiling is pinned at its measured
+  value, per platform and per engine, in
+  ``data/solver_health_pins/<Platform>-<engine>.csv`` (``case``,
+  ``pct_not_converging``, ``continuity_err``). It fails (``BASELINE-FAIL``)
+  above its pin plus 0.1 points not converging or 0.05 points continuity, and
+  grades ``XPASS`` below its pin by more than the same tolerance, which gates
+  the night so the pin gets lowered. A half whose pin is under its ceiling is
+  held to the ceiling.
+* **Unpinned.** Over a ceiling on a platform and engine with no pin file
+  (macOS has no nightly shard) grades ``UNAVAILABLE`` with ``health:
+  unpinned``: not a pass, and it does not gate.
+* **No figure.** A dynamic-wave run whose report has no
+  convergence or continuity figure grades ``UNAVAILABLE`` with ``health:
+  no_data``; it is never passed.
+
+Pins are data, reviewed like code. Regenerate them from the score files of one
+nightly run (all shards of one platform):
+
+.. code-block:: console
+
+   python tools/solver_health_pins.py <scores_nightly.json or folders> [--dry-run]
+
+It prints every pin added, removed, lowered or raised against the file on
+disk, pins both engines at the better value where they disagree, and refuses
+to raise a pin unless ``--allow-raise ISSUE`` names the issue that justifies
+it.
+
+Two exemptions and one expected failure:
+
+* ``expected_high_continuity`` exempts the continuity half, as for the
+  mass-balance badge.
+* ``expected_not_converging`` exempts the non-convergence half and is excluded
+  from the ``stability`` badge, counted there as ``n by design``. It is applied
+  only to a case that already carries ``expected_high_continuity`` and is over
+  1 % not converging.
+* A known defect is an ``expected_failures`` entry with ``check:
+  solver_health`` and the issue number as ``issue``. The case grades
+  ``XFAIL`` while it is over, ``XPASS`` once it is healthy, and
+  ``BASELINE-FAIL`` if it gets worse than its pin. The entry does not touch the
+  parity pair cells, and it cancels the two exemptions above, which would hide
+  the defect.
 
 Pair cells
 ----------
@@ -189,7 +244,8 @@ a binary error code, no reporting periods, or different output dialects.
 
 Then the gate applies: a ``FAIL`` under a ``report`` gate becomes
 ``BASELINE-PASS``, and an ``expected_failures`` entry without
-``report_error`` turns the result into ``XFAIL``, or ``XPASS`` if it passed.
+``report_error`` or ``check`` turns the result into ``XFAIL``, or ``XPASS`` if
+it passed.
 The cell records the worst offender (variable, element, first period over
 tolerance, largest relative difference) and the cell counts.
 
@@ -248,6 +304,8 @@ files (``{"schemaVersion": 1, "label", "message", "color"}``), one per badge:
      - Cells with ``pct_not_converging`` (run cells)
      - Share of cells at or below 1.0 % of steps not converging: green from
        99 %, yellow from 90 %, red below.
+       Cases tagged ``expected_not_converging`` are left out and disclosed as
+       ``· n by design``.
    * - ``models``
      - None; the corpus size
      - Written only by the dashboard build.
