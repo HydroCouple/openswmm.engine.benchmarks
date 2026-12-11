@@ -1,5 +1,6 @@
 # solver-health pins: Windows swmm-5.3.0, engine commit ec9f139f-dirty
 # regenerate with tools/solver_health_pins.py; see harness/solver_health.py
+# initflow-extran-0: new case admitted over the ceiling by maintainer decision 2026-12-10; value measured on macOS, confirm on the first nightly
 case,pct_not_converging,continuity_err
 100-subcatchments,70.55,-1.707
 1000-node,3.15,-0.947
@@ -346,6 +347,7 @@ infloworificerule,25.17,-0.957
 infosewer-icm,99.98,-1.261
 infosewer-icm-hydraulics,99.98,-1.261
 infoswmm-chapter7-780-si-units-elements,34.5,0.19
+initflow-extran-0,1.55,0.0
 jutras,0.0,23.582
 lakes,9.75,-23.86
 leaping-weir-2nd,2.27,-0.03
