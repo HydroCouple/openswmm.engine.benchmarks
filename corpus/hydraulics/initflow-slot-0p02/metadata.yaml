@@ -19,9 +19,5 @@ notes: >-
   Ten flat 300 m x 1 m circular pipes, fully surcharged by a fixed 2.0 m tailwater,
   0.02 m3/s inflow at J1 for 6 h, conduit InitFlow 0.02 m3/s. The expectation is agreement
   between the 0 and 0.02 m3/s runs (self-consistency), not a closed-form answer.
-  Measured routing continuity error -60.741 %; expected-fail (untracked: InitFlow storage).
+  Measured at engine 7578da65 the routing continuity error is 0.002 % (-60.741 % before engine commit e686a129).
 routing: DYNWAVE
-expected_failures:
-- engine: '*'
-  check: solver_health
-  reason: "Known defect, no issue number yet (untracked: InitFlow storage): conduits with an InitFlow are booked at normal depth even when the nodes are surcharged, so routing continuity is far over the 1 % ceiling. Expected-fail so a fix surfaces as XPASS."

@@ -8,12 +8,11 @@ volume is unchanged and the routing continuity error is zero. `reference.class` 
 `self_consistency`: the run is graded by the solver-health ceiling and engine parity, not
 against this exact answer; no engine output is used as the reference.
 
-**What fails today.** The slot water present at t=0 is not in Initial Stored Volume, so
-the engines report about -7.757 % routing continuity error (EXTRAN reports 0.000 %). The
-case grades through the solver-health check (`harness/solver_health.py`, 1 % ceiling), and
-the expected failure is recorded in `metadata.yaml` with `check: solver_health` and
-issue #249. When the defect is fixed the case grades XPASS; remove the `expected_failures`
-entry then.
+**History.** Before engine commit e686a129 the slot water present at t=0 was not in
+Initial Stored Volume, so the engines reported about -7.757 % routing continuity error
+(EXTRAN reported 0.000 %; HydroCouple/openswmm.engine#249, now closed). Measured at engine
+7578da65 the routing continuity error is 0.000 %. The case grades through the solver-health
+check (`harness/solver_health.py`, 1 % ceiling) and no longer has an expected failure.
 
 Pattern for the other initial-state cases (still-water at 0.5 m and with the other surcharge
 methods, and the initial-flow pairs).

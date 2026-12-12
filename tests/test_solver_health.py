@@ -369,20 +369,19 @@ def _corpus_case(case_id):
     return next(c for c in _corpus() if c.id == case_id)
 
 
-def test_still_water_slot_case_is_an_expected_fail_of_the_health_check_only():
+def test_still_water_slot_case_has_no_expected_fail_after_the_slot_ledger_fix():
     k = _corpus_case("still-slot-2p0")
     assert k.reference_class == "self_consistency"
-    entry = sh.health_xfail(k.meta)
-    assert entry["issue"].endswith("#249")
-    # the measured -7.757 % continuity error grades XFAIL, and a fix grades XPASS
-    assert graded(cell(0.0, -7.757), k, {}) == ("XFAIL", "worse")
-    assert graded(cell(0.0, 0.0), k, {}) == ("XPASS", "pass")
+    assert sh.health_xfail(k.meta) is None
+    # measured 0.000 % at engine 7578da65 passes; the pre-fix -7.757 % would fail
+    assert graded(cell(0.0, 0.0), k, {}) == ("PASS", "pass")
+    assert graded(cell(0.0, -7.757), k, {})[0] == "FAIL"
 
 
 def test_parity_pair_grading_ignores_health_entries():
     """`check: solver_health` entries must not turn a parity PASS into XPASS."""
     k = _corpus_case("extran3-noinflow")
-    assert sh.health_xfail(k.meta)["issue"].endswith("#249")
+    assert sh.health_xfail(k.meta)["issue"] == "not yet filed"
     pair_entries = [x for x in k.meta["expected_failures"]
                     if not x.get("report_error") and not x.get("check")]
     assert pair_entries == []

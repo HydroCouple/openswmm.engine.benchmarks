@@ -8,6 +8,6 @@ volume is unchanged and the routing continuity error is zero. `reference.class` 
 `self_consistency`: the run is graded by the solver-health ceiling and engine parity, not
 against this exact answer; no engine output is used as the reference.
 
-**Measured.** Measured routing continuity error -14.147 %; expected-fail of the solver-health check (issue not yet filed).
+**Measured.** Measured at engine 7578da65 the routing continuity error is 0.000 % (-14.147 % before engine commit e686a129), so the solver-health check passes with no expected failure.
 
 Pattern: `corpus/hydraulics/still-slot-2p0`.
