@@ -20,12 +20,7 @@ notes: >-
   Exact solution: a closed system at rest stays at rest. Every link flow is zero,
   every node head stays at 2.0 m and the stored volume is unchanged, so the routing
   continuity error is zero. The solver-health check (1 % ceiling) stands in for the
-  stored-volume test. Today the engine books the slot water present at t=0 outside
-  Initial Stored Volume and reports about -7.757 % (EXTRAN gives 0.000 %), so the
-  case is an expected failure of that check.
+  stored-volume test. Before engine commit e686a129 the engine booked the slot water present
+  at t=0 outside Initial Stored Volume and reported about -7.757 % (HydroCouple/openswmm.engine#249,
+  closed); measured at engine 7578da65 it reports 0.000 %, so the case now passes that check.
 routing: DYNWAVE
-expected_failures:
-- engine: '*'
-  check: solver_health
-  issue: HydroCouple/openswmm.engine#249
-  reason: "Known defect: with SURCHARGE_METHOD SLOT the slot water present at t=0 is missing from Initial Stored Volume, so the routing continuity error of this still-water deck is about -7.757 % (exact answer 0). Expected-fail so a fix surfaces as XPASS."

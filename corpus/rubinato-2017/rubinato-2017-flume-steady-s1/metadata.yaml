@@ -20,4 +20,4 @@ expected_failures:
 - engine: openswmm-v6
   check: solver_health
   issue: not yet filed
-  reason: "Known defect: the 1D-2D exchange volume is missing from the routing continuity ledger, so the 6.0 engine reports about 21.457 % routing continuity error (legacy engine, which ignores the 2D sections: 0.0 %). Expected-fail so a fix surfaces as XPASS."
+  reason: "6.0 engine reports about 21.457 % routing continuity error on this 1D-2D coupled laboratory-scale deck (legacy, which ignores the 2D sections: 0.0 %); cause not yet diagnosed, issue not yet filed. Expected-fail so a fix surfaces as XPASS."

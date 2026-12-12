@@ -25,5 +25,5 @@ routing: DYNWAVE
 expected_failures:
 - engine: '*'
   check: solver_health
-  issue: HydroCouple/openswmm.engine#249
-  reason: "Known defect: with SURCHARGE_METHOD SLOT the junctions start above the crown of their conduits and the slot water present at t=0 is missing from Initial Stored Volume, so routing continuity is far over the 1 % ceiling. EPA SWMM 5.2.4 shows the same. Expected-fail so a fix surfaces as XPASS."
+  issue: not yet filed
+  reason: "Known defect, cause not yet diagnosed: measured at engine 7578da65 (after the t=0 slot-water fix, engine commit e686a129, HydroCouple/openswmm.engine#249 closed) routing continuity is still -23.194 % on both the 6.0 engine and the legacy engine, far over the 1 % ceiling. Expected-fail so a fix surfaces as XPASS."

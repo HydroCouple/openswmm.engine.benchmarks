@@ -19,10 +19,5 @@ notes: >-
   Ten flat 300 m x 1 m circular pipes, fully surcharged by a fixed 2.0 m tailwater,
   0.02 m3/s inflow at J1 for 6 h, conduit InitFlow 0 m3/s. The expectation is agreement
   between the 0 and 0.02 m3/s runs (self-consistency), not a closed-form answer.
-  Measured routing continuity error -6.554 %; expected-fail (issue #249).
+  Measured at engine 7578da65 the routing continuity error is 0.000 % (-6.554 % before engine commit e686a129, issue #249, closed).
 routing: DYNWAVE
-expected_failures:
-- engine: '*'
-  check: solver_health
-  issue: HydroCouple/openswmm.engine#249
-  reason: "Known defect: with SURCHARGE_METHOD SLOT the slot water present at t=0 is missing from Initial Stored Volume, so the routing continuity error is -6.554 % (should be 0). Expected-fail so a fix surfaces as XPASS."
