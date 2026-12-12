@@ -25,10 +25,10 @@ def cell(nc, ce, case="c", **extra):
             "pct_not_converging": nc, "continuity_err": ce, **extra}
 
 
-def case(tags=(), xfail=False, routing="DYNWAVE"):
+def case(tags=(), xfail=False, routing="DYNWAVE", engine="*"):
     meta = {"routing": routing}
     if xfail:
-        meta["expected_failures"] = [{"engine": "*", "check": sh.CHECK,
+        meta["expected_failures"] = [{"engine": engine, "check": sh.CHECK,
                                       "issue": "org/repo#1", "reason": "known defect"}]
     return SimpleNamespace(meta=meta, tags=set(tags))
 
@@ -111,6 +111,26 @@ def test_expected_fail_is_xfail_while_over_and_xpass_when_healthy():
     k = case(xfail=True)
     assert graded(cell(0.0, -26.8), k, {}) == ("XFAIL", "worse")
     assert graded(cell(0.0, -0.2), case(xfail=True), {}) == ("XPASS", "pass")
+
+
+def test_an_engine_specific_expected_fail_applies_to_that_engine_only():
+    k = case(xfail=True, engine=ENG)
+    assert graded(cell(0.0, -26.8), k, {}) == ("XFAIL", "worse")
+    legacy = cell(0.0, -26.8) | {"solver": "swmm-5.3.0"}
+    assert graded(legacy, k, {}) == ("FAIL", "worse")
+    healthy = cell(0.0, -0.2) | {"solver": "swmm-5.3.0"}
+    assert graded(healthy, k, {}) == ("PASS", "pass")      # no XPASS on the other engine
+    assert sh.health_xfail(k.meta, "swmm-5.3.0") is None
+    assert sh.health_xfail(k.meta, ENG) is not None
+
+
+def test_a_star_or_absent_engine_entry_applies_to_every_engine():
+    for k in (case(xfail=True), case(xfail=True, engine="*")):
+        assert sh.health_xfail(k.meta, "swmm-5.3.0") and sh.health_xfail(k.meta, ENG)
+    k = case(xfail=True)
+    del k.meta["expected_failures"][0]["engine"]
+    assert sh.health_xfail(k.meta, "swmm-5.3.0")
+    assert graded(cell(0.0, -26.8) | {"solver": "swmm-5.3.0"}, k, {}) == ("XFAIL", "worse")
 
 
 def test_expected_fail_still_fails_when_worse_than_its_pin():
@@ -271,6 +291,17 @@ def test_the_tool_pins_both_engines_at_the_better_value_when_they_disagree(tmp_p
     assert pins[ENG]["flume"] == pins["swmm-5.3.0"]["flume"] == (1.0, 2.0)
 
 
+def test_the_tool_pins_an_engine_with_its_own_expected_fail_at_its_own_value(tmp_path):
+    folder = _scores(tmp_path, "s", _cells("flume", (1.0, 29.0), (0.2, 6.8)))
+    _p, _s, runs = pin_tool.collect([folder])
+    pins = pin_tool.build(runs, _cases(flume=case(xfail=True, engine=ENG)))
+    assert pins[ENG]["flume"] == (1.0, 29.0)
+    assert pins["swmm-5.3.0"]["flume"] == (0.2, 6.8)
+    # an expected-fail for every engine does not change the better-engine rule
+    pins = pin_tool.build(runs, _cases(flume=case(xfail=True)))
+    assert pins[ENG]["flume"] == pins["swmm-5.3.0"]["flume"] == (0.2, 6.8)
+
+
 def test_the_tool_refuses_mixed_platforms_and_commits(tmp_path):
     a = _scores(tmp_path, "a", _cells("c", (1, 1), (1, 1)))
     b = _scores(tmp_path, "b", _cells("c", (1, 1), (1, 1)), platform="Windows")
@@ -361,3 +392,22 @@ def test_every_expected_not_converging_case_is_also_expected_high_continuity():
     tagged = [c for c in _corpus() if sh.TAG_NC in c.tags]
     assert len(tagged) == 20
     assert all(sh.TAG_CE in c.tags for c in tagged)
+
+
+@pytest.mark.parametrize("suffix,v6_nc,v6_ce,legacy,s2", [
+    ("s1", 0.0, 21.457, (0.0, 0.0), False),
+    ("s1-legacy-orifice", 0.0, 21.254, (0.0, 0.0), False),
+    ("s2", 1.0, 29.056, (0.17, 6.788), True),
+    ("s3", 1.67, 32.713, (0.33, 0.568), False),
+    ("s4", 1.67, 32.508, (0.33, 0.6), False)])
+def test_rubinato_flume_decks_are_expected_fail_on_the_v6_engine_only(
+        suffix, v6_nc, v6_ce, legacy, s2):
+    k = _corpus_case(f"rubinato-2017-flume-steady-{suffix}")
+    cid = k.id
+    pins = {"openswmm-v6": sh.load_pins("Linux", "openswmm-v6"),
+            "swmm-5.3.0": sh.load_pins("Linux", "swmm-5.3.0")}
+    v6 = cell(v6_nc, v6_ce, case=cid)
+    assert graded(v6, k, pins[ENG]) == ("XFAIL", "pinned" if s2 else "worse")
+    old = dict(cell(*legacy, case=cid), solver="swmm-5.3.0")
+    assert graded(old, k, pins["swmm-5.3.0"]) == (
+        ("BASELINE-PASS", "pinned") if s2 else ("PASS", "pass"))

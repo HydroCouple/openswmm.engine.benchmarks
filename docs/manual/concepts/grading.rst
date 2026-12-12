@@ -225,7 +225,10 @@ Two exemptions and one expected failure:
   only to a case that already carries ``expected_high_continuity`` and is over
   1 % not converging.
 * A known defect is an ``expected_failures`` entry with ``check:
-  solver_health`` and the issue number as ``issue``. The case grades
+  solver_health`` and the issue number as ``issue``. Its ``engine`` is ``'*'``
+  (or absent) for every engine, or one engine id, in which case only that
+  engine's cell is expected to fail, and the tool pins that engine at its own
+  measured value, not the better engine's. The case grades
   ``XFAIL`` while it is over, ``XPASS`` once it is healthy, and
   ``BASELINE-FAIL`` if it gets worse than its pin. The entry does not touch the
   parity pair cells, and it cancels the two exemptions above, which would hide

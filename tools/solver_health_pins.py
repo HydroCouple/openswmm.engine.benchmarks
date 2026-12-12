@@ -13,7 +13,9 @@ over its ceiling (see harness/solver_health.py): the case's measured
 
 Where the two engines disagree on a half by more than its tolerance, both
 engines are pinned at the better (lower) value, so one engine's deviation is
-never grandfathered.
+never grandfathered. An engine with its own `solver_health` expected-fail entry
+for the case (an entry naming that engine, not '*') is pinned at its own
+measured value instead: its failure is already declared and tracked.
 
 The pin file is data, reviewed like code. The script prints every pin that
 was added, removed, lowered or raised against the file on disk. It refuses to
@@ -66,15 +68,18 @@ def build(runs: dict, cases: dict) -> dict:
         case = cases.get(case_id)
         if case is None or not sh.is_dynwave(case.meta, case.tags):
             continue
-        ex = sh.exempt_halves(case.tags, sh.health_xfail(case.meta))
         vals = {eng: list(r[case_id]) for eng, r in runs.items() if case_id in r}
+        own = {eng for eng in vals
+               if (sh.health_xfail(case.meta, eng) or {}).get("engine", "*") == eng}
+        shared = {eng: v for eng, v in vals.items() if eng not in own}
         for i, tol in enumerate((sh.TOL_NC, sh.TOL_CE)):
-            mags = [abs(v[i]) for v in vals.values()]
+            mags = [abs(v[i]) for v in shared.values()]
             if len(mags) > 1 and max(mags) - min(mags) > tol + sh._EPS:
-                best = min(vals.values(), key=lambda v: abs(v[i]))[i]
-                for v in vals.values():
+                best = min(shared.values(), key=lambda v: abs(v[i]))[i]
+                for v in shared.values():
                     v[i] = best
         for eng, v in vals.items():
+            ex = sh.exempt_halves(case.tags, sh.health_xfail(case.meta, eng))
             over = (not ex[0] and v[0] > sh.CEILING_NC + sh._EPS) or \
                    (not ex[1] and abs(v[1]) > sh.CEILING_CE + sh._EPS)
             if over:
