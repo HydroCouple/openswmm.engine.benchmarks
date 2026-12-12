@@ -15,7 +15,8 @@ A two-tier gate for dynamic-wave engine runs (design: the dw-health policy):
 
 Tags (harness/schemas/tags.yaml) exempt a half: `expected_not_converging` the
 non-convergence half, `expected_high_continuity` the continuity half. A known
-defect is an `expected_failures` entry with `check: solver_health`; it also
+defect is an `expected_failures` entry with `check: solver_health` (`engine` '*' or
+absent: every engine, else that engine only); it also
 cancels the exemptions, because the defect is what the tag would hide.
 
 Verdict per cell (the cell must already be a PASS run):
@@ -83,10 +84,15 @@ def require_pins(platform: str, engine: str, pin_dir: Path = PIN_DIR) -> dict | 
     return pins
 
 
-def health_xfail(meta: dict) -> dict | None:
-    """The case's expected-fail entry for this check, if it has one."""
+def health_xfail(meta: dict, engine: str | None = None) -> dict | None:
+    """The case's expected-fail entry for this check, if it has one.
+
+    An entry's `engine` is '*' (or absent) for every engine, otherwise one engine id.
+    With `engine` given, only an entry that covers that engine is returned.
+    """
     return next((x for x in (meta.get("expected_failures") or [])
-                 if x.get("check") == CHECK), None)
+                 if x.get("check") == CHECK
+                 and (engine is None or x.get("engine", "*") in ("*", engine))), None)
 
 
 def exempt_halves(tags, xfail) -> tuple[bool, bool]:
@@ -167,7 +173,7 @@ def apply(cell: dict, case, pins: dict | None) -> dict:
     """
     if cell.get("verdict") != "PASS" or not is_dynwave(case.meta, case.tags):
         return cell
-    xfail = health_xfail(case.meta)
+    xfail = health_xfail(case.meta, cell.get("solver"))
     verdict, health, detail = grade(cell, case.tags, xfail, pins)
     cell["verdict"], cell["health"] = verdict, health
     if xfail:
