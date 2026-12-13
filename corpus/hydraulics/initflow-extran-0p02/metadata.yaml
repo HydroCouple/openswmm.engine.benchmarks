@@ -24,4 +24,5 @@ routing: DYNWAVE
 expected_failures:
 - engine: '*'
   check: solver_health
-  reason: "Known defect, no issue number yet (untracked: InitFlow storage): conduits with an InitFlow are booked at normal depth even when the nodes are surcharged, so routing continuity is far over the 1 % ceiling. Expected-fail so a fix surfaces as XPASS."
+  issue: HydroCouple/openswmm.engine#256
+  reason: "Known defect: conduits with an InitFlow are booked at normal depth even when the nodes are surcharged, so routing continuity is far over the 1 % ceiling. Expected-fail so a fix surfaces as XPASS."

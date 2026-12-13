@@ -381,7 +381,7 @@ def test_still_water_slot_case_has_no_expected_fail_after_the_slot_ledger_fix():
 def test_parity_pair_grading_ignores_health_entries():
     """`check: solver_health` entries must not turn a parity PASS into XPASS."""
     k = _corpus_case("extran3-noinflow")
-    assert sh.health_xfail(k.meta)["issue"] == "not yet filed"
+    assert sh.health_xfail(k.meta)["issue"] == "HydroCouple/openswmm.engine#258"
     pair_entries = [x for x in k.meta["expected_failures"]
                     if not x.get("report_error") and not x.get("check")]
     assert pair_entries == []
