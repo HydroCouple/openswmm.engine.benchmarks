@@ -236,7 +236,7 @@ def test_stability_badge_with_everything_excluded_is_grey_not_green():
 def test_load_pins_reads_the_file_and_reports_a_missing_one(tmp_path):
     assert sh.load_pins("Linux", ENG, tmp_path) is None
     sh.pin_path("Linux", ENG, tmp_path).write_text(
-        "# a comment\ncase,pct_not_converging,continuity_err\nc,12.5,-3.25\n")
+        "# a comment\ncase,pct_not_converging,continuity_err\nc,12.5,-3.25\n", encoding="utf-8")
     assert sh.load_pins("Linux", ENG, tmp_path) == {"c": (12.5, 3.25)}
 
 
@@ -247,7 +247,7 @@ def test_a_missing_pin_file_is_an_error_on_a_pinned_platform_only(tmp_path):
         with pytest.raises(FileNotFoundError):
             sh.require_pins(platform, ENG, tmp_path)
     sh.pin_path("Linux", ENG, tmp_path).write_text(
-        "case,pct_not_converging,continuity_err\nc,12.5,-3.25\n")
+        "case,pct_not_converging,continuity_err\nc,12.5,-3.25\n", encoding="utf-8")
     assert sh.require_pins("Linux", ENG, tmp_path) == {"c": (12.5, 3.25)}
 
 
@@ -255,7 +255,7 @@ def _scores(tmp_path, name, cells, platform="Linux", sha="abc"):
     f = tmp_path / name / "scores_nightly.json"
     f.parent.mkdir(parents=True)
     f.write_text(json.dumps({"suite": "parity", "engine_sha": sha, "platform": platform,
-                             "cells": cells}))
+                             "cells": cells}), encoding="utf-8")
     return f.parent
 
 
@@ -324,7 +324,7 @@ def test_the_tool_refuses_to_raise_a_pin_without_an_issue(tmp_path, monkeypatch)
     out = tmp_path / "pins"
     path = sh.pin_path("Linux", ENG, out)
     path.parent.mkdir()
-    path.write_text("case,pct_not_converging,continuity_err\nb,10.0,2.0\n")
+    path.write_text("case,pct_not_converging,continuity_err\nb,10.0,2.0\n", encoding="utf-8")
     assert pin_tool.main([str(folder), "--out", str(out)]) == 1
     assert sh.load_pins("Linux", ENG, out) == {"b": (10.0, 2.0)}
     assert pin_tool.main([str(folder), "--out", str(out), "--allow-raise", "org/repo#9"]) == 0
@@ -339,7 +339,7 @@ def test_the_tool_needs_an_issue_to_add_a_pin_to_an_existing_file_and_records_it
     out = tmp_path / "pins"
     path = sh.pin_path("Linux", ENG, out)
     path.parent.mkdir()
-    path.write_text("# b: org/repo#1\ncase,pct_not_converging,continuity_err\nb,10.0,2.0\n")
+    path.write_text("# b: org/repo#1\ncase,pct_not_converging,continuity_err\nb,10.0,2.0\n", encoding="utf-8")
     assert pin_tool.main([str(folder), "--out", str(out)]) == 1
     assert "new" not in (sh.load_pins("Linux", ENG, out) or {})
     assert pin_tool.main([str(folder), "--out", str(out), "--allow-raise", "org/repo#9"]) == 0
