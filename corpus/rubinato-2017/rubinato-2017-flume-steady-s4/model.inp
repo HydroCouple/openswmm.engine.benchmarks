@@ -19,7 +19,7 @@ LINKS ALL
 
 [JUNCTIONS]
 ;;Name  Elev  MaxDepth  InitDepth  SurDepth  Aponded
-MH  0  0.478  0  0  0
+MH  0  0.478  0.506  0  0
 
 [OUTFALLS]
 OUT  0  FIXED  0.506  NO
