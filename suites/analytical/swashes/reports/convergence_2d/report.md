@@ -476,6 +476,31 @@ regression tests cover, do not. Cause not investigated. Reproducer: `reports/con
   refinement. Their walls are dry (the paraboloid shoreline lies inside the domain), so the wall-face bound never acts. This remains an open, separate observation.
 - Ritter and Stoker order 2 move slightly (Ritter o2 a little lower); the conclusions above stand.
 
+## Addendum 2026-12-16: rerun on swmm6_rel 4eb5ff84, after the second #228 fix
+
+Engine #228 was reopened for the emerged-bump case of the previous addendum and closed again on 7 Dec with a second fix (9846813b: shoreline cells borrow second-ring
+wet neighbours for the least-squares fit). The maintainer asked for the Thacker order-2 orders to be re-measured on top of it. The whole study was rerun on swmm6_rel
+4eb5ff84 (16 Dec; 266 commits after 57ca5975), same decks and settings: 48 runs, all ok, 264.0 s engine wall time, THREADS 3, cpu backend, one run at a time.
+Results are in `reports/convergence_2d_4eb5ff84/` (same layout; `extract.npz` not committed). All numbers below are measured.
+
+- **Emerged bump now holds rest at order 2.** max |eta - eta0| over the run: 5.7e-15 m (25 x 2), 3.7e-16 m (50 x 4), 2.9e-16 m (100 x 8); max speed <= 1.2e-13 m/s.
+  The 50 x 4 mesh read 1.3e-02 m and 0.13 m/s on 57ca5975. Finding 2 is closed on all three beds.
+- **Order 1 is unchanged.** Every order-1 error in `orders.csv` is identical to the 57ca5975 value to the printed precision (max relative change 0).
+- **Thacker order 2: errors smaller, orders not better.** L1 depth error at the final compare time, order 2, coarsest to finest level:
+  planar (t = 4 s) pair orders 1.00, 0.68, 0.49 (were 1.14, 0.82, 0.64); radial (t = 6 s) 1.04, 1.11, 0.76 (were 1.01, 1.18, 0.91).
+  The finest-level error fell 3 % (planar, 1.91e-3 to 1.85e-3) and 8 % (radial, 2.75e-3 to 2.52e-3); the two middle levels fell 13 to 22 %. Because the coarser levels
+  improved more than the fine ones the measured orders went down. Order 2 is still at or below first order and falling with refinement on both cases: **open**.
+- **Sampson order 2.** L1 pair orders at t = 3000 s: 0.86, 1.21, 1.21 (were 0.96, 1.08, 1.25); L-infinity depth error at dx = 100, 50, 25, 12.5 m: 0.29, 0.19, 0.14,
+  0.077 m (were 0.32, 0.21, 0.15, 0.098 m).
+- **Dam breaks.** Order-2 errors moved by a few percent at most; orders remain below 1 as expected at a discontinuity.
+
+**Suite cells.** The two Thacker `2d-explicit` cells grade BASELINE-PASS on 4eb5ff84 against the pins taken on fdef8d32 (profile difference 1.9e-9 m at most), so
+the pins were not changed. Analytic L1(h): 30.1 % radial, 29.3 % planar, as before.
+
+**Bare-decimal REPORT_STEP is still read as hours.** `findings/report_step/recheck_4eb5ff84/`: the suite's thacker-radial-2d deck with the old token (`0.25`) writes
+1 output frame on 4eb5ff84; with `0:00:00.25` it writes 28 (0.25 s to 7 s). The `gen2d._step` fix on this branch is therefore still needed; upstream `dev` at
+fbfc7d73 still writes the bare decimal.
+
 ## Acceptance criteria (brief Y1)
 
 | criterion | verdict | evidence |
