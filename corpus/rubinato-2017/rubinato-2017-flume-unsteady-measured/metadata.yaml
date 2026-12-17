@@ -1,0 +1,18 @@
+id: rubinato-2017-flume-unsteady-measured
+title: "Rubinato 2017 unsteady test T9 replayed from the measured sewer inflow and head"
+tags: [2d, dual_drainage, hydraulics, dynamic_wave, finite_volume_2d, physical_model, calibration]
+units: SI
+routing: DYNWAVE
+size_class: L
+runtime_class: fast
+tiers: [weekly]
+reference:
+  class: observed
+  source: rubinato2017_zenodo_1434156
+  files: [reference/steady_measured_means.csv, reference/unsteady_T1.csv, reference/unsteady_T2.csv, reference/unsteady_T3.csv, reference/unsteady_T4.csv, reference/unsteady_T5.csv, reference/unsteady_T6.csv, reference/unsteady_T7.csv, reference/unsteady_T8.csv, reference/unsteady_T9.csv, reference/rig_geometry.yaml]
+tolerances:
+  gate: report
+  continuity_warn_pct: 0.5
+  continuity_fail_pct: 2
+notes: >
+  Measured Q3(t) and sewer head h_p(t) drive the deck after 120 s of spin-up; the exchange is the prediction, compared with the measured Q3 - Q4, which the authors call an illustrative indication of the exchange because the stored volume varies during a test. Central manhole assumed, as in the steady decks. Scored by suites/coupling/sheffield_report.py; fit is report-only.

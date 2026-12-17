@@ -1,0 +1,12 @@
+source: Original deck; measurements from Co-UDlabs dataset CoUDlabs_WP8_T811_UOS_001 (University of Sheffield).
+citation: "Brazier, K., Shucksmith, J., and Nichols, A. (2024). CoUDlabs_WP8_T811_UOS_001. Investigating geometrical effects on hydraulic energy losses during sewer to surface flow interactions during urban floods. Zenodo."
+doi: 10.5281/zenodo.10683906
+url: https://zenodo.org/records/10683906
+license: CC-BY-4.0
+contributed_by: OpenSWMM benchmarking programme
+date_added: "2026-12-17"
+original_units: SI
+modifications: >
+  reference/*.csv are the source's time averages re-tabulated by _tools/reduce_reference.py with Qe = Q3 - Q4 added; placeholder values (0.1) in the no-surface-flow sheets are left empty.
+notes: >
+  Dataset is CC-BY-4.0; the deck is original work (CC0-1.0). Only the no-grate geometry is modelled.

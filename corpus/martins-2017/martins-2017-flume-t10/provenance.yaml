@@ -1,0 +1,12 @@
+source: Original deck; measurements from the supplementary data of Martins et al. (2017), Urban Water Journal 14(9), 892-899.
+citation: "Martins, R., Kesserwani, G., Rubinato, M., Lee, S., Leandro, J., Djordjevic, S., and Shucksmith, J. D. (2017). Validation of 2D shock capturing flood models around a surcharging manhole."
+doi: 10.1080/1573062X.2017.1279193
+url: https://doi.org/10.6084/m9.figshare.4738003.v1
+license: CC-BY-4.0
+contributed_by: OpenSWMM benchmarking programme
+date_added: "2026-12-17"
+original_units: SI
+modifications: >
+  reference/steady_tests.csv holds per-test means, standard deviations and quartiles computed from the published 2 Hz series by _tools/reduce_reference.py; the series themselves are fetched by _tools/fetch_data.py.
+notes: >
+  Data and article are CC-BY-4.0; the deck is original work (CC0-1.0). Manning n 0.011 is the paper's handbook value, not a measurement.

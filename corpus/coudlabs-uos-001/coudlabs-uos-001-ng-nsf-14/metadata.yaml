@@ -1,0 +1,18 @@
+id: coudlabs-uos-001-ng-nsf-14
+title: "Co-UDlabs UOS_001 no-grate test 14, sewer to dry surface"
+tags: [2d, dual_drainage, hydraulics, dynamic_wave, finite_volume_2d, physical_model, calibration]
+units: SI
+routing: DYNWAVE
+size_class: L
+runtime_class: fast
+tiers: [weekly]
+reference:
+  class: observed
+  source: coudlabs_uos_001
+  files: [reference/no_grate_tests.csv, reference/all_tests.csv]
+tolerances:
+  gate: report
+  continuity_warn_pct: 0.5
+  continuity_fail_pct: 2
+notes: >
+  Measured sewer inflow and upstream pipe head imposed (the Rubinato flume generator's arrangement); the exchange is the prediction. The datum of the pipe heads is not stated by the source; this seed uses them as given. Scored by suites/coupling/sheffield_report.py; fit is report-only.

@@ -1,0 +1,18 @@
+id: martins-2017-flume-t10
+title: "Martins 2017 surcharging manhole, test 10: depths at six gauges"
+tags: [2d, dual_drainage, hydraulics, dynamic_wave, finite_volume_2d, physical_model, calibration]
+units: SI
+routing: DYNWAVE
+size_class: L
+runtime_class: fast
+tiers: [weekly]
+reference:
+  class: observed
+  source: martins2017_supplementary
+  files: [reference/steady_tests.csv]
+tolerances:
+  gate: report
+  continuity_warn_pct: 0.5
+  continuity_fail_pct: 2
+notes: >
+  Surface depths at six transducers round a surcharging lidless manhole; the surcharge is imposed, so only the surface depths are a prediction. Manhole position along the flume is a digitized estimate (1.5 m below the inlet weir). Scored by suites/coupling/sheffield_report.py; fit is report-only.

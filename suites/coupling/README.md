@@ -69,3 +69,30 @@ choices, not measured boundary conditions.
 Reference: [Rubinato et al. (2017)](https://doi.org/10.1016/j.jhydrol.2017.06.024),
 *Journal of Hydrology* 552, 421-432. Reference tables: CC-BY-4.0. Original
 numerical decks: CC0-1.0.
+
+## Sheffield rig extension (Y2)
+
+`sheffield.py` adds three measured comparisons on the same rig, none of which
+needs the engine's native test executables (it drives `libopenswmm.engine`
+through the C API with `steady_probe.py`):
+
+| Stage | Measured reference | What the model predicts |
+|---|---|---|
+| `martins`, `martins-sens` | Martins et al. (2017): depth at six gauges round a surcharging manhole, ten steady tests | the surface depth field (the surcharge is imposed) |
+| `rubinato`, `rubinato-sens` | Rubinato et al. (2017) Table 2, 36 steady rows | the exchange discharge, with mesh, coupling-law and routing-step sensitivities |
+| `rubinato-unsteady` | Rubinato et al. (2017) unsteady tests T1 to T9, raw series (Zenodo 1434156) | the exchange hydrograph, driven by the measured sewer inflow and head |
+| `coudlabs` | Co-UDlabs UOS_001 (Zenodo 10683906), 58 no-grate tests | the exchange discharge at a measured pipe head |
+
+```bash
+python suites/coupling/sheffield.py --stage all --wait-for-idle   # one run at a time, about two hours on a laptop
+python suites/coupling/sheffield.py --stage amend4 --wait-for-idle   # runs for scoring_rules.md change 4
+python suites/coupling/sheffield.py --stage trace-equalize          # six short runs, equalize cap off
+python suites/coupling/sheffield_report.py                        # CSVs and plots into reports/y2_sheffield/
+python suites/coupling/sheffield_corpus.py --check                # the corpus seeds match their generators
+```
+
+`reports/y2_sheffield/` holds the data inventory, the scoring rules (written
+before the runs), the scored tables, the plots and `report.md`. Every run
+records wall time, threads, CPU model and engine commit in `runs.csv`.
+The reduced reference tables are in the corpus; the source workbooks are
+fetched by the `_tools/fetch_*.py` scripts (URL and SHA-256), not committed.
