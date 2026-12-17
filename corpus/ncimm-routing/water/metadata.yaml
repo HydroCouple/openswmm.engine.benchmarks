@@ -23,10 +23,10 @@ expected_failures:
   report_error: 'ERROR 131'
   issue: HydroCouple/openswmm.engine.benchmarks#5
   reason: The KINWAVE network has a loop (links 11, 9, 10) and nodes with two outlets.
-    Legacy finds the loop first and stops with ERROR 131; v6 checks the tree layout first
-    and never raises 131, so the two engines name different faults.
+    Both engines find the loop first and stop with ERROR 131.
 - engine: openswmm-v6
-  report_error: 'ERROR 133'
+  report_error: 'ERROR 131'
   issue: HydroCouple/openswmm.engine.benchmarks#5
-  reason: v6 stops with ERROR 133 (nodes 11 and 20 have two outlets) where legacy reports
-    the loop (ERROR 131); v6 never raises 131.
+  reason: v6 finds the loop first and stops with ERROR 131, as legacy does, since
+    HydroCouple/openswmm.engine@4a2371de; before that it reported ERROR 133 (nodes 11 and
+    20 have two outlets).
