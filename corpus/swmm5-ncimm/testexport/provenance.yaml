@@ -5,3 +5,12 @@ date_added: '2026-08-22'
 original_units: US
 notes: Provenance carried over mechanically during the corpus migration; the repository's
   blanket public-domain dedication applies. Refine if the specific origin is known.
+modifications: 'Repaired 2026-12-04 so both engines can read it: its subcatchments
+  name rain gages 1, 2 and 3, which the deck lacks; they are added on a 2 h triangular
+  storm of 1 in, CORPUS_DESIGN_STORM, written into the deck. Link 45631202.2, a cross
+  section with Geom1 = 0, is removed. The deck set no dates (a zero-length run) and
+  now runs 24 h from SWMM''s default start, 01/01/2004. 8 DWF rows named patterns
+  the deck lacks; these are InfoWorks per-capita patterns, so the base values are
+  populations rather than flows, and the rows are removed. 9 subcatchments that shared
+  a node''s name are renamed S<name>, so their outlets (legacy ERROR 108, ambiguous)
+  resolve to the node.'

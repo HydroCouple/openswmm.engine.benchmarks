@@ -140,10 +140,20 @@ def steady_deck(case: dict, rig: dict[str, float], law: str = "WEIR_ORIFICE", ti
              "[OPTIONS]", "FLOW_UNITS  CMS", "FLOW_ROUTING  DYNWAVE",
              "START_DATE  01/01/2026", "START_TIME  00:00:00", "END_DATE  01/01/2026",
              "END_TIME  00:05:00", "REPORT_STEP  00:00:10", "ROUTING_STEP  0.5",
-             "HEAD_TOLERANCE  0.00001", "",
+             "HEAD_TOLERANCE  0.00001",
+             # The 0.24 m shaft's own plan area, not SWMM's default floor (1.167 m2): the
+             # junction's below-rim water is not booked, and 26 times its area held a
+             # quarter of a run's throughput (benchmarks 3060208, engine issue #257).
+             f"MIN_SURFAREA  {fmt(math.pi*rig['manhole_diameter_m']**2/4)}", "",
              "[REPORT]", "NODES ALL", "LINKS ALL", "",
              "[JUNCTIONS]", ";;Name  Elev  MaxDepth  InitDepth  SurDepth  Aponded",
-             f"MH  0  {fmt(zc)}  0  0  0", "", "[OUTFALLS]"]
+             # A manhole held above its rim by the pipe head starts there: started dry below
+             # a 0.51 m stage behind the 0.2 m stub, the backfill surge threw it between its
+             # rim and 1.2 m for six steps and the ledger booked 0.35 m3 that was never in
+             # the node (engine issue #301; -15.7 % and -18.5 % on S3 and S4, 0.000 % started
+             # at the stage). S2's stage sits at the rim and keeps the dry start.
+             f"MH  0  {fmt(zc)}  {fmt(case['h_p']) if sewer and case['h_p'] > zc else 0}  0  0", "",
+             "[OUTFALLS]"]
     lines.append(f"OUT  0  FIXED  {fmt(case['h_p'])}  NO" if sewer else "OUT  0  FREE  NO")
     lines.append("")
     if sewer:

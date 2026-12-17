@@ -181,10 +181,15 @@ STEADY_CASES = [
         # m2 floods the same). Probes: results/nightly-2026-11-30/d2/
         # (bump_subcritical_probe, damping_probe) in the benchmarks repo.
         opts_1d={"INERTIAL_DAMPING": "PARTIAL"},
+        # The DW pins (re-pinned 2026-11-30, Mac) are platform-sensitive: the
+        # Mac reproduces them to 1e-9, but Nightly 47069960086 read them at
+        # l1 0.020, linf 0.038 on Linux and Windows alike (DW and legacy
+        # alike), so the pin tolerance is sized to that spread instead of
+        # BASE_TOL.
         cells={
             "1d-dynwave": CellPolicy(
                 "baseline", {"l1_h": 0.03, "mass_pct": 6.0},
-                baseline_tol=BASE_TOL,
+                baseline_tol={"l1_h": 0.05, "linf_h": 0.1},
                 note="recorded deviation INERTIAL_DAMPING PARTIAL "
                      "(2026-11-30): undamped, every node flooded at t=0 and "
                      "the profile pinned at full depth (l1 387 %); damped "
@@ -197,7 +202,7 @@ STEADY_CASES = [
                      "0.5 s; see lake-at-rest _debug/REPRO.md)"),
             "1d-dynwave-legacy": CellPolicy(
                 "baseline", {"l1_h": 0.03, "mass_pct": 6.0},
-                baseline_tol=BASE_TOL,
+                baseline_tol={"l1_h": 0.05, "linf_h": 0.1},
                 note="same choke limitation as 1d-dynwave; legacy "
                      "continuity -0.56 % under PARTIAL (it read -4.5% on the "
                      "free-outfall spin-up when first calibrated; gate 6%)"),
@@ -209,11 +214,12 @@ STEADY_CASES = [
                      "-114%, HydroCouple/openswmm.engine#227) — VJ at "
                      "parity"),
             "1d-fv": CellPolicy(
-                "xfail", {"l1_h": 0.03},
-                note="HydroCouple/openswmm.engine#226: the FREE outfall "
-                     "node reports 0.0002 m where the analytic depth is "
-                     "0.41 m (about half of the 7.5 % l1), plus a 5 % deep "
-                     "bias on the supercritical branch below the crest"),
+                "analytic", {"l1_h": 0.03},
+                note="l1 1.2 % at FV_MIN_CELLS 4 (2026-12-02), FREE outfall "
+                     "station not graded: every engine reports min(normal, "
+                     "critical) depth ~0 there (HydroCouple/openswmm.engine"
+                     "#226). At one cell per conduit first-order dissipation "
+                     "read 5.2 %"),
             "2d-explicit": CellPolicy(
                 "baseline", {"l1_h": 0.03}, baseline_tol=BASE_TOL,
                 note="Baseline re-pinned 2026-11-24 after the FULL_SWE inlet "

@@ -300,9 +300,6 @@ skip:
     Wastewater Functional Plan\Sewer Models\Halifax-PierA_Model\CBCL_Roof_5min_9Sept-17Dec_2008.dat, K:\Projects\101001
     - Halifax Water Regional Wastewater Functional Plan\Sewer Models\Halifax-PierA_Model\TIDES_CHS_SEPT_2008-FEB_2009.dat'
   revisit: when the data files are recovered and committed under data/
-- case: trans13a-sw5
-  reason: 'missing input file(s) never present in the repository: C:\swmm_crada_files\TRANS21.INT'
-  revisit: when the data files are recovered and committed under data/
 - case: triangleimportfromswmm5toicm
   reason: 'missing input file(s) never present in the repository: D:\swmm_crada_files\sample_rainfall_for_swmm5.dat'
   revisit: when the data files are recovered and committed under data/

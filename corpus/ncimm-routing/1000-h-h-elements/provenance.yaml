@@ -9,3 +9,15 @@ notes: 'Provenance carried over mechanically during the corpus migration; the re
   corpus, from an engine and version that were not recorded. It is the evidence behind
   this case''s surcharge/flooding/flow_instability tags. It is NOT a grading reference:
   the case is graded as self_consistency.'
+modifications: 'Repaired 2026-12-04 so both engines can read it: its subcatchments
+  name rain gages 2250 and 2270, which the deck lacks; they are added on a 2 h triangular
+  storm of 1 in, CORPUS_DESIGN_STORM, written into the deck. 59 links with a cross
+  section of Geom1 = 0 are removed, the PCSWMM ''!_2D'' 1D-2D connectors among them.
+  The deck set no dates (a zero-length run) and now runs 24 h from SWMM''s default
+  start, 01/01/2004. 6 junctions with a negative MaxDepth (rim at 0) have MaxDepth
+  0, so SWMM uses the highest connected crown. 4 pumps and 1 conduit on a pond node
+  the deck lacks (Mathewson_Pond is only a subcatchment) are removed, with the 8 control
+  rules on them. 589 subcatchments that shared a node''s name are renamed S<name>,
+  so their outlets (legacy ERROR 108, ambiguous) resolve to the node. Outfall 30028
+  had two inlet links, where SWMM allows one; the second now drains to its own outfall,
+  30028_2, at the same invert, boundary and coordinates.'
