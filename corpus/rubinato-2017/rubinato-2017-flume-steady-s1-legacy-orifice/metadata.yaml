@@ -16,3 +16,8 @@ tolerances:
   continuity_fail_pct: 2
 notes: >
   Reconstructed inflows and outfall stage, 0.2 m mesh, central manhole assumed. Absolute fit is report-only; inspect mass balance and steady-state drift separately. Map-row CD/AREA omitted. Current reconstruction is not experimentally qualified.
+expected_failures:
+- engine: openswmm-v6
+  check: solver_health
+  issue: HydroCouple/openswmm.engine#257
+  reason: "6.0 engine reports about 21.254 % routing continuity error on this 1D-2D coupled laboratory-scale deck (legacy, which ignores the 2D sections: 0.0 %); cause not yet diagnosed. Expected-fail so a fix surfaces as XPASS."

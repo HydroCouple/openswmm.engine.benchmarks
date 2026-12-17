@@ -60,6 +60,16 @@ tags:
     its own committed legacy report). The excluded count is disclosed on the
     badge rather than hidden, the same way the verification badge discloses
     its unchecked cases.
+  expected_not_converging: >-
+    The model does not converge under the Picard iteration, and that is a
+    property of the MODEL, not of any engine: it is already tagged
+    `expected_high_continuity` (its committed reference/legacy.rpt, from an
+    earlier engine, shows a routing continuity error worse than 10%) AND its
+    percent of routing steps not converging is above the 1% ceiling. Applied
+    ONLY on that evidence. Such a case is still run and still gated on parity;
+    what the tag buys is exclusion from the per-case solver-health check
+    (harness/solver_health.py) and from the stability badge, which discloses
+    the count as "n by design".
   transition_pressurized: Open-channel <-> pressurized flow transition
   force_main:         Force main conduits
   transient:          Rapid transients — pump starts/stops, valve/gate operation

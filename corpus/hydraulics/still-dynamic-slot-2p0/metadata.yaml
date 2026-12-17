@@ -1,0 +1,28 @@
+id: still-dynamic-slot-2p0
+title: Still water, DYNAMIC_SLOT surcharge method, 2.0 m head in 1 m pipes
+model: model.inp
+tags:
+- analytical
+- circular_xsect
+- dynamic_wave
+- hydraulics
+- regression
+- surcharge
+- synthetic
+units: SI
+size_class: XS
+runtime_class: fast
+tiers:
+- nightly
+reference:
+  class: self_consistency
+notes: >-
+  Exact solution: a closed system at rest stays at rest. Every link flow is zero,
+  every node head stays at 2.0 m and the stored volume is unchanged, so the routing
+  continuity error is zero. The solver-health check (1 % ceiling) stands in for the
+  stored-volume test. Measured at engine 7578da65 the routing continuity error is 0.000 % (-14.147 % before engine commit e686a129).
+routing: DYNWAVE
+expected_failures:
+- engine: swmm-5.3.0
+  report_error: 'invalid keyword DYNAMIC_SLOT'
+  reason: "SWMM 5.3.0 (legacy engine) has no DYNAMIC_SLOT surcharge method and rejects the deck at [OPTIONS] line 8 (ERROR 205: invalid keyword DYNAMIC_SLOT). The v6 engine runs it; this is an expected input rejection, not a parity defect."
