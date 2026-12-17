@@ -9,3 +9,10 @@ notes: 'Provenance carried over mechanically during the corpus migration; the re
   corpus, from an engine and version that were not recorded. It is the evidence behind
   this case''s surcharge/flooding/flow_instability tags. It is NOT a grading reference:
   the case is graded as self_consistency.'
+modifications: 'Repaired 2026-12-17 so both engines run it: the Short response of unit
+  hydrographs CHES_47_APR and CHES_47_SEP had K -0.0367 and -0.4177, which puts the
+  base time before the peak; OpenSWMM refuses that since engine 49258e7a (#293,
+  ERROR 151) and SWMM 5 ran it silently. Both are now 0.5261, the Short K of
+  CHES_47_JUL, the only valid short-term fit of the same CHES_47 calibration. Neither
+  set serves an [RDII] node (the one RDII node uses CALIB_47J_COR), so results are
+  unchanged.'
