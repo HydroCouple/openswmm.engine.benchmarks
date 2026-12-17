@@ -5,3 +5,11 @@ date_added: '2026-08-22'
 original_units: US
 notes: Provenance carried over mechanically during the corpus migration; the repository's
   blanket public-domain dedication applies. Refine if the specific origin is known.
+modifications: 'Repaired 2026-12-06 so both engines can read it (benchmarks #10): the
+  [LOSSES] seepage column of its 20 rows held DEFAULT or ALWAYS, which SWMM 5 refuses
+  (ERROR 211) and OpenSWMM 6.0 read as 0 before it refused them too; each is now 0,
+  the value 6.0 ran with. The same day its [FILES] line USE HOTSTART
+  "C:\swmm_crada_files\TRANS21.INT" was removed: that file was never in the
+  repository, so both engines stopped with ERROR 331 and the case was skip-listed.
+  The model now starts from its [JUNCTIONS] initial depths instead of that saved
+  state, which changes it from what its author ran.'

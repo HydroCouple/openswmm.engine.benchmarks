@@ -103,14 +103,17 @@ def _case(cid: str, title: str, theta: float, h_n: float, q: float,
     cells = {
         "1d-dynwave": CellPolicy("analytic", dict(tol), note=note),
         "1d-dynwave-legacy": CellPolicy("analytic", dict(tol), note=note),
-        # VJ interiors cannot start wet, and undamped the chain floods its
-        # inflow node at t=0 (continuity -40..-49 %); PARTIAL conserves
-        # (bend90-swift VJ 0.001 %, l1 0.079), but the bends stay undamped.
+        # VJ interiors carry no InitDepth; the engine seeds them on the surface
+        # between N0000 and the outfall stage, so since engine #227 the chain
+        # starts on the same 0.4 m pool as the junction decks. The bends stay
+        # undamped (INERTIAL_DAMPING NONE).
         "1d-dynwave-vj": CellPolicy(
-            "xfail", dict(tol),
-            note="HydroCouple/openswmm.engine#227: under INERTIAL_DAMPING "
-                 "NONE the virtual-junction chain floods N0000 at t=0 and "
-                 "loses 40-49 % of the inflow"),
+            "analytic", dict(tol),
+            note="graded analytic since 2026-12-02: the chain now starts on "
+                 "the 0.4 m pool like the junction decks (engine "
+                 "HydroCouple/openswmm.engine#227 seeded it toward the "
+                 "outfall invert, and undamped the stage landing on the dry "
+                 "end flooded N0000 at t=0, continuity -40..-49 %)"),
         "1d-fv": CellPolicy("analytic", dict(tol)),
         "1d-fv-nodedt": CellPolicy("analytic", dict(tol)),
         "1d-fv-sub4": CellPolicy("analytic", dict(tol)),

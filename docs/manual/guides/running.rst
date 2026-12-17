@@ -171,9 +171,8 @@ Long models are a local concern. Every workflow that sweeps passes
    $ python -m harness.runtime
    threshold: --max-wall 300s
 
-   trimmed for CI (8) — these RUN, on a shortened period:
+   trimmed for CI (7) — these RUN, on a shortened period:
      parity/1218-nodes: 600s at full period -> 24 h
-     parity/14600-nodes: 600s at full period -> 48 h
      parity/1465-nodes: 324s at full period -> 32 h
      parity/3000-nodemodel: 516s at full period -> 72 h
      parity/4190-nodes: 328s at full period -> 6 h

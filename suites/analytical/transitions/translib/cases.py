@@ -135,16 +135,9 @@ CASES: list[Case] = [
         front_stations=(250.0, 480.0),   # arrival times reported (informational)
         q_grade=2.0,
         max_depth=12.0,
-        # FV, FV-LTS and DW-slot are expected-fail since engine regressions,
-        # owner decision 2026-11-30 (Nightly 46282036775): see xfail_notes.
-        modes={**ANALYTIC_ALL, "fv": "xfail", "fv-lts": "xfail", "dw-slot": "xfail"},
-        xfail_notes={
-            "fv": "engine #224: since 231a6f3d a pressurized degree-2 junction takes "
-                  "the solved path; the post-fill head drop is ~1.3 m off",
-            "fv-lts": "engine #224: since 231a6f3d a pressurized degree-2 junction "
-                      "takes the solved path; the post-fill head drop is ~1.3 m off",
-            "dw-slot": "engine #225: since b4febca8 (#186) the monotonic slot area "
-                       "moves routing continuity from -0.82 % to -2.35 % (gate 2 %)"},
+        # FV and FV-LTS were expected-fail until engine #224 was fixed; they
+        # XPASSed from Nightly 46807874067 (head drop 0.118 m off, tol 0.15).
+        modes=ANALYTIC_ALL,
         # Front SPEED is graded (least-squares x_f(t) over 150-450 m), not
         # absolute arrival: bore formation from the step inflow costs a ~50 s
         # intercept every solver shares, while the propagation speed is the
@@ -154,9 +147,17 @@ CASES: list[Case] = [
         tols={"front_speed_frac": 0.10,
               "head_drop": 0.15,       # |Δh(0..400 m) - Sf*400|, m
               "mass_pct": 0.5},
+        # dw-slot's bore is slow by the water its Sjoberg slot stores above the
+        # full area behind the front (~9.6 % of the inflow over the graded
+        # window; the analytic speed assumes a rigid pipe, and EXTRAN stores
+        # nothing above the crown): 2.66 m/s, 10.6 % under 2.97, since 91d10286
+        # (engine #225) stopped the solver creating that water (-2.35 % ->
+        # -0.92 %). Characteristic of the method, so its speed tolerance is
+        # opened, as for its head on inverted-siphon (owner, 2026-12-05;
+        # benchmarks #1, whose closing comment carries the volume ledger).
         tols_by_solver={"dw": {"mass_pct": 2.0},
                         "dw-legacy": {"mass_pct": 2.0},
-                        "dw-slot": {"mass_pct": 2.0}},
+                        "dw-slot": {"mass_pct": 2.0, "front_speed_frac": 0.15}},
         notes="Ambient column at rest (outfall stage = initial depth); step "
               "inflow 2.0 m3/s pressurizes the pipe end-to-end in ~220 s "
               "(analytic bore speed 2.97 m/s after formation).",
@@ -193,14 +194,14 @@ CASES: list[Case] = [
         # 2026-11-30): the hold-mean head went from 0.12 m off (22 Aug) to
         # 3.60 m off; removing 231a6f3d's pressurized-junction exclusion at
         # 84f8eba7 brings it back to 0.126 m. That residual still misses the
-        # 0.10 m gate, so a fix for #224 alone will not show as XPASS.
+        # 0.10 m gate after the #224 fix (Nightly 47069960086): benchmarks #2.
         modes={"fv": "xfail", "fv-lts": "xfail",
                "dw": "xfail", "dw-slot": "xfail", "dw-legacy": "xfail"},
         xfail_notes={
-            "fv": "engine #224: pressurized junctions on the solved path put the "
-                  "hold-mean head 3.6 m off; 0.126 m (gate 0.10) without it",
-            "fv-lts": "engine #224: pressurized junctions on the solved path put "
-                      "the hold-mean head 3.6 m off; 0.126 m (gate 0.10) without it"},
+            "fv": "benchmarks #2: the hold-mean head sits 0.126 m off the analytic "
+                  "HGL (gate 0.10) since the #224 fix; DW holds it to 1.4 mm",
+            "fv-lts": "benchmarks #2: the hold-mean head sits 0.126 m off the "
+                      "analytic HGL (gate 0.10) since the #224 fix; DW holds it to 1.4 mm"},
         # Graded on the TIME-MEAN head over the 1500-2700 s peak hold; the
         # hold-window head range at the inflow node is reported alongside so
         # any ringing is never hidden.

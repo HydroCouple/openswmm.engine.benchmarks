@@ -5,3 +5,7 @@ date_added: '2026-08-22'
 original_units: SI
 notes: Provenance carried over mechanically during the corpus migration; the repository's
   blanket public-domain dedication applies. Refine if the specific origin is known.
+modifications: 'Repaired 2026-12-04 so both engines can read it: 7 pump curves listed
+  in decreasing x are reversed (the same points). 212 subcatchments that shared a
+  node''s name are renamed S<name>, so the 195 subcatchment outlets that named both
+  a node and a subcatchment (legacy ERROR 108) now resolve to the node.'

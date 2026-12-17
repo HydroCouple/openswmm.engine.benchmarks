@@ -5,3 +5,8 @@ date_added: '2026-08-22'
 original_units: US
 notes: Provenance carried over mechanically during the corpus migration; the repository's
   blanket public-domain dedication applies. Refine if the specific origin is known.
+modifications: 'Repaired 2026-12-04 so both engines can read it: 201 subcatchments
+  name rain gage ''-'', which the deck lacks; it is added on a 2 h triangular storm
+  of 1 in, CORPUS_DESIGN_STORM, written into the deck. Links CDT-53 and CDT-55 (cross
+  section Geom1 = 0) and conduit 14947 (no end nodes) are removed. 177 DWF rows named
+  patterns the deck lacks; the names are dropped, so those flows are constant.'

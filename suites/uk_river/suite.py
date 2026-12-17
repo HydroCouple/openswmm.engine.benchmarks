@@ -102,10 +102,10 @@ def regression(path,case,data,identity,reference_hash,required=False):
     if any(m.get(k)!=v for k,v in expected.items()):raise ValueError('Baseline identity mismatch')
     if digest((folder/'baseline.npz').read_bytes())!=m['data_sha256']:raise ValueError('Baseline data hash mismatch')
     with np.load(folder/'baseline.npz') as f:
-        if not np.array_equal(f['times'],data['times']) or f['values'].shape!=data['values'].shape:
-            # Say what differs: CI reported this on uk-river-l/-l-fine (Nightly 46282036775) while the
-            # same output resampled elsewhere matched the baseline exactly.
-            same=f['times'].shape==data['times'].shape
+        same=f['times'].shape==data['times'].shape
+        # Sample times match to the 1e-8 s the monoclinal profiles use: the x86 runs of
+        # uk-river-l/-l-fine sampled the Mac-pinned grid up to 1.78e-15 s off (Nightly 47069960086).
+        if not same or not np.allclose(f['times'],data['times'],rtol=0,atol=1e-8) or f['values'].shape!=data['values'].shape:
             raise ValueError(f"Baseline sample grid mismatch: times {f['times'].shape} vs {data['times'].shape}"
                              +(f", max |dt| {float(abs(f['times']-data['times']).max()):.3g} s" if same else '')
                              +f", values {f['values'].shape} vs {data['values'].shape}")
