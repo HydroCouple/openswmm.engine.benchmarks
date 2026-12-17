@@ -87,6 +87,7 @@ through the C API with `steady_probe.py`):
 python suites/coupling/sheffield.py --stage all --wait-for-idle   # one run at a time, about two hours on a laptop
 python suites/coupling/sheffield.py --stage amend4 --wait-for-idle   # runs for scoring_rules.md change 4
 python suites/coupling/sheffield.py --stage trace-equalize          # six short runs, equalize cap off
+python suites/coupling/sheffield.py --stage field-step              # synthetic field-scale manhole, 34 short runs
 python suites/coupling/sheffield_report.py                        # CSVs and plots into reports/y2_sheffield/
 python suites/coupling/sheffield_corpus.py --check                # the corpus seeds match their generators
 ```

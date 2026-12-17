@@ -10,7 +10,9 @@ Probes are given as {name: [[cell, weight], ...]} (weights sum to 1), so the
 caller, who built the mesh, decides how a gauge position maps onto cells.
 SI input only. Nothing here is compared with a measurement.
 
-usage: steady_probe.py LIBRARY MODEL.inp OUT.json PROBES.json [--window S] [--field]
+With --nodes it also records every 1D node's depth (window means and the maximum).
+
+usage: steady_probe.py LIBRARY MODEL.inp OUT.json PROBES.json [--window S] [--field] [--nodes]
 """
 from __future__ import annotations
 
@@ -30,7 +32,7 @@ class RunStats(ct.Structure):
 
 
 def simulate(library: Path, inp: Path, output: Path, probes: dict, window_s: float = 60.0,
-             field: bool = False) -> dict:
+             field: bool = False, nodes: bool = False) -> dict:
     lib = ct.CDLL(str(library))
     ptr, dbl, integer = ct.c_void_p, ct.c_double, ct.c_int
     pd = ct.POINTER(dbl)
@@ -50,6 +52,8 @@ def simulate(library: Path, inp: Path, output: Path, probes: dict, window_s: flo
         "swmm_2d_get_velocities_bulk": ([ptr, pd, pd], integer),
         "swmm_2d_get_run_stats": ([ptr, ct.POINTER(RunStats)], integer),
         "swmm_get_routing_continuity_error": ([ptr, pd], integer),
+        "swmm_node_get_depths_bulk": ([ptr, pd, integer], integer),
+        "swmm_node_get_ids_bulk": ([ptr, ct.c_char_p, integer, integer], integer),
     }
     for name, (args, result) in signatures.items():
         func = getattr(lib, name)
@@ -73,6 +77,14 @@ def simulate(library: Path, inp: Path, output: Path, probes: dict, window_s: flo
         n = count.value
         volumes, depths = (dbl * n)(), (dbl * n)()
         elapsed = dbl()
+        node_ids, node_samples = [], []
+        if nodes:
+            lib.swmm_node_count.argtypes, lib.swmm_node_count.restype = [ptr], integer
+            n_nodes = lib.swmm_node_count(engine)
+            ids = ct.create_string_buffer(n_nodes * 64)
+            call("swmm_node_get_ids_bulk", ids, 64, n_nodes)
+            node_ids = [ids.raw[i * 64:(i + 1) * 64].split(b"\0", 1)[0].decode() for i in range(n_nodes)]
+            node_depths = (dbl * n_nodes)()
         series = [(0.0, 0.0)]          # (time s, cumulative net volume to the surface m3)
         samples = []                   # (time s, {probe: depth m})
         stats = RunStats()
@@ -92,6 +104,9 @@ def simulate(library: Path, inp: Path, output: Path, probes: dict, window_s: flo
             if not all(math.isfinite(x) for x in row.values()):
                 raise RuntimeError(f"non-finite probe depth at {t} s")
             samples.append((t, row))
+            if nodes:
+                call("swmm_node_get_depths_bulk", node_depths, n_nodes)
+                node_samples.append((t, list(node_depths)))
             call("swmm_2d_get_run_stats", ct.byref(stats))
             steps, faces, backend = stats.steps, stats.face_evals, stats.backend.decode()
             t_end = t
@@ -128,6 +143,16 @@ def simulate(library: Path, inp: Path, output: Path, probes: dict, window_s: flo
                       continuity_pct=100 * continuity.value,
                       marcher_steps=steps, face_evals=faces, backend=backend,
                       wall_s=time.perf_counter() - t_wall)
+        if nodes:
+            def node_mean(t0, t1):
+                rows = [r for t, r in node_samples if t0 < t <= t1 + 1e-9]
+                return {k: sum(r[i] for r in rows) / len(rows) for i, k in enumerate(node_ids)}
+            result.update(node_depth_m=node_mean(*last), node_depth_prev_m=node_mean(*prev),
+                          node_depth_max_m={k: max(r[i] for _, r in node_samples) for i, k in enumerate(node_ids)})
+            with output.with_suffix(".nodes.csv").open("w", encoding="utf-8") as f:
+                f.write("time_s," + ",".join(node_ids) + "\n")
+                for t, r in node_samples:
+                    f.write(f"{t:.3f}," + ",".join(f"{x:.6g}" for x in r) + "\n")
         output.write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
         with output.with_suffix(".series.csv").open("w", encoding="utf-8") as f:
             f.write("time_s,net_to_surface_m3," + ",".join(probes) + "\n")
@@ -144,4 +169,5 @@ if __name__ == "__main__":
     if "--window" in sys.argv:
         argv.remove(sys.argv[sys.argv.index("--window") + 1])
     simulate(Path(argv[0]).resolve(), Path(argv[1]).resolve(), Path(argv[2]).resolve(),
-             json.loads(Path(argv[3]).read_text(encoding="utf-8")), window, "--field" in sys.argv)
+             json.loads(Path(argv[3]).read_text(encoding="utf-8")), window, "--field" in sys.argv,
+             "--nodes" in sys.argv)

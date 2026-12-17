@@ -2,7 +2,7 @@
 
 Run on 17 December 2026. Engine `HydroCouple/openswmm.engine` commit `4eb5ff84` (branch
 `swmm6_rel`), Release build, CPU surface solver, 3 threads, Intel Core i5-1038NG7 laptop,
-one run at a time. 500 engine runs, all completed, 4.04 hours of run time in total.
+one run at a time. 534 engine runs, all completed, 4.04 hours of run time in total.
 Every run's wall time, thread count, CPU and engine commit are in `runs.csv`.
 
 Nothing here was tuned. The scoring rules (`scoring_rules.md`) were written before the first
@@ -322,6 +322,62 @@ What this study adds to that record:
 
 For this reason no engine defect reports were filed from sections 2 and 3.
 
+## 4b. Does the spill limit matter at field scale? (synthetic, no measurement)
+
+Added at the owner's request after section 4a. This is a made-up case, not a benchmark
+against data: a 40 m by 20 m street patch, a 0.6 m sewer bringing 400 l/s to a manhole with
+a 0.6 m opening (default coefficients, `WEIR_ORIFICE`), rim 2 m above the pipe. Two
+situations: "free", where a 0.3 m pipe downstream throttles the flow and the manhole head
+can rise; and "pinned", where a fixed level 0.3 m above the rim holds the head, as on the
+rig. Two pond settings: the engine default (`FOOTPRINT`: the pond is the surface area round
+the coupling point) and `CHAMBER` (the pond is the shaft, which the benchmark Rubinato decks
+use). 34 runs, 600 s each. Files: `field_step.csv`; stage `field-step`.
+
+Spill to the surface (l/s) by routing step, 2 m cells:
+
+| Situation, pond setting | 10 s | 5 s | 2 s | 1 s | 0.5 s | 0.25 s |
+|---|---|---|---|---|---|---|
+| Free, default | 153 | 166 | 171 | 170 | 171 | 171 |
+| Free, `CHAMBER` | 66 | 108 | 159 | 171 | 173 | 172 |
+| Pinned, default | (unstable) | 103 | 103 | 101 | 102 | 102 |
+| Pinned, `CHAMBER` | (unstable) | 16 | 39 | 77 | 102 | 102 |
+
+Manhole head above the rim (m), free situation: default 0.78 at every step; `CHAMBER` 2.64,
+2.02, 1.14, 0.79, 0.78, 0.78 from 10 s down to 0.25 s. Flood volume over the 10 minutes,
+free `CHAMBER`: 25 m³ at 10 s against 76 m³ at 1 s and below.
+
+Default pond setting, pinned, on finer cells:
+
+| Cells | 5 s | 2 s | 1 s | 0.5 s | 0.25 s |
+|---|---|---|---|---|---|
+| 2 m | 103 | 103 | 101 | 102 | 102 |
+| 1 m | 62 | 99 | 98 | 98 | 98 |
+| 0.5 m | 15 | 38 | 75 | 93 | 92 |
+
+Reading:
+
+- **With the `CHAMBER` pond setting the limit binds at ordinary routing steps.** A step of
+  0.5 s or less was needed here. At 5 s a pinned manhole spills one sixth of the converged
+  rate. Where the head is free to rise, the manhole shows 2.0 m of head above ground
+  instead of 0.8 m and the flood volume is roughly halved, because the extra head pushes
+  more water down the outgoing pipe.
+- The pinned `CHAMBER` values follow the same formula as on the rig: shaft area (0.283 m²)
+  times the head above the rim less 25 mm gives 78 litres per step, so 78, 39 and 15.6 l/s
+  at 1, 2 and 5 s; the model gives 77, 39 and 16.
+- **With the default pond setting the result is stable on 2 m cells but not on fine ones.**
+  The default pond is the surface footprint of the coupling point, which shrinks with the
+  cells. On 0.5 m cells at a 5 s step the spill is one sixth of the converged value.
+- So this is not confined to laboratory scale. It appears whenever the pond area times the
+  head above the rim, divided by the routing step, is less than the flow trying to leave.
+- The two 10 s pinned runs are numerically unstable (continuity errors of −88 % and
+  −534 %); 10 s is too coarse for a 5 m pipe and they are shown only for completeness.
+- Separate observation, not explained: every other run in this set has a routing
+  continuity error of 3 to 9 %, above this suite's 2 % limit, even at the smallest step.
+
+Limits of this test: one invented layout, one inflow, steady conditions, no measurement.
+It shows that the dependence exists at field scale and how large it can be; it does not
+say how often real models are in that regime.
+
 ## 5. Failures, all of them
 
 0. Under the convergence requirement (amendment 4), nothing passes: every numerically
@@ -378,7 +434,7 @@ For this reason no engine defect reports were filed from sections 2 and 3.
 
 - `data_inventory.md`, `DATA_REQUEST.md` (open questions for the data owners; not sent),
   `scoring_rules.md`
-- `runs.csv`, `martins_*.csv`, `exchange.csv`, `convergence.csv`, `spill_cap_check.csv`, `unsteady*.csv`, and the PNG plots
+- `runs.csv`, `martins_*.csv`, `exchange.csv`, `convergence.csv`, `spill_cap_check.csv`, `field_step.csv`, `unsteady*.csv`, and the PNG plots
 - Runner and scoring: `suites/coupling/sheffield.py`, `steady_probe.py`,
   `sheffield_report.py`, `sheffield_corpus.py`
 - Corpus: `corpus/martins-2017/`, `corpus/coudlabs-uos-001/`,

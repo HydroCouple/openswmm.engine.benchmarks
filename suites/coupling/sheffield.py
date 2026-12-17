@@ -21,7 +21,7 @@ tuned: every parameter is either the source's or is listed as a sensitivity.
 
 usage:
   python suites/coupling/sheffield.py --stage pilot|martins|martins-sens|
-      rubinato|rubinato-sens|rubinato-unsteady|coudlabs|posthoc-dt01|amend4|trace-equalize|all [--output-dir DIR] [--threads 3]
+      rubinato|rubinato-sens|rubinato-unsteady|coudlabs|posthoc-dt01|amend4|trace-equalize|field-step|all [--output-dir DIR] [--threads 3]
       [--wait-for-idle] [--max-load L]
 """
 from __future__ import annotations
@@ -202,6 +202,56 @@ def coudlabs_runs(dt: float = 0.5) -> list[dict]:
     return rubinato_case_runs(cases, [variant(0.2, "WEIR_ORIFICE", dt)], "coudlabs")
 
 
+FIELD = dict(flume_length_m=40.0, flume_width_m=20.0, flume_slope=0.005, flume_manning_n=0.015,
+             z_crest_m=2.0, mesh_size_boundary_m=2.0)        # a street patch; rim 2 m above the pipe invert
+
+
+def field_runs() -> list[dict]:
+    """Synthetic field-scale manhole (no measurement): does the spill depend on ROUTING_STEP?
+
+    A 0.6 m sewer feeds a standard manhole (default MIN_SURFAREA, 0.6 m opening, default
+    coefficients) at 0.4 m3/s. "free": a 0.3 m pipe downstream throttles the flow, so the
+    manhole head is free to rise. "pinned": a fixed stage 0.3 m above the rim behind a short
+    1 m pipe holds the head, as on the rig. Pond mode default (FOOTPRINT) and CHAMBER.
+    """
+    r = load(RUBINATO / "_tools/make_decks.py", "rubinato_decks")
+    rim, runs = FIELD["z_crest_m"], []
+    # every combination on 2 m cells; the default pond mode again on finer cells (its pond is
+    # the surface footprint of the coupling point, which shrinks with the cells)
+    matrix = [(s, p, 2.0, dt) for s in ("free", "pinned") for p in ("default", "chamber")
+              for dt in (10, 5, 2, 1, 0.5, 0.25)]
+    matrix += [("pinned", "default", h, dt) for h in (1.0, 0.5) for dt in (5, 2, 1, 0.5, 0.25)]
+    for scenario, pond, h, dt in matrix:
+        mesh, nodemap = r.flume(dict(FIELD, mesh_size_boundary_m=h), 0.0)
+        for _ in (0,):
+            for _ in (0,):
+                pinned = scenario == "pinned"
+                deck = "\n".join([
+                    "[TITLE]", f"Synthetic field-scale manhole, {scenario} head, pond mode {pond}", "",
+                    "[OPTIONS]", "FLOW_UNITS  CMS", "FLOW_ROUTING  DYNWAVE", "START_DATE  01/01/2026",
+                    "START_TIME  00:00:00", "END_DATE  01/01/2026", "END_TIME  00:10:00",
+                    "REPORT_STEP  00:00:10", f"ROUTING_STEP  {dt:g}", "", "[REPORT]", "NODES ALL", "LINKS ALL", "",
+                    "[JUNCTIONS]", ";;Name  Elev  MaxDepth  InitDepth  SurDepth  Aponded",
+                    f"MH  0  {rim:g}  {rim + 0.3 if pinned else 0:g}  0  0", "",
+                    "[OUTFALLS]", f"OUT  0  FIXED  {rim + 0.3:g}  NO" if pinned else "OUT  -0.25  FREE  NO", "",
+                    "[STORAGE]", "IN  0  8  0  FUNCTIONAL  0  0  2  0  0", "",
+                    "[CONDUITS]", "C1  IN  MH  50  0.013  0  0  0",
+                    "C2  MH  OUT  5  0.013  0  0  0" if pinned else "C2  MH  OUT  50  0.013  0  0  0", "",
+                    "[XSECTIONS]", "C1  CIRCULAR  0.6  0  0  0  1",
+                    f"C2  CIRCULAR  {1.0 if pinned else 0.3:g}  0  0  0  1", "",
+                    "[INFLOWS]", 'IN  FLOW  ""  FLOW  1.0  1.0  0.4', "",
+                    "[2D_OPTIONS]", "MAX_TIMESTEP  1", "REPORT_2D  NO", "COUPLING_LAW  WEIR_ORIFICE"]
+                    + (["COUPLING_POND_MODE  CHAMBER"] if pond == "chamber" else [])
+                    + ["", "[2D_NODE_COUPLING]", ";;Node  Type  KEY=VALUE", "MH  MANHOLE  D=0.6", "",
+                       mesh, "", nodemap, "", "[COORDINATES]", "MH 20 10", "OUT 30 10", "IN 10 10", ""])
+                probes = {"surface": triangle_probe(deck, 24.0, 10.0)}
+                runs.append(dict(name=f"field-{scenario}-{pond}" + ("" if h == 2.0 else f"-h{round(h*1000):04d}")
+                                 + f"-dt{round(dt*1000):05d}", deck=deck, probes=probes,
+                                 field=False, nodes=True,
+                                 meta=dict(set="field", scenario=scenario, pond=pond, h_m=h, routing_step=dt, rim_m=rim)))
+    return runs
+
+
 SPINUP_S = 120          # initial measured values held this long before the measured series starts
 
 
@@ -308,6 +358,7 @@ def main(argv=None) -> int:
                 rubinato_runs(stage) if stage in ("rubinato", "rubinato-sens", "trace-equalize") else
                 rubinato_runs(stage) + martins_runs(stage) if stage == "amend4" else
                 unsteady_runs() if stage == "rubinato-unsteady" else
+                field_runs() if stage == "field-step" else
                 # added after the first results (see scoring_rules.md): every row at a 0.1 s routing step
                 rubinato_runs("rubinato", 0.1) + coudlabs_runs(0.1) + unsteady_runs([(n, 0.2, 0.1) for n in range(1, 9)])
                 if stage == "posthoc-dt01" else coudlabs_runs())
@@ -335,7 +386,7 @@ def main(argv=None) -> int:
             load1 = os.getloadavg()[0]
             cmd = ["caffeinate", "-i", "nice", "-n", "10"] if sys.platform == "darwin" else []
             cmd += [sys.executable, str(HERE / "steady_probe.py"), str(library), str(work / "model.inp"),
-                    str(work / "result.json"), str(work / "probes.json")] + (["--field"] if run["field"] else [])
+                    str(work / "result.json"), str(work / "probes.json")] + (["--field"] if run["field"] else []) + (["--nodes"] if run.get("nodes") else [])
             t0 = time.perf_counter()
             row = dict(run=run["name"], threads=args.threads, cpu_model=cpu, engine_commit=sha,
                        loadavg_1m_before=f"{load1:.2f}")

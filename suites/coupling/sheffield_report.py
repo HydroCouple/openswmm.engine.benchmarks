@@ -269,6 +269,27 @@ def spill_cap_check(exchange_rows, out):
     write_csv(out / "spill_cap_check.csv", rows)
 
 
+def score_field(runs, out):
+    """Synthetic field-scale manhole (no measurement): spill and manhole head against the routing step."""
+    rows = []
+    for run in runs:
+        m, res = run["meta"], run["res"]
+        if m.get("set") != "field" or res is None:
+            continue
+        rim = m["rim_m"]
+        rows.append(dict(scenario=m["scenario"], pond_mode=m["pond"], h_m=m.get("h_m", 2.0),
+                         routing_step_s=m["routing_step"], spill_lps=f"{res['q_to_surface_lps']:.2f}",
+                         spill_prev_window_lps=f"{res['q_to_surface_prev_lps']:.2f}",
+                         spill_volume_m3=f"{res['net_to_surface_m3']:.2f}",
+                         manhole_head_above_rim_m=f"{res['node_depth_m']['MH'] - rim:.3f}",
+                         manhole_head_above_rim_max_m=f"{res['node_depth_max_m']['MH'] - rim:.3f}",
+                         inlet_tank_depth_m=f"{res['node_depth_m']['IN']:.2f}",
+                         surface_depth_mm=f"{1000 * res['depth_m']['surface']:.1f}",
+                         continuity_pct=f"{res['continuity_pct']:.2f}", cells=res["cells"], wall_s=f"{res['wall_s']:.1f}"))
+    rows.sort(key=lambda r: (r["scenario"], r["pond_mode"], -float(r["h_m"]), -float(r["routing_step_s"])))
+    write_csv(out / "field_step.csv", rows)
+
+
 def smooth(x, k=5):
     half = k // 2
     return [sum(x[max(0, i - half):i + half + 1]) / len(x[max(0, i - half):i + half + 1]) for i in range(len(x))]
@@ -490,6 +511,7 @@ def main(argv=None):
     exchange_rows = score_exchange(runs, args.output)
     score_convergence(depth_rows, exchange_rows, args.output)
     spill_cap_check(exchange_rows, args.output)
+    score_field(runs, args.output)
     _, unsteady = score_unsteady(runs, args.output)
     plots(depth_rows, exchange_rows, args.output, unsteady)
     print(len(runs), "runs read")
