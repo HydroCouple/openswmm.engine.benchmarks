@@ -52,6 +52,15 @@ STEADY_REFERENCE = ("table2_steady_exchange.csv", "table3_coefficients.csv", "ri
 UNSTEADY_REFERENCE = ("table1_unsteady_tests.csv", "rig_geometry.yaml")
 
 
+# Routing step of every deck. The engine caps a 1D-to-2D spill at the pond the node holds
+# above its rim per routing step (hydraulics reference eq. 9-30b). With this rig's 0.045 m2
+# shaft that cap, not the exchange law, set the surcharge at the former 0.5 s (S3 row 1:
+# 0.81 l/s at 0.5 s, 1.61 at 0.25 s, 3.65 at 0.05 and 0.025 s; S4 row 1 is still on the cap
+# at 0.1 s). 0.05 s is the largest step tried at which halving it moves no seed's exchange
+# by more than its measured band.
+ROUTING_STEP_S = 0.05
+
+
 def read_rig(path: Path) -> dict[str, float]:
     rig = {}
     for line in path.read_text().splitlines():
@@ -139,7 +148,7 @@ def steady_deck(case: dict, rig: dict[str, float], law: str = "WEIR_ORIFICE", ti
     lines = ["[TITLE]", title or f"Rubinato et al. (2017) flume, steady {case['scenario']}", "",
              "[OPTIONS]", "FLOW_UNITS  CMS", "FLOW_ROUTING  DYNWAVE",
              "START_DATE  01/01/2026", "START_TIME  00:00:00", "END_DATE  01/01/2026",
-             "END_TIME  00:05:00", "REPORT_STEP  00:00:10", "ROUTING_STEP  0.5",
+             "END_TIME  00:05:00", "REPORT_STEP  00:00:10", f"ROUTING_STEP  {ROUTING_STEP_S:g}",
              "HEAD_TOLERANCE  0.00001",
              # The 0.24 m shaft's own plan area, not SWMM's default floor (1.167 m2): the
              # junction's below-rim water is not booked, and 26 times its area held a
@@ -195,7 +204,7 @@ def unsteady_deck(rig: dict[str, float], ratio: float = 1.26, duration_s: float 
              f"(Q3max/Q1 {ratio:g}, {duration_s:g} s)", "",
              "[OPTIONS]", "FLOW_UNITS  CMS", "FLOW_ROUTING  DYNWAVE",
              "START_DATE  01/01/2026", "START_TIME  00:00:00", "END_DATE  01/01/2026",
-             "END_TIME  00:10:00", "REPORT_STEP  00:00:10", "ROUTING_STEP  0.5", "HEAD_TOLERANCE  0.00001",
+             "END_TIME  00:10:00", "REPORT_STEP  00:00:10", f"ROUTING_STEP  {ROUTING_STEP_S:g}", "HEAD_TOLERANCE  0.00001",
              f"MIN_SURFAREA  {fmt(math.pi*rig['manhole_diameter_m']**2/4)}", "",
              "[REPORT]", "NODES ALL", "LINKS ALL", "",
              "[STORAGE]", f"MH  0  {fmt(zc)}  0  FUNCTIONAL  0  0  {fmt(math.pi*rig['manhole_diameter_m']**2/4)}  0  0",
