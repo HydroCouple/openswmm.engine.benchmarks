@@ -190,18 +190,12 @@ CASES: list[Case] = [
         # with mesh refinement: -3.1% at 20 m cells, probe4), while the
         # static-slot method melts down at the fixed 1 s step on both
         # engines (refact -37235%, legacy-slot probes -208..-356%).
-        # FV and FV-LTS are expected-fail since engine #224 (owner decision
-        # 2026-11-30): the hold-mean head went from 0.12 m off (22 Aug) to
-        # 3.60 m off; removing 231a6f3d's pressurized-junction exclusion at
-        # 84f8eba7 brings it back to 0.126 m. That residual still misses the
-        # 0.10 m gate after the #224 fix (Nightly 47069960086): benchmarks #2.
-        modes={"fv": "xfail", "fv-lts": "xfail",
+        # FV and FV-LTS are graded against the analytic line again since
+        # engine 3ed4776b (benchmarks #2): friction above the crown now uses
+        # the conveyance velocity, not q over the slot-inflated area, and the
+        # hold-mean head sits 0.025 m off (0.126 m before).
+        modes={"fv": "analytic", "fv-lts": "analytic",
                "dw": "xfail", "dw-slot": "xfail", "dw-legacy": "xfail"},
-        xfail_notes={
-            "fv": "benchmarks #2: the hold-mean head sits 0.126 m off the analytic "
-                  "HGL (gate 0.10) since the #224 fix; DW holds it to 1.4 mm",
-            "fv-lts": "benchmarks #2: the hold-mean head sits 0.126 m off the "
-                      "analytic HGL (gate 0.10) since the #224 fix; DW holds it to 1.4 mm"},
         # Graded on the TIME-MEAN head over the 1500-2700 s peak hold; the
         # hold-window head range at the inflow node is reported alongside so
         # any ringing is never hidden.
