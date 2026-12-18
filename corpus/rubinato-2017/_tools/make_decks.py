@@ -147,12 +147,15 @@ def steady_deck(case: dict, rig: dict[str, float], law: str = "WEIR_ORIFICE", ti
              f"MIN_SURFAREA  {fmt(math.pi*rig['manhole_diameter_m']**2/4)}", "",
              "[REPORT]", "NODES ALL", "LINKS ALL", "",
              "[JUNCTIONS]", ";;Name  Elev  MaxDepth  InitDepth  SurDepth  Aponded",
-             # A manhole held above its rim by the pipe head starts there: started dry below
-             # a 0.51 m stage behind the 0.2 m stub, the backfill surge threw it between its
-             # rim and 1.2 m for six steps and the ledger booked 0.35 m3 that was never in
-             # the node (engine issue #301; -15.7 % and -18.5 % on S3 and S4, 0.000 % started
-             # at the stage). S2's stage sits at the rim and keeps the dry start.
-             f"MH  0  {fmt(zc)}  {fmt(case['h_p']) if sewer and case['h_p'] > zc else 0}  0  0", "",
+             # A manhole held above its rim by the pipe head starts full, at its rim: started
+             # dry below a 0.51 m stage behind the 0.2 m stub, the backfill surge threw it
+             # between its rim and 1.2 m for six steps and the ledger booked 0.35 m3 that was
+             # never in the node (engine issue #301; -15.7 % and -18.5 % on S3 and S4). Not at
+             # the stage itself: an initial depth above MaxDepth + SurDepth is ERROR 138, and
+             # a SurDepth seals the cover, so the manhole spills nothing to the surface. At the
+             # rim, S3 and S4's exchange is within 0.3 % and 0.5 % of a start at the stage.
+             # S2's stage sits at the rim and keeps the dry start.
+             f"MH  0  {fmt(zc)}  {fmt(zc) if sewer and case['h_p'] > zc else 0}  0  0", "",
              "[OUTFALLS]"]
     lines.append(f"OUT  0  FIXED  {fmt(case['h_p'])}  NO" if sewer else "OUT  0  FREE  NO")
     lines.append("")
