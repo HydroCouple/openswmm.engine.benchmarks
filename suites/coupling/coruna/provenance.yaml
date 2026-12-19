@@ -1,0 +1,29 @@
+source: >
+  Sañudo, E., Cea, L., Puertas, J., Naves, J., Anta, J. (2023). Dataset of the hydraulic tests
+  in the BLOCK large-scale urban drainage facility. Zenodo record 7941067.
+citation: >
+  Sañudo, E., Cea, L., Puertas, J., Naves, J., Anta, J. (2024). Large-scale physical facility and
+  experimental dataset for the validation of urban drainage models. Hydrological Processes 38(1), e15068.
+doi: 10.5281/zenodo.7941067
+url: https://zenodo.org/records/7941067
+paper_doi: 10.1002/hyp.15068
+license: CC-BY-4.0
+paper_license: CC-BY-4.0
+contributed_by: OpenSWMM project
+date_added: "2026-12-17"
+original_units: SI
+redistributed_files:
+  - reference/T01.csv .. reference/T12.csv   # 1 s block means of the 5 Hz database, values unchanged
+  - reference/steady.csv                     # steady grate and manhole inflows of T1-T3
+  - reference/zero_offset.csv                # pre-rain channel means, derived
+not_redistributed: >
+  The raw archives (PDFs, geometry, rain maps, elevation models, SQLite database) are fetched by
+  fetch_data.py from Zenodo and checked against SHA-256; 08_Multimedia.zip is not used.
+modifications: >
+  Measured series are averaged to 1 s blocks and nothing else. The flow columns are labelled m3/s in
+  the database but hold l/s; the reference files label them l/s. The model is a reconstruction on
+  the OpenSWMM 2D mesh, not the authors' Iber-SWMM model; assumptions are listed in
+  reports/y3_coruna/scoring_rules.md and data_inventory.md.
+iber_swmm_values: >
+  iber_swmm_reported.csv holds numbers printed in the paper (figure labels, Table 2, text),
+  not digitized curves; printed labels carry a rounding of 0.005 l/s or 0.005 mm.
