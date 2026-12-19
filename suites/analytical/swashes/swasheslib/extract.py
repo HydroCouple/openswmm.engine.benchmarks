@@ -41,6 +41,20 @@ def _period_index(elapsed: np.ndarray, t: float) -> int:
     return int(np.argmin(np.abs(elapsed - t)))
 
 
+def _compare_index(elapsed: np.ndarray, t: float) -> int:
+    """Reporting period for a graded compare time. Raises if no period lies
+    within half a report step of ``t`` — a run that reported at the wrong
+    interval, or stopped early, must not be graded on some other time."""
+    p = _period_index(elapsed, t)
+    step = float(np.median(np.diff(elapsed))) if elapsed.size > 1 else 0.0
+    miss = abs(float(elapsed[p]) - t)
+    if miss > 0.5 * step + 1e-6:
+        raise ValueError(
+            f"no output at compare time t={t:g} s: nearest of {elapsed.size} "
+            f"period(s) is t={float(elapsed[p]):g} s (report step {step:g} s)")
+    return p
+
+
 def extract_1d(out_path, nx: int, dx: float, W: float,
                compare_times: tuple, probes: tuple = ()) -> dict:
     """Returns {t: {"x_h", "h", "x_q", "q"}} for each compare time (h in m,
@@ -61,7 +75,7 @@ def extract_1d(out_path, nx: int, dx: float, W: float,
 
     res: dict = {"times": {}, "elapsed": elapsed}
     for t in compare_times:
-        res["times"][t] = profile(_period_index(elapsed, t))
+        res["times"][t] = profile(_compare_index(elapsed, t))
     t_max = max(compare_times)
     res["late"] = profile(_period_index(elapsed, 0.95 * t_max))
     res["mean"] = _window_mean(profile, elapsed, 0.5 * t_max, t_max)
@@ -162,7 +176,7 @@ def extract_2d_strip(h5_path, L: float, nx: int,
 
     res: dict = {"times": {}, "elapsed": times, "mass_balance": mass}
     for t in compare_times:
-        res["times"][t] = profile(_period_index(times, t))
+        res["times"][t] = profile(_compare_index(times, t))
     t_max = max(compare_times)
     res["late"] = profile(_period_index(times, 0.95 * t_max))
     res["mean"] = _window_mean(profile, times, 0.5 * t_max, t_max)

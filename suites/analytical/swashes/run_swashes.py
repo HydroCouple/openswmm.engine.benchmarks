@@ -5,6 +5,7 @@
   python run_swashes.py report
   python run_swashes.py gen-refs [--cases GLOB] [--check]
   python run_swashes.py pin-baseline --case ID --solver ID
+  python run_swashes.py convergence-2d {run|analyze} [--cases GLOB] [--levels 1,2]
 """
 from __future__ import annotations
 
@@ -57,6 +58,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("bend-study",
                    help="regenerate runs/_bend_study/BEND_FINDINGS.md")
 
+    p_cv = sub.add_parser("convergence-2d",
+                          help="2D analytic convergence study (Y1); "
+                               "args are passed to swasheslib.convergence2d")
+    p_cv.add_argument("cv_args", nargs=argparse.REMAINDER)
+
     args = ap.parse_args(argv)
 
     if args.cmd == "gen-refs":
@@ -85,6 +91,9 @@ def main(argv: list[str] | None = None) -> int:
         from swasheslib import gen2dref
         return gen2dref.generate(args.cases, pin=args.pin, force=args.force,
                                  allow_unsteady=args.allow_unsteady)
+    if args.cmd == "convergence-2d":
+        from swasheslib import convergence2d
+        return convergence2d.main(args.cv_args)
     if args.cmd == "bend-study":
         from swasheslib import bendstudy
         print(bendstudy.build())

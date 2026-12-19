@@ -1,0 +1,4 @@
+case,scheme,nx,dx_m,t_cmp_s,t_out_s,functional,numerical,exact
+ritter-dry-dam-break,o2,400,0.025,2.0,2.0000004675239325,front_x_5e-4m,5.425226967251e+00,5.465675522204e+00
+ritter-dry-dam-break,o2,400,0.025,4.0,4.000000306405127,front_x_5e-4m,5.946899783236e+00,5.931350511855e+00
+ritter-dry-dam-break,o2,400,0.025,6.0,6.000000145286322,front_x_5e-4m,6.586052466842e+00,6.397025501294e+00

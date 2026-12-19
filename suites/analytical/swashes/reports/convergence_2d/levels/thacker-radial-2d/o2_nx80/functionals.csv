@@ -1,0 +1,4 @@
+case,scheme,nx,dx_m,t_cmp_s,t_out_s,functional,numerical,exact
+thacker-radial-2d,o2,80,0.05,2.0,1.9999998388811946,wet_radius_eq_1e-3m,9.624353322664e-01,8.584260854975e-01
+thacker-radial-2d,o2,80,0.05,4.0,3.999999677762389,wet_radius_eq_1e-3m,1.089631073100e+00,9.976787919185e-01
+thacker-radial-2d,o2,80,0.05,6.0,5.999999516643584,wet_radius_eq_1e-3m,1.180761322827e+00,1.137191950528e+00
