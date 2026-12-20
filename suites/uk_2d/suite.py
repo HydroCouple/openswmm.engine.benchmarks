@@ -97,7 +97,7 @@ def run(argv=None):
         raise ValueError('Build provenance binary hashes differ from executed artifacts')
     for key in envelope['requested_cases']:
         ident=case_id(key);path=COLLECTION/ident;work=out/ident
-        cell=dict(case=ident,solver='swmm2d-cpu-full-swe-rk2',reference_class='self_consistency')
+        cell=dict(case=ident,solver='swmm2d-cpu-full-swe',reference_class='self_consistency')
         if not (path/'case.json').exists():
             cell.update(verdict='UNAVAILABLE',note=('Original inputs missing' if key.startswith('8') else 'Faithful geometry/coupling implementation pending'))
         elif runtime.skip_reason(runtime_ledger,SUITE,ident,args.max_wall):
@@ -151,7 +151,7 @@ def run(argv=None):
                 metrics=checks.numerical(case,data)
                 metrics.update(wall_s=result['wall'],peak_scope=data['peak_scope'],clock_rounding_max_s=data['clock_rounding_max_s'],deviations=case['deviations'])
                 obs=observations.compare(work/'reference',case,data['times'],data['values'],probes) if key=='6a' else dict(status='not_applicable',metrics=[])
-                base=checks.regression(path/'baselines/cpu-full-swe-rk2',case,data['times'],data['values'],analysis_hash())
+                base=checks.regression(path/'baselines/cpu-full-swe',case,data['times'],data['values'],analysis_hash())
                 metrics.update(observed=obs,regression=base)
                 np.savez_compressed(work/'extracted.npz',times=data['times'],values=data['values'])
                 (work/'metrics.json').write_text(json.dumps(metrics,indent=2,allow_nan=False)+'\n', encoding='utf-8')

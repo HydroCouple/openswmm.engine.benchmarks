@@ -19,7 +19,7 @@
   "initial_volume_m3": 2000000000.0,
   "initial_state": "Physical still-water initial state",
   "source_reference": "uk-river-e/reference",
-  "model_sha256": "5e01616c433844922dc94d3f719de646ece442cb40b92697ef0913e76ce1468c",
+  "model_sha256": "b8b0edf602ab43c22b79beed1f07832caa55d7618b665feaa90487c9a4ce37ef",
   "probes_sha256": "2391b861658b9c508044332dc1686460642fba59e3d848d084d43f1762181a91",
   "numerical_limits": {
     "continuity_pct": 0.5,

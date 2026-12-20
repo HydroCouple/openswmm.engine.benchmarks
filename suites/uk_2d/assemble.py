@@ -19,7 +19,7 @@ def copy_tree(source,dest):
 
 def merged(original,replacement,output,expected):
     old,new=read(original/'scores.json'),read(replacement/'scores.json')
-    completed={c['case'] for c in new['cells'] if c['solver']=='swmm2d-cpu-full-swe-rk2' and
+    completed={c['case'] for c in new['cells'] if c['solver']=='swmm2d-cpu-full-swe' and
                c['verdict']=='PASS' and c.get('checks') and all(c['checks'].values())}
     if completed!=set(expected) or not new.get('coverage',{}).get('complete'):
         raise ValueError('Replacement cohort must contain exactly the expected completed cases')
@@ -43,7 +43,7 @@ def merged(original,replacement,output,expected):
     envelope['cells'] += [c for c in new['cells'] if c['case'] in completed]
     for c in envelope['cells']:
         ident=c['case']
-        if c['solver']!='swmm2d-cpu-full-swe-rk2' or not c.get('checks'):continue
+        if c['solver']!='swmm2d-cpu-full-swe' or not c.get('checks'):continue
         source=replacement if ident in completed else original
         m=read(source/ident/'run-manifest.json')
         identities[ident]=dict(source_directory=str(source/ident),
@@ -52,7 +52,7 @@ def merged(original,replacement,output,expected):
     for name in ['observed_compared','regression_checked']:
         field='observed_status' if name=='observed_compared' else 'regression_status'
         status='compared' if name=='observed_compared' else 'checked'
-        envelope['coverage'][name]=sum(c.get(field)==status for c in envelope['cells'] if c['solver']=='swmm2d-cpu-full-swe-rk2')
+        envelope['coverage'][name]=sum(c.get(field)==status for c in envelope['cells'] if c['solver']=='swmm2d-cpu-full-swe')
     (output/'scores.json').write_text(json.dumps(envelope,indent=2)+'\n', encoding='utf-8')
     record=dict(assembled=dt.datetime.now(dt.timezone.utc).isoformat(),
         reason='Test 6A/6B domain-constrained GUI TIN and side-bank geometry replace the raster-mask flat-bed inputs. Other cases retain their original runs and still require mesh correction.',
@@ -73,7 +73,7 @@ def regression(original,replacement,output,expected):
     envelope=json.loads(json.dumps(old))
     envelope['cells']=[c for c in old['cells'] if c['case'] not in checked and c['solver']!='coverage']
     envelope['cells'] += [c for c in new['cells'] if c['case'] in checked]
-    physical=[c for c in envelope['cells'] if c['solver']=='swmm2d-cpu-full-swe-rk2']
+    physical=[c for c in envelope['cells'] if c['solver']=='swmm2d-cpu-full-swe']
     count=len(physical)
     envelope['coverage']=dict(requested=count,executed=count,regression_checked=count,complete=True,
         observed_compared=sum(c.get('observed_status')=='compared' for c in physical),required_missing=[])
