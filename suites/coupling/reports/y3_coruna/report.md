@@ -176,7 +176,7 @@ cell halves" behaviour, and the one-cell coupling does depend strongly on the me
 | 1 | 76 of 80 element-tests miss a band | `convergence.csv` |
 | 2 | Manhole calibration failed; manholes take about half the measured flow | section 4 |
 | 3 | 1D routing continuity error above the 2 % limit in T1 (2.2 %), T4 (2.6 %), T5 (2.3 %); 1.2–1.6 % elsewhere. It does not shrink with the routing step. Whole-facility water unaccounted: −1.5 to −3.2 %. | `balance.csv` |
-| 4 | Engine default wet/dry thresholds (1 mm, 3 mm) give a wrong answer on this thin sheet flow: T2 outfall peak 2.58 l/s against 1.27 supplied, T4 outfall volume 95 l against 60 l of rain. The 2D solver reports zero continuity error in those runs. **This looks like an engine defect and was not investigated.** | `variants.csv`, variant `dry_depth=0.001;h_move=0.003` |
+| 4 | Engine default wet/dry thresholds (1 mm, 3 mm) give a wrong answer on this thin sheet flow: T2 outfall peak 2.58 l/s against 1.27 supplied, T4 outfall volume 95 l against 60 l of rain. The 2D solver reports zero continuity error in those runs. **Diagnosed afterwards: not a mass-balance defect.** Below the `H_MOVE` activation depth rain is held on the street and released later as a surge; the volume budget closes. See `../wetdry_diagnosis.md` and HydroCouple/openswmm.engine#351. | `variants.csv`, variant `dry_depth=0.001;h_move=0.003` |
 | 5 | Burst tests T4, T5 over-predicted | section 3 |
 | 6 | Outfall 20–30 s early | section 3 |
 | 7 | Inlet volumes not settled between 5 and 2.5 cm | section 6 |
@@ -193,7 +193,6 @@ Before any run: the gage-rain sensitivity was switched from `SYSTEM` to `NEAREST
 ## 9. Not verified
 
 - The cause of the early outfall, of the burst over-prediction and of the manhole shortfall.
-- Whether the default wet/dry behaviour (failure 4) is a defect or a misuse; it was observed, not diagnosed.
 - Assumed geometry: connection-pipe levels and slopes, grate box depth, inlet opening as the full rectangle.
 - Hyetograph H6 timing was read from a figure.
 - Roofs in T6–T12, grate and manholes in T4–T12: no data, not scored.
