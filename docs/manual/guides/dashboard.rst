@@ -101,13 +101,14 @@ What the pages show
    * - ``index.html``
      - The latest run's description, engine commit, platforms and a link to
        its workflow run; tiles for verification, regression, parity,
-       mass balance, stability, engine time, peak memory and the corpus; the
+       excess over legacy, mass balance, stability, engine time, peak memory
+       and the corpus; the
        note separating exact-solution cells from the rest and any coverage
        notes; verdicts per suite and platform; one expandable row per job and
        suite with its manifest and links (run page, workflow run, job log,
        evidence artifact, all artifacts, ``scores.json``); failures by
-       mechanism; then the Performance, Mass balance, Stability, Parity,
-       Platforms and Corpus by tag sections described below.
+       mechanism; then the Performance, Excess over legacy, Mass balance,
+       Stability, Parity, Platforms and Corpus by tag sections described below.
    * - ``runs/<stamp>_<suite>[_<platform>][_<K>-of-<N>]@<sha>/``
      - One page per envelope: its description and links, verdicts, manifest,
        failures by mechanism, the same sections for its cells, and every cell
@@ -148,6 +149,17 @@ Performance
    peak resident memory, measured on Linux and macOS (:mod:`harness.runner`);
    Windows has no per-process peak in the standard library.
 
+Excess over legacy
+   For each case and platform that ran on both openswmm-v6 and swmm-5.3.0,
+   the size of v6's figure less the size of legacy's, in percentage points:
+   flow routing, runoff, groundwater and worst quality continuity error, and
+   the share of steps not converging. Runs where v6 is more than 1 point worse
+   are listed. The absolute figures in the next two sections describe the
+   models, since most of the large ones are the same in both engines; this
+   one describes v6. It has two limits. A change made to both engines does
+   not show, because both figures move together. A deck with a 2D surface has
+   no legacy run to compare with.
+
 Mass balance
    The flow routing continuity error from each engine's report, as a
    distribution for the parity engines, and the largest errors across suites
@@ -176,15 +188,15 @@ Platforms
 
 Building from the two-case sweep in :doc:`../get-started` writes the index,
 two run pages with their envelopes, two case pages, a page for each tag in
-use, the Trends page, six badges, and the theme and dashboard assets.
+use, the Trends page, seven badges, and the theme and dashboard assets.
 
 Badges
 ======
 
 The README shows shields.io endpoint badges that read
 ``badges/verification.json``, ``regression.json``, ``mass-balance.json``,
-``stability.json`` and ``models.json`` from the Pages site. The rules for
-each are in :ref:`badges <grading-badges>`. Badge files are written in two
+``stability.json``, ``excess-over-legacy.json`` and ``models.json`` from the
+Pages site. The rules for each are in :ref:`badges <grading-badges>`. Badge files are written in two
 places:
 
 * ``run_regression.py --badges DIR`` writes them from the envelopes of that

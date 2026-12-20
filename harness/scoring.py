@@ -232,6 +232,14 @@ def badges(envelopes: list[dict], *, corpus_count: int | None = None) -> dict[st
             "stability", f"{pct:.0f}% stable",
             BADGE_GREEN if pct >= 99 else BADGE_YELLOW if pct >= 90 else BADGE_RED)
 
+    from . import metrics                  # metrics imports this module
+    ex = metrics.excess_over_legacy(metrics.cells_of(envelopes))
+    if any(x["pairs"] for x in ex.values()):
+        worse = {(w["case"], w["platform"]) for x in ex.values() for w in x["worse"]}
+        out["excess-over-legacy"] = badge(
+            "v6 worse than legacy", f"{len(worse)} run{'s' if len(worse) != 1 else ''}" if worse else "none",
+            BADGE_YELLOW if worse else BADGE_GREEN)
+
     if corpus_count is not None:
         out["models"] = badge("models", f"{corpus_count:,}", "blue")
 

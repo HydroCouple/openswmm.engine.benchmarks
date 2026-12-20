@@ -599,6 +599,33 @@ def _mass_balance(cells: list[dict], r: str, case_pages: set[str]) -> str:
             f"<tbody>{rows}</tbody></table></div>")
 
 
+def _excess(cells: list[dict], r: str, case_pages: set[str]) -> str:
+    ex = metrics.excess_over_legacy(cells)
+    if not any(x["pairs"] for x in ex.values()):
+        return "<p class=note>No case ran on both engines in this set.</p>"
+    summary = "".join(
+        f"<tr><td>{E(metrics.EXCESS_KEYS[k])}</td>{_num(x['pairs'], '{:,}')}"
+        f"{_num(len(x['worse']), '{:,}')}{_num(x['better'], '{:,}')}</tr>"
+        for k, x in ex.items() if x["pairs"])
+    rows = "".join(
+        f"<tr><td>{_case_link(w['case'], r, case_pages)}</td><td class=nw>{E(w['platform'])}</td>"
+        f"<td>{E(metrics.EXCESS_KEYS[k])}</td>{_pct(w['legacy'])}{_pct(w['v6'])}{_num(w['excess'], '{:+.2f}')}</tr>"
+        for k, x in ex.items() for w in x["worse"])
+    pts = f"{metrics.EXCESS_POINTS:g}"
+    return ("<div class='card scroll'><table class=data><thead><tr><th>figure</th>"
+            "<th class=num>runs compared</th>"
+            f"<th class=num>{E(metrics.V6)} worse by more than {pts} point</th>"
+            f"<th class=num>{E(metrics.V6)} better by more than {pts} point</th></tr></thead>"
+            f"<tbody>{summary}</tbody></table></div>"
+            f"<h3 class=subhead>Runs where {E(metrics.V6)} is worse</h3>"
+            "<div class='card scroll'><table class=data><thead><tr><th data-sort>case</th>"
+            "<th data-sort>platform</th><th data-sort>figure</th><th class=num data-sort=num>legacy %</th>"
+            "<th class=num data-sort=num>v6 %</th><th class=num data-sort=num>excess (points)</th></tr></thead>"
+            f"<tbody>{rows or '<tr><td colspan=6>None.</td></tr>'}</tbody></table></div>"
+            "<p class=muted>A change made to both engines does not show here, because it moves both "
+            "figures alike. A deck with a 2D surface has no legacy run to compare with.</p>")
+
+
 def _stability(cells: list[dict], r: str, case_pages: set[str]) -> str:
     st = metrics.stability(cells)
     if not st["runs"]:
@@ -782,6 +809,16 @@ def _mass_balance_tile(cells: list[dict]) -> str:
                  f"at or below 1%{excluded}", "<a href='#mass-balance'>Distribution and largest errors</a>")
 
 
+def _excess_tile(cells: list[dict]) -> str:
+    ex = metrics.excess_over_legacy(cells)
+    if not any(x["pairs"] for x in ex.values()):
+        return _tile("Excess over legacy", "—", "no case ran on both engines")
+    worse = {(w["case"], w["platform"]) for x in ex.values() for w in x["worse"]}
+    return _tile("Excess over legacy", f"{len(worse):,} worse" if worse else "None worse",
+                 f"runs where {metrics.V6} is more than {metrics.EXCESS_POINTS:g} point worse than legacy "
+                 "in continuity or convergence", "<a href='#excess'>Comparison and runs</a>")
+
+
 def _tiles(cells: list[dict], n_cases: int) -> str:
     truth = [c for c in cells if scoring.is_truth(c.get("reference_class", ""))]
     regression = [c for c in cells if not scoring.is_truth(c.get("reference_class", ""))]
@@ -800,6 +837,7 @@ def _tiles(cells: list[dict], n_cases: int) -> str:
     tiles = [
         _outcome_tile("Regression checks", regression, "This run reported no regression checks."),
         _outcome_tile("Exact-solution checks", truth, "This run reported no analytical or manufactured checks."),
+        _excess_tile(cells),
         _mass_balance_tile(cells),
         _tile("Results reported", f"{len(cells):,}", f"{len(runs):,} engine runs · {len(ps):,} measured pairs"),
         _tile("Parity", f"{identical:,} of {len(ps):,}" if ps else "—",
@@ -876,6 +914,11 @@ def _write_index(envelopes, cells, n_cases, tag_counts, case_pages, dest) -> lis
                  "(OMP_NUM_THREADS=1). Cases trimmed for the CI budget are left out of the "
                  "engine-against-engine comparison.",
                  _performance(cells, r, case_pages)),
+        _section("excess", "Excess over legacy",
+                 f"How much worse {metrics.V6} is than {metrics.LEGACY} on the same model and platform: "
+                 "the size of its figure less the size of legacy's. The absolute figures in the next two "
+                 "sections describe the models; this one describes the engine.",
+                 _excess(cells, r, case_pages)),
         _section("mass-balance", "Mass balance",
                  "Continuity errors from each engine's own report.", _mass_balance(cells, r, case_pages)),
         _section("stability", "Stability",
