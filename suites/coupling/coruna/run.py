@@ -33,6 +33,7 @@ sys.path.insert(0, str(HERE))
 
 import model  # noqa: E402
 from harness import engines  # noqa: E402
+from suites.coupling.suite import find_engine_libraries  # noqa: E402
 
 RESULTS = REPO_ROOT / "results" / "coupling" / "y3_coruna"
 ALL = sorted(model.TESTS)
@@ -67,7 +68,8 @@ def runs_for(stage: str, lid: float | None, step: float | None, only: list[str] 
                     r(t, 0.05, step, lid, "_chamber", pond="CHAMBER"), r(t, 0.05, step, lid, "_li", momentum="LOCAL_INERTIAL"),
                     r(t, 0.05, step, lid, "_dw", momentum="DIFFUSIVE_WAVE"),
                     r(t, 0.05, step, lid, "_wetdry", dry_depth=0.001, h_move=0.003),
-                    r(t, 0.05, step, lid, "_gage", gage_rain=True), r(t, 0.05, step, lid, "_n005", pipe_n=0.005)]
+                    r(t, 0.05, step, lid, "_gage", gage_rain=True), r(t, 0.05, step, lid, "_n005", pipe_n=0.005),
+                    r(t, 0.05, step, lid, "_storage", storage_nodes=True)]
         # Set 2: each runoff generator at half the outfall flow measured before the rain
         with (HERE / "reference" / "zero_offset.csv").open(encoding="utf-8") as f:
             pre = {row["test"]: float(row["mean_0_100s_lps"]) for row in csv.DictReader(f) if row["channel"] == "Outfall"}
@@ -111,8 +113,7 @@ def main(argv=None) -> int:
     ap.add_argument("--wait-for-idle", action="store_true")
     ap.add_argument("--max-load", type=float, default=4.0)
     args = ap.parse_args(argv)
-    library = args.library or next(iter(sorted(engines.BIN.glob("*openswmm.engine*.dylib"))
-                                        + sorted(engines.BIN.glob("*openswmm.engine*.so"))), None)
+    library = args.library or next(iter(find_engine_libraries(engines.BIN)), None)
     if library is None:
         print("engine shared library not found", file=sys.stderr)
         return 2

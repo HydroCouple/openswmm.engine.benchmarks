@@ -188,3 +188,9 @@ settled, or misses a band is listed in the report. No tolerance is widened.
   because it cannot exceed 1. **The calibration fails**; the baseline keeps fraction 1 (the
   nearest allowed value), one run at 0.5 is made to show the direction, and no other
   parameter is introduced to close the gap. Manhole scores are reported as failures.
+- 20 December 2026, after all results, from the review of the pull request: the street gage of the
+  gage-rain sensitivity had been placed at (0, 0), which the engine reads as not located, so its
+  two runs used the mean of all five gages after all. The gage is moved and the T2 and T4 runs
+  are repeated. One sensitivity is added for T2 and T4: manholes, inlet boxes and grate box as
+  storage nodes with their plan areas (0.454, 0.074 and 0.325 m²) instead of junctions, to find the
+  cause of the 1D continuity error. The baseline and its scores do not change.
