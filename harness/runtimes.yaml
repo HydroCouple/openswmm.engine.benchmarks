@@ -527,6 +527,11 @@ suites:
       engine: openswmm-v6 (Linux)
       sweep: 2026-11-22 CI nightly run 45045451271, engine swmm6_rel cf57af60
       wall_s: 459.4
+    many-isolated-nodes-special:
+      engine: openswmm-v6 (Windows-x64)
+      sweep: 2026-12-20 CI nightly run 50629053447, engine swmm6_rel 64d0271b
+      timed_out: true
+      wall_s: 600.0
     many-natural-channels:
       engine: openswmm-v6 (Windows)
       sweep: 2026-11-22 CI nightly run 45045451271, engine swmm6_rel cf57af60
