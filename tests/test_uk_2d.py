@@ -51,6 +51,14 @@ def test_pinned_decks_name_their_time_scheme():
         assert re.findall(r'^ORDER2_TIME_SCHEME\s+(\S+)',text,re.M)==['HANCOCK'],key
 
 
+def test_lake_supplement_routes_within_its_report_step():
+    """The lake decks kept Test 1's 10 s ROUTING_STEP with a 1 s REPORT_STEP, which the
+    engine refuses (ERROR 195), so the equilibrium check never ran."""
+    from suites.uk_2d import analytical
+    lines=analytical.deck(1.)[0].splitlines()
+    assert 'REPORT_STEP 0:00:01' in lines and 'ROUTING_STEP 1' in lines
+
+
 def test_total_discharge_integration_respects_seconds():
     assert sources.integral(np.array([[0,0],[10,65.5],[20,65.5],[30,0]]))==1310
 
