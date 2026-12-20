@@ -24,7 +24,7 @@ def build(out):
     out=Path(out);scores=out/'scores.json'
     if not scores.exists():return []
     env=json.loads(scores.read_text(encoding='utf-8'));figures=out/'figures';figures.mkdir(exist_ok=True)
-    cells=[c for c in env['cells'] if c['solver']=='swmm2d-cpu-full-swe-rk2']
+    cells=[c for c in env['cells'] if c['solver']=='swmm2d-cpu-full-swe']
     completed={c['case'] for c in cells if c.get('checks')}
     lines=['# W5-105 river benchmark supplement','',
         'SWMM2D reproductions of an earlier river-model benchmark collection, separate from the numbered SC120002 2D tests. All comparison lines are analytical or measured references. No competitor trace or ranking is used.','',

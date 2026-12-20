@@ -41,7 +41,7 @@ def run(exe,out,max_wall,provenance=None):
         ident='analytic-lake-at-rest-'+name;work=out/ident;work.mkdir(exist_ok=True)
         text,bed,ref=deck(stage);(work/'model.inp').write_text(text,encoding='utf-8')
         for artifact in ['surface.h5','comparison.npz']:(work/artifact).unlink(missing_ok=True)
-        cell=dict(case=ident,solver='swmm2d-cpu-full-swe-rk2',reference_class='analytic',scope='Exact equilibrium of the represented piecewise-flat bed; separate from UK scenarios')
+        cell=dict(case=ident,solver='swmm2d-cpu-full-swe',reference_class='analytic',scope='Exact equilibrium of the represented piecewise-flat bed; separate from UK scenarios')
         try:
             result=runner.run(exe,work/'model.inp',work/'model.rpt',work/'model.out',cwd=work,timeout=max_wall,dylib_dirs=[str(exe.parent)])
             (work/'process.log').write_text(result.get('stdout','')+'\n'+result['stderr']+'\n',encoding='utf-8')

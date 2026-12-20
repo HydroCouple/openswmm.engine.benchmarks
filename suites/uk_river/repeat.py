@@ -12,7 +12,7 @@ def attach(assessment,repeated):
     if not scores.get('coverage',{}).get('complete'):raise ValueError('Repeat execution coverage is incomplete')
     rows=[]
     for cell in scores['cells']:
-        if cell['solver']!='swmm2d-cpu-full-swe-rk2':continue
+        if cell['solver']!='swmm2d-cpu-full-swe':continue
         if cell['verdict']!='PASS':raise ValueError('Repeat numerical checks failed')
         a=assessment/cell['case'];b=repeated/cell['case']
         original=json.loads((a/'run-manifest.json').read_text(encoding='utf-8'))
@@ -29,7 +29,7 @@ def attach(assessment,repeated):
             assessment_manifest_sha256=digest((a/'run-manifest.json').read_bytes()),repeat_manifest_sha256=digest((b/'run-manifest.json').read_bytes()),
             assessment_data_sha256=digest((a/'extracted.npz').read_bytes()),repeat_data_sha256=digest((b/'extracted.npz').read_bytes())))
     executed={c['case'] for c in json.loads((assessment/'scores.json').read_text(encoding='utf-8'))['cells']
-              if c['solver']=='swmm2d-cpu-full-swe-rk2' and c.get('checks')}
+              if c['solver']=='swmm2d-cpu-full-swe' and c.get('checks')}
     if {r['case'] for r in rows}!=executed:raise ValueError('Repeat does not cover every executed assessment configuration')
     write_json(assessment/'regression-repeat.json',dict(scope='Separate complete repeated executions against explicitly reviewed numerical anchors; not a reference-accuracy verdict.',cases=rows))
     return rows

@@ -77,7 +77,7 @@ def build_report(out):
     display=display_record['figures']
     (out/'figure-display-specs.json').write_text(json.dumps(display_record,indent=2)+'\n',encoding='utf-8')
     generated={'Table 4.1','Table 4.13'}
-    completed={cell['case'] for cell in scores['cells'] if cell.get('checks') and cell['solver']=='swmm2d-cpu-full-swe-rk2'}
+    completed={cell['case'] for cell in scores['cells'] if cell.get('checks') and cell['solver']=='swmm2d-cpu-full-swe'}
     for work in sorted(out.glob('uk-ea-*')):
         if work.name not in completed or not (work/'metrics.json').exists():continue
         case=json.loads((work/'case.json').read_text(encoding='utf-8'));metrics=json.loads((work/'metrics.json').read_text(encoding='utf-8'))
