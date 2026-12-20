@@ -248,6 +248,11 @@ files (``{"schemaVersion": 1, "label", "message", "color"}``), one per badge:
      - Cells with ``pct_not_converging`` (run cells)
      - Share of cells at or below 1.0 % of steps not converging: green from
        99 %, yellow from 90 %, red below.
+   * - ``excess-over-legacy``
+     - Parity cases that ran on both openswmm-v6 and swmm-5.3.0
+     - Runs where v6 is more than 1 percentage point worse than legacy in any
+       continuity error or in steps not converging: ``none`` (green) or
+       ``n runs`` (yellow). Never red, because the gate is parity.
    * - ``models``
      - None; the corpus size
      - Written only by the dashboard build.
