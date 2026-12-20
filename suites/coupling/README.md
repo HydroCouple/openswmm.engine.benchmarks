@@ -62,7 +62,10 @@ junction model. The engine reference tables remain the source of truth;
 Q3 is reconstructed from `100 (Q3-Q4)/Q3`, the percentage column in Table 2.
 Using `Re_p` as the inlet flow was an earlier reconstruction error. Synthetic
 times are `HH:MM:SS`; `MM:SS` is interpreted as hours/minutes by SWMM and had
-placed the pulse beyond the simulated interval. The synthetic shaft area,
+placed the pulse beyond the simulated interval. The corpus seeds and the synthetic
+events run at a 0.05 s routing step: at the earlier 0.5 s the engine's per-step spill
+budget, not the exchange law, set the surcharge of this small shaft. The native
+engine tests keep their own decks and step. The synthetic shaft area,
 MIN_SURFAREA and assumed 0.45 m downstream stage are explicit demonstration
 choices, not measured boundary conditions.
 

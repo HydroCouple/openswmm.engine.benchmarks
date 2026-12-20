@@ -1,0 +1,16 @@
+{
+  "model_sha256": "5b11c73b3d39cbbb2afa20890e505fa3c639d4649cfb02a5eab6e4cf6b05a5bd",
+  "probes_sha256": "403ab63b0a88e78871883522e7fbadee5e1a58bf1c2fb536933d37d08d31fd24",
+  "analysis_sha256": "cd2ba36322e2daf3c4a30fdc5d5940675b1846ada71cefbab111f7cc55b0daa2",
+  "reference_sha256": "6e934efb94e6747d17a02e8ff64e63789c986c0799fc440da45956d50fc1bf84",
+  "data_sha256": "b4a5d3006895a4d4bd3127aef15219428818c257d53e136024be55362e184832",
+  "rtol": 1e-05,
+  "atol": 1e-06,
+  "review": "Re-pinned 2026-12-20 on engine 64d0271b after a case review (benchmarks issue 23, Nightly red 2026-12-19). bb87084e reproduced the previous pin exactly and its child d6fd7262 (engine #307: ORDER2_TIME_SCHEME HANCOCK became the order-2 default) did not, and naming RK2 on 4b72806f restores the pin. Largest change: depth 0.0019 m, speed 0.0495 m/s. Worst reference fit rmse 0.0179 -> 0.0178 m. The deck now names HANCOCK. Finite fields and conservation checks pass. Decision 2026-12-20 by the commit author; review prepared by Claude.",
+  "engine_sha": "64d0271bc3197e03f87309a0d27cf91fa25503fe",
+  "binaries": {
+    "libopenswmm.engine.6.0.0.dylib": "0155972d94ee46ad9dbbb4e2f1221e7ce9531dec13ddb3293befaa30711bd715",
+    "openswmm": "58e9d17227ac5772da3f594e8fd6b9af55f6f1885e18fd0c8aac3fc8629c636e"
+  },
+  "meaning": "Initial numerical change-control anchor only; not laboratory/analytical acceptance or qualified cross-platform tolerance."
+}

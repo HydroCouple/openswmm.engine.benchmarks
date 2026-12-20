@@ -15,7 +15,7 @@ def promote(run_dir, reviewer, reason, atol=1e-6, rtol=1e-5):
     case=json.loads((path/'case.json').read_text(encoding='utf-8'))
     if not reviewer.strip() or not reason.strip():raise ValueError('Reviewer and reason are required')
     if not all(metrics['checks'].values()):raise ValueError('Cannot promote failing numerical checks')
-    target=COLLECTION/case['id']/'baselines/cpu-full-swe-rk2'
+    target=COLLECTION/case['id']/'baselines/cpu-full-swe'
     if (target/'baseline.json').exists():raise ValueError('Existing baseline requires a separate reviewed replacement; no automatic overwrite')
     target.mkdir(parents=True,exist_ok=True)
     shutil.copy2(path/'extracted.npz',target/'baseline.npz')

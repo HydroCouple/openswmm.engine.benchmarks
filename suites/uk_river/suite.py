@@ -95,7 +95,7 @@ def compare(key,case,data,h5,work):
 
 
 def regression(path,case,data,identity,reference_hash,required=False):
-    folder=path/'baselines/cpu-full-swe-rk2';meta=folder/'baseline.json'
+    folder=path/'baselines/cpu-full-swe';meta=folder/'baseline.json'
     if not meta.exists():return dict(status='unavailable',verdict='ERROR' if required else 'UNAVAILABLE',reason='No explicitly reviewed numerical baseline')
     m=json.loads(meta.read_text(encoding='utf-8'))
     expected=dict(model_sha256=case['model_sha256'],probes_sha256=case['probes_sha256'],analysis_sha256=analysis_hash(),reference_sha256=reference_hash)
@@ -124,7 +124,7 @@ def run(argv=None):
     complete=[];compared=[]
     for key in args.keys:
         ident='uk-river-'+key;path=CORPUS/ident;work=out/ident
-        cell=dict(case=ident,solver='swmm2d-cpu-full-swe-rk2',reference_class='self_consistency',
+        cell=dict(case=ident,solver='swmm2d-cpu-full-swe',reference_class='self_consistency',
             independent_reference_class='observed' if key.startswith('l') or key=='j' else 'unavailable' if key=='e' else 'analytic')
         if key=='j':cell.update(verdict='UNAVAILABLE',note='Measured afflux targets imported; a faithful bridge and paired no-bridge model is pending.')
         elif not exe.is_file():cell.update(verdict='ERROR',note='Primary executable missing')
