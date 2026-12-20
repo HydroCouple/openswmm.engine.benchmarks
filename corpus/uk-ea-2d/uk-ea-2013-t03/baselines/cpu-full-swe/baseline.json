@@ -1,0 +1,17 @@
+{
+  "engine_sha": "64d0271bc3197e03f87309a0d27cf91fa25503fe",
+  "model_sha256": "92fd9c47ad94993543ca6761c09b9f0f4ab78040bef690f457bd0504ab5b905c",
+  "probes_sha256": "3f3f1d782eb43f5a714a3e72fee83623fefe6987e9988e2b602860cd9b1fcfd3",
+  "analysis_sha256": "e4ef7a069dd68989c1c2bc8d0dc711be0ab8002b5a6f84a66763e240906e1e86",
+  "reviewer": "Decision 2026-12-20 by the commit author; review prepared by Claude",
+  "reason": "Re-pinned 2026-12-20 on engine 64d0271b after a case review (benchmarks issue 23, Nightly red 2026-12-19). 6fb95121 reproduced the previous pin exactly and its child 9846813b (engine #228: shoreline cells keep their fitted gradient) did not; d6fd7262 (engine #307: ORDER2_TIME_SCHEME HANCOCK became the order-2 default) moved it again. Depth changes by at most 0.0037 m from 9846813b and 0.0033 m from d6fd7262. Largest change: depth 0.0057 m, speed 0.4914 m/s. The deck now names HANCOCK. Finite fields and conservation checks pass.",
+  "date": "2026-12-20T13:23:12.771316+00:00",
+  "binary_sha256": {
+    "libopenswmm.engine.6.0.0.dylib": "0155972d94ee46ad9dbbb4e2f1221e7ce9531dec13ddb3293befaa30711bd715",
+    "openswmm": "58e9d17227ac5772da3f594e8fd6b9af55f6f1885e18fd0c8aac3fc8629c636e"
+  },
+  "atol": 1e-06,
+  "rtol": 1e-05,
+  "data_sha256": "1de503f04d30ce7c549a4bb61caf27c16cb7f5a26cf73826916a015360140152",
+  "qualification": "Initial local numerical regression anchor; no observed accuracy or cross-platform qualification implied"
+}

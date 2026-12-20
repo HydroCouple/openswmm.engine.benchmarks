@@ -11,7 +11,7 @@ def cohort(root,identities,complete=True):
         case=root/ident;(case/'figures').mkdir(parents=True)
         (case/'figures'/('plot-'+label+'.png')).write_bytes(b'fixture')
         (case/'run-manifest.json').write_text(json.dumps(dict(created=label,model_sha256=label)), encoding='utf-8')
-        cells.append(dict(case=ident,solver='swmm2d-cpu-full-swe-rk2',verdict='PASS',checks={'volume':True},observed_status='not_applicable',regression_status='unavailable'))
+        cells.append(dict(case=ident,solver='swmm2d-cpu-full-swe',verdict='PASS',checks={'volume':True},observed_status='not_applicable',regression_status='unavailable'))
     (root/'scores.json').write_text(json.dumps(dict(engine_sha='same-engine',cells=cells,
         coverage=dict(complete=complete,requested=len(cells),executed=len(cells)))), encoding='utf-8')
 

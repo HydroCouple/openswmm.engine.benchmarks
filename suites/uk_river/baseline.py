@@ -17,7 +17,7 @@ def promote(results,key,review):
     if digest((work/'model.inp').read_bytes())!=case['model_sha256']:raise ValueError('Executed input changed')
     current=json.loads((CORPUS/case['id']/'case.json').read_text(encoding='utf-8'))
     if current['model_sha256']!=case['model_sha256']:raise ValueError('Corpus input changed since execution')
-    target=CORPUS/case['id']/'baselines/cpu-full-swe-rk2'
+    target=CORPUS/case['id']/'baselines/cpu-full-swe'
     target.mkdir(parents=True,exist_ok=False)
     shutil.copy2(work/'extracted.npz',target/'baseline.npz')
     write_json(target/'baseline.json',dict(model_sha256=case['model_sha256'],probes_sha256=case['probes_sha256'],analysis_sha256=analysis_hash(),
