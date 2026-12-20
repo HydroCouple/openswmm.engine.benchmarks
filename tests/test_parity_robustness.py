@@ -1007,3 +1007,29 @@ def test_output_paths_on_another_machines_drive_are_written_locally(tmp_path):
     assert b';;SAVE OUTFLOWS "D:\\commented\\out.txt"\r\n' in text
     assert note.startswith("seeded copy: 3 output path(s)")
     assert suite._localize_outputs(deck) == ""          # idempotent on reuse
+
+
+# ── disk estimate ──────────────────────────────────────────────────────────
+
+
+class _DeckText:
+    """A deck the estimate reads without a file on disk."""
+
+    def __init__(self, text):
+        self.text = text
+
+    def read_text(self, **_):
+        return self.text
+
+
+def test_disk_estimate_starts_an_undated_deck_on_the_engines_default():
+    """Both engines start a deck without START_DATE on 01/01/2004, so END_DATE
+    01/02/2004 is one day of output, not the four years from 1/1/2000 that
+    refused ncimm-routing/1000-h-h-elements for disk."""
+    from types import SimpleNamespace
+
+    deck = ("[OPTIONS]\nEND_DATE 01/02/2004\nEND_TIME 00:00:00\n"
+            "[JUNCTIONS]\nJ1 10 5\n[OUTFALLS]\nO1 0 FREE\n")
+    est = suite._est_out_bytes(SimpleNamespace(inp=_DeckText(deck)))
+    # 96 fifteen-minute periods; 2 nodes x 6 variables + 15 system variables.
+    assert est == 96 * ((2 * 6 + 15) * 4 + 8)

@@ -26,4 +26,4 @@ expected_failures:
 - engine: '*'
   check: solver_health
   issue: HydroCouple/openswmm.engine#258
-  reason: "Known defect, cause not yet diagnosed: measured at engine 7578da65 (after the t=0 slot-water fix, engine commit e686a129, HydroCouple/openswmm.engine#249 closed) routing continuity is still -23.194 % on both the 6.0 engine and the legacy engine, far over the 1 % ceiling. Expected-fail so a fix surfaces as XPASS."
+  reason: "Residual after engine commit 598b907f closed the issue: -2.139 % routing continuity on both engines at engine 1144354e (was -23.194 %). The issue puts the rest down to the NORMAL outfall's boundary depth rising over the first 5 s. Expected-fail so a fix surfaces as XPASS."

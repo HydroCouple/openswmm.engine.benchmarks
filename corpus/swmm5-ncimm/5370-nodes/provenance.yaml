@@ -5,3 +5,8 @@ date_added: '2026-08-22'
 original_units: US
 notes: Provenance carried over mechanically during the corpus migration; the repository's
   blanket public-domain dedication applies. Refine if the specific origin is known.
+modifications: 'Repaired 2026-12-04 so both engines can read it: the run ended where
+  it started and now ends 24 h after its start (01/02/2002 00:00), one day of its
+  dry-weather flow. Seven outfalls had two or three inlet links, where SWMM allows
+  one; each extra inlet now drains to its own outfall (8 added, named <outfall>_2
+  or _3) at the same invert, boundary and coordinates.'

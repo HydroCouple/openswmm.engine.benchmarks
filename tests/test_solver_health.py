@@ -347,6 +347,20 @@ def test_the_tool_needs_an_issue_to_add_a_pin_to_an_existing_file_and_records_it
     assert pin_tool.issue_notes(path) == {"new": "org/repo#9"}
 
 
+def test_the_tool_keeps_the_pin_of_a_case_that_did_not_run(tmp_path, monkeypatch):
+    ran, absent, reported = case(), case(), limited(2, "report")
+    ran.id, absent.id, reported.id = "ran", "absent", "reported"
+    monkeypatch.setattr(pin_tool.corpus, "load", lambda: [ran, absent, reported])
+    folder = _scores(tmp_path, "s", _cells("ran", (0.0, 0.2), (0.0, 0.2)))
+    out = tmp_path / "pins"
+    path = sh.pin_path("Linux", ENG, out)
+    path.parent.mkdir()
+    path.write_text("case,pct_not_converging,continuity_err\nabsent,10.0,2.0\n"
+                    "ran,10.0,2.0\nreported,10.0,5.0\n", encoding="utf-8")
+    assert pin_tool.main([str(folder), "--out", str(out)]) == 0
+    assert sh.load_pins("Linux", ENG, out) == {"absent": (10.0, 2.0)}
+
+
 def test_the_tool_seeds_a_new_pin_file_without_an_issue(tmp_path, monkeypatch):
     k = case()
     k.id = "slow"
@@ -393,20 +407,40 @@ def test_every_expected_not_converging_case_is_also_expected_high_continuity():
     assert all(sh.TAG_CE in c.tags for c in tagged)
 
 
-@pytest.mark.parametrize("suffix,v6_nc,v6_ce,legacy,s2", [
-    ("s1", 0.0, 21.457, (0.0, 0.0), False),
-    ("s1-legacy-orifice", 0.0, 21.254, (0.0, 0.0), False),
-    ("s2", 1.0, 29.056, (0.17, 6.788), True),
-    ("s3", 1.67, 32.713, (0.33, 0.568), False),
-    ("s4", 1.67, 32.508, (0.33, 0.6), False)])
-def test_rubinato_flume_decks_are_expected_fail_on_the_v6_engine_only(
-        suffix, v6_nc, v6_ce, legacy, s2):
+# ── a case's own tolerances ────────────────────────────────────────────────
+
+def limited(limit=None, gate=None, **kw):
+    k = case(**kw)
+    k.meta["tolerances"] = {n: v for n, v in (("continuity_fail_pct", limit),
+                                              ("gate", gate)) if v is not None}
+    return k
+
+
+@pytest.mark.parametrize("limit, ce, want", [
+    (2, 1.34, ("PASS", "pass")), (2, -2.01, ("FAIL", "worse")),
+    (0.5, 0.6, ("FAIL", "worse")), (None, 1.34, ("FAIL", "worse"))])
+def test_a_declared_continuity_limit_replaces_the_ceiling(limit, ce, want):
+    assert graded(cell(0.0, ce), limited(limit), {}) == want
+
+
+@pytest.mark.parametrize("nc, ce, pins, health", [
+    (50.0, 0.0, {}, "worse"), (0.0, 2.5, {}, "worse"),
+    (30.0, 5.0, PINS, "worse"), (10.0, 5.0, PINS, "improved")])
+def test_a_report_gate_case_is_noted_and_never_gates(nc, ce, pins, health):
+    c = cell(nc, ce)
+    assert graded(c, limited(2, "report"), pins) == ("PASS", health)
+    assert "solver health: " in c["note"]
+
+
+def test_the_tool_pins_against_a_declared_continuity_limit():
+    runs = {ENG: {"in": [0.0, 1.34], "past": [0.0, 2.5]}}
+    cases = {"in": limited(2), "past": limited(2)}
+    assert pin_tool.build(runs, cases) == {ENG: {"past": (0.0, 2.5)}}
+
+
+@pytest.mark.parametrize("suffix", ["s1", "s1-legacy-orifice", "s2", "s3", "s4"])
+def test_rubinato_flume_decks_are_held_to_their_declared_limit(suffix):
     k = _corpus_case(f"rubinato-2017-flume-steady-{suffix}")
-    cid = k.id
-    pins = {"openswmm-v6": sh.load_pins("Linux", "openswmm-v6"),
-            "swmm-5.3.0": sh.load_pins("Linux", "swmm-5.3.0")}
-    v6 = cell(v6_nc, v6_ce, case=cid)
-    assert graded(v6, k, pins[ENG]) == ("XFAIL", "pinned" if s2 else "worse")
-    old = dict(cell(*legacy, case=cid), solver="swmm-5.3.0")
-    assert graded(old, k, pins["swmm-5.3.0"]) == (
-        ("BASELINE-PASS", "pinned") if s2 else ("PASS", "pass"))
+    assert sh.health_xfail(k.meta) is None
+    assert graded(cell(0.0, 1.34, case=k.id), k, {}) == ("PASS", "pass")
+    assert graded(cell(0.0, 21.457, case=k.id), k, {}) == ("PASS", "worse")

@@ -1,214 +1,319 @@
-# solver-health pins: Windows swmm-5.3.0, engine commit ec9f139f-dirty
+# solver-health pins: Windows swmm-5.3.0, engine commit 1144354e-dirty
 # regenerate with tools/solver_health_pins.py; see harness/solver_health.py
+# 1045-h-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 118-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 12350-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 14-pumps: HydroCouple/openswmm.engine.benchmarks#17
+# 1465-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 1481-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 16000-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 1845-h-h-elements-1: HydroCouple/openswmm.engine.benchmarks#17
+# 1950-h-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 20-pumps-26-rgs: HydroCouple/openswmm.engine.benchmarks#17
+# 2002-nodes-19-rdii-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 2015-h-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 2015-simple-yet-interesting-network-infoswmm-13: HydroCouple/openswmm.engine.benchmarks#17
+# 2180-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 222-pumps: HydroCouple/openswmm.engine.benchmarks#17
+# 2383-h-h-link-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 2451-h-h-elements-si-units: HydroCouple/openswmm.engine.benchmarks#17
+# 28-sub-266-link-usa-units: HydroCouple/openswmm.engine.benchmarks#17
+# 3005-h-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 3005-h-h-elements-swmm5-ncimm: HydroCouple/openswmm.engine.benchmarks#17
+# 32-weirs: HydroCouple/openswmm.engine.benchmarks#17
+# 3224-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 3600-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 3998-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 3pumps: HydroCouple/openswmm.engine.benchmarks#17
+# 418-subs-4300-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 4441-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 46-pumps: HydroCouple/openswmm.engine.benchmarks#17
+# 4610-h-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 4900-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 500-h-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 5370-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 6150-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 6250-h-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 6250-h-h-elements-f538d5: HydroCouple/openswmm.engine.benchmarks#17
+# 6715-nodes-400-subs: HydroCouple/openswmm.engine.benchmarks#17
+# 700-h-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 700-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 701-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# 71-h-h-elements-si-units: HydroCouple/openswmm.engine.benchmarks#17
+# 77-h-h-elements-1: HydroCouple/openswmm.engine.benchmarks#17
+# 780-h-h-si-units-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 831-h-h-si-units-elements: HydroCouple/openswmm.engine.benchmarks#17
+# 831-h-h-si-units-elements-1: HydroCouple/openswmm.engine.benchmarks#17
+# 90-h-h-si-units-elements-1: HydroCouple/openswmm.engine.benchmarks#17
+# 90-h-h-si-units-elements-2: HydroCouple/openswmm.engine.benchmarks#17
+# 950-subs-600-nodes-si-units: HydroCouple/openswmm.engine.benchmarks#17
+# bend: HydroCouple/openswmm.engine.benchmarks#17
+# clocktime-pump-rules-hydraulics: HydroCouple/openswmm.engine.benchmarks#17
+# dummy-polygon-for-subcatchments: HydroCouple/openswmm.engine.benchmarks#17
+# exam1-sw5-external-load-of-tss: HydroCouple/openswmm.engine.benchmarks#17
+# exam2-with-numerical-problem-sw5: HydroCouple/openswmm.engine.benchmarks#17
+# exam2-with-tide-sw5: HydroCouple/openswmm.engine.benchmarks#17
+# exam2-with-tide-sw5-swmm5-ncimm: HydroCouple/openswmm.engine.benchmarks#17
+# existing-network: HydroCouple/openswmm.engine.benchmarks#17
+# extran-pid-master: HydroCouple/openswmm.engine.benchmarks#17
+# extran1-irregular: HydroCouple/openswmm.engine.benchmarks#17
+# extran3-dummy-link: HydroCouple/openswmm.engine.benchmarks#17
+# extran3-rc: HydroCouple/openswmm.engine.benchmarks#17
+# extran3-rtc: HydroCouple/openswmm.engine.benchmarks#17
+# extran8a: HydroCouple/openswmm.engine.benchmarks#17
+# extran8a-slot: HydroCouple/openswmm.engine.benchmarks#17
+# froude-dampen: HydroCouple/openswmm.engine.benchmarks#17
+# froude-dampen-hydraulics: HydroCouple/openswmm.engine.benchmarks#17
+# future2050: HydroCouple/openswmm.engine.benchmarks#17
+# gate-control-3: HydroCouple/openswmm.engine.benchmarks#17
+# greenville-si-1-month: HydroCouple/openswmm.engine.benchmarks#17
+# high-low-flow: HydroCouple/openswmm.engine.benchmarks#17
+# indy-small: HydroCouple/openswmm.engine.benchmarks#17
 # initflow-extran-0: new case admitted over the ceiling by maintainer decision 2026-12-10; value measured on macOS, confirm on the first nightly
+# kevin-test-model: HydroCouple/openswmm.engine.benchmarks#17
+# kevin-test-model-v12: HydroCouple/openswmm.engine.benchmarks#17
+# lid1d: HydroCouple/openswmm.engine.benchmarks#17
+# linear-vsp-pump: HydroCouple/openswmm.engine.benchmarks#17
+# many-gages: HydroCouple/openswmm.engine.benchmarks#17
+# many-lakes: HydroCouple/openswmm.engine.benchmarks#17
+# many-transects-vertex: HydroCouple/openswmm.engine.benchmarks#17
+# master-extran-rtc: HydroCouple/openswmm.engine.benchmarks#17
+# ocp-neid123-base-alt-v3-h: HydroCouple/openswmm.engine.benchmarks#17
+# one-sub-pump-model: HydroCouple/openswmm.engine.benchmarks#17
+# onsag-curb-inlet-12-backwater: HydroCouple/openswmm.engine.benchmarks#17
+# reverse-flow: HydroCouple/openswmm.engine.benchmarks#17
+# river: HydroCouple/openswmm.engine.benchmarks#17
+# routing-init-flow: HydroCouple/openswmm.engine.benchmarks#17
+# rtcexample: HydroCouple/openswmm.engine.benchmarks#17
+# runoff39-sw5: HydroCouple/openswmm.engine.benchmarks#17
+# scanlon: HydroCouple/openswmm.engine.benchmarks#17
+# session11-continuous-groundwater: HydroCouple/openswmm.engine.benchmarks#17
+# session15-runoff47-sw5: HydroCouple/openswmm.engine.benchmarks#17
+# session18-greenvillesnowmelt: HydroCouple/openswmm.engine.benchmarks#17
+# session28-one-sub-pump-model: HydroCouple/openswmm.engine.benchmarks#17
+# session46-tunnelmh: HydroCouple/openswmm.engine.benchmarks#17
+# session77-mystorm-all: HydroCouple/openswmm.engine.benchmarks#17
+# simple-two-pump-model: HydroCouple/openswmm.engine.benchmarks#17
+# surcharge-level-example: HydroCouple/openswmm.engine.benchmarks#17
+# surcharge-level-example-with-50footsurchagelevels-ponding: HydroCouple/openswmm.engine.benchmarks#17
+# swmm5-pid-example: HydroCouple/openswmm.engine.benchmarks#17
+# test-inet-offset-3foot: HydroCouple/openswmm.engine.benchmarks#17
+# user1-all-open-shapes: HydroCouple/openswmm.engine.benchmarks#17
+# user3-rect-closed-varied: HydroCouple/openswmm.engine.benchmarks#17
+# user3-semi-circular: HydroCouple/openswmm.engine.benchmarks#17
+# v15-2002-nodes-19-rdii-nodes: HydroCouple/openswmm.engine.benchmarks#17
+# youville-parking-lot: HydroCouple/openswmm.engine.benchmarks#17
 case,pct_not_converging,continuity_err
 100-subcatchments,70.55,-1.707
-1000-node,3.15,-0.947
-1045-h-h-elements,56.61,1.87
+1000-node,3.15,-0.938
+1045-h-h-elements,56.61,1.874
 1050-h-h-si-units,6.02,-0.053
 1050-h-h-si-units-1,8.94,-0.011
-1080-nodes,1.48,-0.802
+1080-nodes,1.48,-0.77
 1084-nodes-84-rdii-si-units,87.27,-0.061
 1174-h-elements,7.56,-5.543
-118-nodes,50.17,1.14
-1200-nodes,3.22,-4.518
-121005-eastern-and-western-forcemains,94.95,0.789
+118-nodes,38.69,1.267
+1200-nodes,3.14,1.064
+121005-eastern-and-western-forcemains,94.95,0.788
 1220-nodes,87.27,-0.061
-12350-h-elements,98.57,-1.656
-12840-nodes,100.0,-338601.012
-132-nodes-96-subs,6.92,2.328
+12350-h-elements,98.6,-1.693
+12840-nodes,100.0,-338590.308
+132-nodes-96-subs,6.92,0.285
 1350-nodes,3.74,-0.028
 1365-nodes,83.82,-8.291
 1369-nodes,87.24,-4.351
 14-outfalls,0.02,2.459
-14-pumps,99.33,0.002
-1465-nodes,95.73,0.955
-1481-nodes,75.11,9.666
+14-pumps,99.33,0.006
+1465-nodes,95.73,0.958
+1481-nodes,75.11,9.669
 15-subs-si-units,0.0,-1.947
 1561-h-h-elements,100.0,9.466
 1563-nodes-si-units,5.13,4.381
-1610-nodes-600-subs-si,96.42,-0.606
-1658-h-h-elements,100.0,-9.567
-17-sub-90-link-usa-units,28.55,-5.626
+16000-nodes,0.69,-12.364
+1610-nodes-600-subs-si,96.41,-0.606
+1658-h-h-elements,100.0,-9.564
+17-sub-90-link-usa-units,1.37,-0.763
 174-nodes,18.46,8.202
 1758-h-elements,16.69,0.001
 1771-h-elements,100.0,0.146
 1845-h-h-elements,99.98,0.674
-1845-h-h-elements-1,99.56,0.328
-1900-nodes,100.0,-9064499.291
+1845-h-h-elements-1,99.56,0.335
+1900-nodes,100.0,-9064497.488
 1943-h-h-elements-si-units,23.42,0.325
-1950-h-h-elements,10.69,0.077
+1950-h-h-elements,10.69,0.087
 1996-h-elements,26.01,0.49
-20-pumps-26-rgs,27.32,-0.762
+20-pumps-26-rgs,27.43,-0.698
 20-subs-1050-nodes,43.86,2.133
 200-nodes,91.99,-23.125
-2002-nodes-19-rdii-nodes,99.77,1.755
+2002-nodes-19-rdii-nodes,99.74,1.777
 2009-nodes-si,13.7,0.005
-2015-h-h-elements,58.75,5.295
-2015-simple-yet-interesting-network-infoswmm-13,0.52,-1.766
+2015-h-h-elements,62.19,5.263
+2015-simple-yet-interesting-network-infoswmm-13,0.5,-1.812
 2020-nodes-low-dwf,50.26,0.455
 2079-nodes,98.01,0.001
 209-h-h-si-units,3.04,-0.009
-211-h-h-elements,3.64,-0.007
-2169-h-h-elements,99.85,-29.913
-2180-nodes,75.47,-13.866
+211-h-h-elements,3.6,-0.006
+2169-h-h-elements,99.71,-9.106
+2180-nodes,75.81,-12.857
 2200-nodes,2.49,0.0
 221-h-h-si-units-elements,8.74,-1.082
 221-h-h-si-units-elements-hydraulics,8.74,-1.082
-222-pumps,99.99,45.425
+222-pumps,99.99,45.428
 2227-nodes-rdii,5.91,1.342
 225-h-elements,96.88,-5.767
 2293-h-elements,99.72,5.249
-2383-h-h-link-elements,26.83,0.731
+2383-h-h-link-elements,26.83,0.742
 2425-h-si-units-elements,44.59,6.192
-2431-h-h-elements,58.76,0.945
+2431-h-h-elements,52.02,0.939
 245-h-h-si-units,1.33,0.18
-2451-h-h-elements-si-units,99.84,-0.11
+2451-h-h-elements-si-units,99.58,0.116
 2557-h-si-units,41.01,16.559
 27-nodes-5-subs,1.1,-0.092
-270-h-h-elements,35.35,0.447
-275-subs-1-gw-3500-nodes,84.28,0.711
-276-nodes,12.15,-0.029
+270-h-h-elements,25.97,0.424
+275-subs-1-gw-3500-nodes,81.03,0.704
+276-nodes,11.78,-0.023
 2780-h-h-elements,70.47,-1.615
-28-sub-266-link-usa-units,0.39,7.551
+28-sub-266-link-usa-units,0.44,7.603
 296-h-h-elements,6.71,-0.162
 2d-lid-wq5-swmm5,28.48,0.134
-30-orifices,12.54,0.321
-3000-nodemodel,77.99,-2.137
-3005-h-h-elements,10.98,-2.125
-3005-h-h-elements-swmm5-ncimm,25.18,-1.468
+3000-nodemodel,77.08,-1.7
+3005-h-h-elements,3.31,-4.606
+3005-h-h-elements-swmm5-ncimm,5.09,-3.648
 3010-h-h-elements,57.92,1.746
-305-h-h-elements,100.0,1.366
+305-h-h-elements,100.0,1.346
 31-subs,1.18,-0.001
-312-h-h-elements,0.17,-5.542
+312-h-h-elements,0.17,1.239
 314-h-h-elements,5.94,0.019
 314-h-h-elements-2,6.03,0.363
+32-weirs,0.0,1.132
+3224-nodes,58.22,2.185
 325-nodes,0.31,-46.669
 337-nodes,0.04,1.048
-3440-h-h-elements,99.51,-11.0
+3440-h-h-elements,99.46,-1.253
 3487-h-elements-si-units,55.67,-5.389
-3600-h-elements,3.17,-132.889
+3600-h-elements,7.54,4.005
 375-h-h-elements,93.53,1.319
-380-nodes,86.21,-0.452
-3900-h-h-elements,96.42,-0.606
+380-nodes,86.21,-0.219
+3900-h-h-elements,96.41,-0.606
 392-nodes,98.45,-30420.444
 393-h-elements,28.17,18.48
 3974-subs-horton,5.67,-0.03
-3998-h-elements,100.0,0.847
-3pumps,23.16,-1.219
+3998-h-elements,100.0,0.865
+3pumps,24.37,-0.459
 3secondpulse-example-sw5,73.53,2.743
-405-h-h-elements,11.53,0.807
+405-h-h-elements,8.75,0.289
 408-h-h-elements,70.55,-1.707
-418-subs-4300-nodes,40.07,0.25
+418-subs-4300-nodes,40.07,0.259
 4188-h-si-units,50.26,0.455
-4190-nodes,99.84,12.679
-429-h-h-elements,6.56,-0.08
+4190-nodes,99.84,12.616
+429-h-h-elements,6.56,-0.005
 43a-h-h-elements,4.08,0.002
 43a-h-h-elements-swmm5-ncimm,3.8,0.001
+4441-nodes,1.48,0.13
 449-h-elements,50.7,1.626
 450-nodes,94.96,-3.435
 4569-nodes-swmm5-ncimm,0.0,13.103
-46-pumps,24.85,4.06
-4610-h-h-elements,96.39,-0.264
+46-pumps,26.26,3.322
+4610-h-h-elements,96.25,-0.268
 4614-h-h-elements,1.74,0.372
-4614-h-h-si-units-elements,92.73,-47.921
+4614-h-h-si-units-elements,92.73,-46.747
 463-h-si-units-elements,5.78,-22.684
-4687079-extran-pid-3-master,15.28,-1.062
-470-h-h-elements,23.35,-1.587
-470-h-h-elements-swmm5-ncimm,20.8,0.128
+4687079-extran-pid-3-master,15.18,-0.356
+470-h-h-elements,19.0,-0.073
+470-h-h-elements-swmm5-ncimm,17.95,0.124
 4740-h-elements,100.0,-0.635
 476-h-h-elements,1.09,0.093
-48-subs,8.89,0.223
-4900-nodes,93.67,1.715
+48-subs,6.08,-0.016
+4900-nodes,93.67,1.716
 491-nodes-490-circular-links,18.13,0.366
 5-h-h-elements,6.9,-0.168
-50-transects,0.0,8.49
-500-h-h-elements,2.36,0.35
+50-transects,0.0,8.367
+500-h-h-elements,2.36,0.392
 5000-links-linear-links,1.18,1.032
 505-h-h-elements,22.83,-65.503
-5250-h-elements,88.58,-6.146
+5250-h-elements,88.58,-6.144
 534-node-tunnel-network-300-subs,53.94,52.491
+5370-nodes,25.42,21.211
 54-h-elements-no-outfall-si-units,30.39,25.574
 5500-nodes,97.44,0.641
 557-h-h-elements,1.42,0.801
-559-h-h-elements,38.46,2.475
-57736-h-elements-si-units,99.19,-0.555
+559-h-h-elements,38.41,2.471
+57736-h-elements-si-units,99.19,-0.554
 589-h-elements,99.7,12.572
-59-nodes,4.01,-0.0
-5920-nodes,82.31,0.179
+59-nodes,3.95,-0.0
+5920-nodes,82.3,0.158
 5931-h-elements-si-units,99.78,-12.606
 5node-pump-model,0.0,97.675
 6058-h-h-elements,99.75,-0.292
-6150-nodes,0.69,17.626
-6250-h-h-elements,94.02,-21.317
-6250-h-h-elements-f538d5,95.81,-24.17
+6150-nodes,0.68,17.641
+6250-h-h-elements,94.21,-26.537
+6250-h-h-elements-f538d5,95.85,-26.283
 64-pumps-7000-fm-dw-h-h-elements,100.0,-53.04
 6450-h-h-elements,71.03,0.058
 65-nodes,8.58,1.923
 6500-nodes,99.81,7.6
-6715-nodes-400-subs,6.05,1.716
-675-h-h-elements,0.68,3.886
+6715-nodes-400-subs,6.32,1.71
+675-h-h-elements,0.65,3.848
 699-h-h-elements,93.44,-0.358
-7-subs,1.03,-0.543
-700-h-elements,13.52,0.189
-700-nodes,98.55,8.876
-701-nodes,3.3,-0.04
-71-h-h-elements-si-units,13.88,-0.025
+700-h-elements,13.57,0.164
+700-nodes,98.33,12.647
+701-nodes,3.3,-0.078
+71-h-h-elements-si-units,10.71,0.05
 735-h-h-elements,0.52,1.327
 739300,7.57,-0.284
 739300-with-storage,0.0,25.322
 739300-with-storage-027ba6,0.0,25.322
 750-nodes,0.03,-5.545
 751-nodes,0.16,-5.461
-757-nodes,4.12,0.062
+757-nodes,4.08,0.062
 761-nodes,0.0,-2.796
-77-h-h-elements,0.0,-4.311
-77-h-h-elements-1,0.0,-2.196
-780-h-h-si-units-elements,87.78,0.02
+77-h-h-elements,0.0,-2.878
+77-h-h-elements-1,0.0,-4.612
+780-h-h-si-units-elements,87.78,0.022
 79-pumps-440-h-h-elements,99.88,-1.346
 8-subs,3.59,-0.17
 800-node-sewer,15.86,3.572
 830-h-h-elements,86.11,2.152
-831-h-h-si-units-elements,17.17,-2.313
-831-h-h-si-units-elements-1,17.17,-2.313
-8485-nodes,66.07,-0.418
+831-h-h-si-units-elements,17.3,-0.046
+831-h-h-si-units-elements-1,17.3,-0.046
+8485-nodes,66.0,-0.366
 855-h-elements,9.8,2.895
 9-subs,2.93,0.896
-90-h-h-si-units-elements,0.0,-4.311
-90-h-h-si-units-elements-1,0.0,-2.196
-90-h-h-si-units-elements-2,0.0,-2.196
+90-h-h-si-units-elements,0.0,-2.878
+90-h-h-si-units-elements-1,0.0,-4.612
+90-h-h-si-units-elements-2,0.0,-4.612
 904-h-h-elements,100.0,0.024
 915-nodes,6.84,0.123
 9388021-bod5,2.41,-0.88
-950-subs-600-nodes-si-units,39.73,0.06
+950-subs-600-nodes-si-units,31.01,0.332
 952-nodes,8.41,-1902.602
 960-h-h-elements-si-units,4.04,-0.383
-977-h-h-si-units-elements,6.37,-13.323
+977-h-h-si-units-elements,6.37,-13.319
 addedpondedarea-swmm-file,3.05,-0.839
 airbreak-model,1.08,0.113
-akanyen,0.0,4.24
+akanyen,0.0,3.367
 allow-ponding-low-ce,2.78,-0.216
 allweirs-orifices,7.01,-0.026
 attenuation-10foot-example-sw5,58.54,15.242
 backinflow,3.09,0.357
 barrels-custom-shape,2.99,-0.019
-bend,14.22,0.31
+bend,14.22,0.312
 boone-trace,11.86,-5.765
 bug-item11-swmm5-1-014-more-links-than-nodes,3.61,-0.047
 bug-item8-link-seepage,4.31,0.02
-clocktime-pump-rules,31.42,-7.737
-clocktime-pump-rules-hydraulics,31.16,-7.721
-constant-inflow-example-1,25.69,1.426
+clocktime-pump-rules,31.37,-0.682
+clocktime-pump-rules-hydraulics,31.93,-0.673
+constant-inflow-example-1,25.69,1.203
 critical-downstream-example,3.04,5.942
 critical-downstream-example-sw5,15.31,8.012
 critical-upstream-downstream-example-sw5,14.9,0.3
 critical-upstream-example-sw5,12.06,12.012
-cycling-pumps,12.07,-0.65
-cycling-pumps-hydraulics,12.07,-0.65
+cycling-pumps,11.55,0.15
+cycling-pumps-hydraulics,11.55,0.15
 dividers-in-dynamic-wave,0.0,-1.211
 double-fm,64.26,-0.17
 dr6,0.0,8.271
-dummy-polygon-for-subcatchments,0.01,2.861
+dummy-polygon-for-subcatchments,0.01,2.866
 edsyphon,12.86,7.042
 edsyphon-swmm5-ncimm,10.24,6.223
 epanet-swmm-hazen-williams-comparison,6.81,1.183
@@ -217,30 +322,31 @@ err-cyclic-treatment,3.89,-0.224
 exam1,3.96,-0.053
 exam1-no-adverse-slopes-sw5,3.49,0.02
 exam1-no-adverse-slopes-sw5-owa-extran,3.49,0.02
-exam1-sw5-external-load-of-tss,2.57,-0.052
-exam2-long-step-sw5,14.63,-2.954
+exam1-sw5-external-load-of-tss,1.21,-0.057
+exam2-long-step-sw5,14.63,1.49
 exam2-with-dummy-link-sw5,5.01,0.082
-exam2-with-numerical-problem-sw5,2.23,-0.038
-exam2-with-tide-sw5,3.96,0.733
-exam2-with-tide-sw5-swmm5-ncimm,3.96,0.733
-exam21-sw5,0.0,4.502
-exam21-sw5-swmm5-ncimm,0.0,4.502
+exam2-with-numerical-problem-sw5,1.23,0.224
+exam2-with-tide-sw5,3.96,3.113
+exam2-with-tide-sw5-swmm5-ncimm,3.96,3.113
+exam21-sw5,0.0,2.991
+exam21-sw5-swmm5-ncimm,0.0,2.991
 exam30-sw5,0.0,-1.453
 exam30-sw5-swmm5-ncimm,0.0,-1.453
 exam60-sw5,9.55,-0.143
 exam60-sw5-swmm5-ncimm,9.55,-0.143
 exam7-with-pump3-sw5,35.59,0.124
 exam7-with-pump3-sw5-swmm5-ncimm,3.49,-0.067
-exam7-with-pump3-ts-rule,10.0,-0.264
+exam7-with-pump3-ts-rule,9.93,-0.264
 exam80a,10.18,-0.001
 exam80a-swmm5-ncimm,10.18,-0.001
 example2b,3.33,0.218
 example2c,14.1,0.002
 example7-inlets,1.83,0.06
+existing-network,26.45,-0.429
 existing-system-2008,0.01,-7.534
-extran-master-one-sub,0.0,-10.211
-extran-master-swmm34-example-sw5,43.64,-0.628
-extran-pid-master,24.4,-0.061
+extran-master-one-sub,0.0,-1.957
+extran-master-swmm34-example-sw5,42.67,-0.566
+extran-pid-master,24.68,0.05
 extran1,3.68,0.011
 extran1-arch,7.43,0.015
 extran1-baskethandle,8.06,0.009
@@ -248,8 +354,8 @@ extran1-baskethandle-hydraulics,8.06,0.009
 extran1-catenary,7.85,0.007
 extran1-catenary-hydraulics,7.85,0.007
 extran1-circular,11.94,0.158
-extran1-control-rules,10.62,-0.684
-extran1-control-rules-wq,10.42,-0.55
+extran1-control-rules,10.62,0.331
+extran1-control-rules-wq,10.42,0.376
 extran1-custom,12.85,-0.164
 extran1-egg,9.31,-0.032
 extran1-egg-hydraulics,9.31,-0.032
@@ -262,36 +368,27 @@ extran1-gothic-hydraulics,8.26,0.01
 extran1-horizontal-ellipse,7.71,0.021
 extran1-horseshoe,8.19,-0.002
 extran1-horseshoe-hydraulics,8.19,-0.002
-extran1-irregular,11.11,-0.394
+extran1-irregular,0.0,1.291
 extran1-modified-baskethandle,8.68,-0.156
 extran1-negative-depth,3.96,-0.056
-extran1-parabolic,6.46,-0.185
-extran1-parabolic-hydraulics,6.46,-0.185
-extran1-power,6.46,-0.188
-extran1-power-hydraulics,6.46,-0.188
 extran1-rect-closed,10.21,-0.131
 extran1-rect-closed-hydraulics,10.21,-0.131
-extran1-rect-open,10.35,-0.129
-extran1-rect-open-hydraulics,10.35,-0.129
 extran1-rect-round,10.97,-0.119
 extran1-rect-triangular,9.31,0.013
-extran1-rectangular,8.89,-0.173
 extran1-semi-circular,7.99,-0.017
 extran1-semi-circular-hydraulics,7.99,-0.017
 extran1-semi-elliptical,8.06,0.008
 extran1-semi-elliptical-hydraulics,8.06,0.008
-extran1-triangular,6.04,-0.012
-extran1-triangular-hydraulics,6.04,-0.012
-extran2,3.68,-4.052
-extran2-slot,0.28,-4.114
+extran2,3.68,0.408
 extran3-bottom-orifice-si-units,0.0,-27.493
 extran3-bottom-rect-orifice-si-units,0.0,-27.397
-extran3-dummy-link,1.81,0.05
+extran3-dummy-link,1.81,0.051
 extran3-dummy-links,4.65,-0.075
-extran3-noinflow,0.0,-26.81
-extran3-noinflow-circular-outfall,0.0,-7.687
-extran3-rc,1.18,-0.367
-extran3-rtc-rule,4.17,-1.459
+extran3-noinflow,0.0,-2.139
+extran3-noinflow-circular-outfall,0.0,-1.212
+extran3-rc,1.25,-0.38
+extran3-rtc,47.57,-0.569
+extran3-rtc-rule,4.17,-1.242
 extran3-side-open-close-orifice-si-units,0.0,-28.155
 extran3-side-open-close-rect-orifice-si-units,0.0,-27.852
 extran3-side-orifice-si-units,0.0,-28.155
@@ -312,95 +409,97 @@ extran6-type3,1.81,0.148
 extran6-type3-control-rule,2.71,0.268
 extran6-type4,1.81,0.148
 extran6-type4-control-rule,2.71,0.268
-extran7,3.68,0.05
+extran7,3.68,0.049
 extran7-rules,3.82,0.026
-extran8a,0.0,-1.006
-extran8a-slot,0.0,-1.006
+extran8a,0.0,1.287
+extran8a-slot,0.0,1.287
 feng-scs-test-model,3.42,-0.023
-fixed-neid3-existingb-m,22.88,-63.128
+fixed-neid3-existingb-m,7.33,1.008
 flat-example-1,1.1,0.004
 flat-fm-sealevel,100.0,0.975
 fm-example2,5.95,0.115
 fm-offset-issue,15.61,4.549
-force-main-example,51.74,-2.355
-force-main-example-swmm5-ncimm,51.74,-2.355
+force-main-example,51.67,-2.355
+force-main-example-swmm5-ncimm,51.67,-2.355
 force-main-reynolds,1.5,0.074
-froude-dampen,5.92,0.71
-froude-dampen-hydraulics,5.92,0.71
+froude-dampen,5.97,0.709
+froude-dampen-hydraulics,5.97,0.709
 froude-ignore,5.84,0.706
 froude-keep,6.26,0.795
-future2050,61.58,-0.173
-future2050-swmm5-ncimm,55.2,-2.128
-gate-control-3,0.0,4.074
-greenville-si-1-month,22.22,-80.355
-greenvillesnowmelt,1.11,0.063
+future2050,61.17,4.065
+future2050-swmm5-ncimm,34.4,0.126
+gate-control-3,0.0,4.078
+greenville-si-1-month,20.54,-80.625
+greenvillesnowmelt,1.1,0.055
 gw,1.44,0.052
 high-bc-critical-upstream-downstream-example-sw5,2.51,-0.766
 high-bc-critical-upstream-downstream-example-sw5-swmm5-ncimm,13.38,0.769
-high-low-flow,59.27,5.848
-horton-continuous-model,3.2,0.001
+high-low-flow,58.99,6.319
+horton-continuous-model,3.14,0.001
 hrsdtest-cim-7,31.04,0.536
 hrsdtest-cim-7-hydraulics,31.04,0.536
 hw-forcemain-calculation,0.17,1.297
-indy-small,99.26,5.691
-infloworificerule,25.17,-0.957
+indy-small,99.28,5.715
+infloworificerule,25.0,-0.258
 infosewer-icm,99.98,-1.261
 infosewer-icm-hydraulics,99.98,-1.261
 infoswmm-chapter7-780-si-units-elements,34.5,0.19
 initflow-extran-0,1.55,0.0
 jutras,0.0,23.582
-lakes,9.75,-23.86
+kevin-test-model,1.7,-0.0
+kevin-test-model-v12,1.7,-0.0
+lakes,9.75,-23.683
 leaping-weir-2nd,2.27,-0.03
 lid-master-sustain,5.21,2.49
-lid1d,18.62,0.292
-linear-force-main,100.0,4.09
+lid1d,18.83,0.121
+linear-force-main,100.0,4.069
 linear-links,1.06,3.398
-linear-vsp-pump,17.51,-1.192
+linear-vsp-pump,17.71,-0.462
 longfm,13.82,-0.013
 looped-example-1,2.72,1.802
 looped-example-1-sw5,2.72,1.802
 looped-fm,1.63,-1.344
 looped-fm-hydraulics,1.63,-1.344
 manifold-pumps,56.32,1.816
-many-gages,28.11,0.039
-many-isolated-nodes-special,0.21,1.406
-many-lakes,99.67,1.243
-many-links-to-one-node,1.26,-0.065
-many-transects-vertex,0.02,-9.058
-master-extran-orifice-control,17.19,-1.188
-master-extran-rtc,72.02,1.682
-master-extran-with-storage,19.44,-0.651
-miami-usgs-rdii,5.31,4.341
+many-gages,28.09,0.05
+many-isolated-nodes-special,0.18,1.005
+many-lakes,99.67,1.295
+many-links-to-one-node,1.22,0.016
+many-transects-vertex,0.02,-9.062
+master-extran-orifice-control,16.6,-0.462
+master-extran-rtc,72.02,3.502
+master-extran-with-storage,17.87,0.139
+miami-usgs-rdii,5.31,4.34
 miami-usgs-rdii-runon,7.24,0.503
 mikeurbancn,4.76,1.969
-mj-dubai,90.93,-36.63
+mj-dubai,90.2,-36.282
 mod-extran1,1.32,-0.001
-new-rtcexample,54.37,-0.744
+new-rtcexample,54.33,0.014
 nimmer,100.0,-0.0
-ocp-neid123-base-alt-v3-h,37.09,-0.468
+ocp-neid123-base-alt-v3-h,37.41,-0.493
 offset-critical-upstream-downstream-example-4b-sw5,2.42,13.368
 one-orifice-model,7.16,2.081
 one-pump-fm,0.39,-2.271
-one-sub-pump-model,2.59,0.431
+one-sub-pump-model,2.75,0.432
 onsag-curb-inlet-12,0.0,-1.013
-onsag-curb-inlet-12-backwater,0.0,-1.056
-orifice,4.92,0.536
-orifice-closing-rules,28.75,-0.965
+onsag-curb-inlet-12-backwater,0.0,-1.222
+orifice,4.91,0.531
+orifice-closing-rules,28.36,-0.25
 other-loss-network,1.87,-0.215
 phantomstorage,0.0,61.148
-pid-extran-master-swmm34-example-sw5,58.89,-0.796
-pid-extran-master-swmm34-example-sw5-hydraulics,58.89,-0.796
+pid-extran-master-swmm34-example-sw5,57.31,-0.741
+pid-extran-master-swmm34-example-sw5-hydraulics,57.31,-0.741
 pitfalls,100.0,0.768
 pressure-net,78.7,-0.252
 project15,0.0,-1.947
-pump-cycling,12.07,-0.656
+pump-cycling,11.55,0.146
 pump-exam,59.45,0.575
 pump-scatter-si-units,52.17,0.5
-pump4-rating-curve-comparison,28.95,-0.465
+pump4-rating-curve-comparison,27.2,-0.445
 quickq1,18.45,-0.031
 really-long-pipe-swmm5,0.0,-1.105
-reverse-flow,36.11,-8.961
-river,0.0,1.075
+reverse-flow,36.11,-9.225
+river,0.0,1.232
 road,0.0,-3.924
 routing-allow-ponding,2.5,-0.009
 routing-cms-units,3.5,-0.018
@@ -410,73 +509,71 @@ routing-force-main-dw,2.56,-0.009
 routing-force-main-hw,2.42,-0.009
 routing-inertial-full,2.67,-0.003
 routing-inertial-partial,2.08,-0.004
-routing-init-depth,2.56,-0.013
-routing-init-flow,2.75,0.0
+routing-init-depth,2.56,-0.006
+routing-init-flow,2.75,-0.022
 routing-lengthening-step,2.5,-0.009
 routing-losses-flapgates,3.0,-0.012
-routing-mixed-shapes,6.08,-0.035
+routing-mixed-shapes,6.06,-0.026
 routing-multi-inflows,1.56,0.027
 routing-normal-froude,2.42,-0.008
-routing-orifice,2.29,-0.001
-routing-outfall-fixed,3.47,-0.013
+routing-orifice,2.29,-0.0
+routing-outfall-fixed,3.47,-0.006
 routing-outfall-gated,2.5,-0.009
 routing-outfall-normal,1.78,-0.007
-routing-outfall-tidal,3.17,-0.051
-routing-outfall-timeseries,3.86,-0.05
+routing-outfall-tidal,3.17,-0.009
+routing-outfall-timeseries,3.86,-0.045
 routing-outlet-rating,18.77,-2.543
 routing-skip-steady,4.44,4.056
 routing-surcharge-extran,2.5,-0.009
-routing-surcharge-slot,58.14,20.713
 routing-threads4,2.5,-0.009
 routing-variable-step,2.14,-0.003
-rtcexample,24.85,-0.989
-rubinato-2017-flume-steady-s2,0.17,6.788
+rtcexample,24.98,-0.269
 runoff19-withcn-sw5,0.0,-1.895
 runoff31-sw5,50.1,2.64
-runoff39-sw5,78.56,-0.445
+runoff39-sw5,78.65,-0.448
 runoff47-sw5,5.12,4.217
 sampleram,11.69,-0.183
-scanlon,4.56,-0.08
+scanlon,4.94,-0.081
 sea-level-fm,100.0,1.939
 sea-level-pump-model-290-h-elements,100.0,0.975
 sea-level-pump-model-290-h-elements-hydraulics,100.0,0.975
-seepage,0.68,3.886
+seepage,0.65,3.848
 session1-user1,8.06,0.084
-session11-continuous-groundwater,4.67,-0.056
-session13-user5-sub-patterns,0.14,-2.238
+session11-continuous-groundwater,4.64,-0.058
+session13-user5-sub-patterns,0.14,1.342
 session14-usgs-mami-cumulative-rainfall,3.62,-0.314
 session14-usgs-miami,5.12,4.217
-session15-runoff47-sw5,5.59,-0.077
-session18-greenvillesnowmelt,1.87,-0.008
+session15-runoff47-sw5,5.79,5.107
+session18-greenvillesnowmelt,1.87,-0.012
 session19-cn-hydrology,1.27,-0.008
 session20-5-h-h-elements,6.9,-0.168
-session28-one-sub-pump-model,2.59,0.431
+session28-one-sub-pump-model,2.75,0.432
 session36-221-h-h-si-units-elements,8.74,-1.082
-session40-pid-extran-master-swmm34-example-sw5,58.56,-0.738
-session43-clocktime-pump-rules,31.42,-7.737
+session40-pid-extran-master-swmm34-example-sw5,57.41,-0.675
+session43-clocktime-pump-rules,31.37,-0.682
 session45-transect,0.0,1.646
-session46-tunnelmh,1.47,-0.02
+session46-tunnelmh,1.36,-0.024
 session47-pressure-net,81.02,-0.419
-session48-surchargedweirs,2.04,0.317
+session48-surchargedweirs,1.9,0.315
 session52-looped-fm,64.97,-0.529
 session53-looped-example-1,12.61,1.899
 session55-leaping-weir-2nd,2.27,-0.03
 session58-interceptor,99.09,0.642
 session6-singapore,0.0,-1.947
 session60-froude-dampen,5.84,0.706
-session61-cycling-pumps,12.07,-0.65
-session61-infloworificerule,25.17,-0.957
+session61-cycling-pumps,11.55,0.15
+session61-infloworificerule,25.0,-0.258
 session66-infosewer-icm,94.01,-0.687
 session7-siphon-larger-sw5,97.94,0.554
 session74-449-h-elements,50.66,1.395
 session75-infoswmm-chapter7-780-si-units-elements,34.5,0.19
-session76-tunnels,72.37,1.379
-session77-mystorm-all,1.84,-0.361
+session76-tunnels,71.01,1.219
+session77-mystorm-all,1.93,-0.054
 session81-small-pump-fm-model,97.11,0.091
 si-gw-model,1.87,0.929
 si-nippean,100.0,-25.16
 si-very-simple-cfs-flow-import-icm-swmm,0.0,-3.632
-simple-two-pump-model,0.02,1.822
+simple-two-pump-model,0.02,3.951
 single-fm,0.0,-7.581
 siphon-1-sw5,5.41,0.063
 siphon-flat,1.74,0.107
@@ -484,39 +581,39 @@ siphon-large-sw5,19.23,0.121
 siphon-larger-sw5,19.23,0.121
 skeleton,12.14,0.263
 small-hydraulic-linear-si-units,1.19,-0.315
-small-orifice,0.0,-2.053
+small-orifice,0.0,-1.907
 small-pump-fm,91.81,0.376
 small-pump-fm-hydraulics,91.81,0.376
 small-pump-fm-model,98.56,0.048
-sprenger,13.31,-0.288
+sprenger,13.05,-0.236
 steep-adverse-example-1-sw5,9.23,0.162
 steep-adverse-example-2-sw5,8.17,0.565
 steep-drop-example-2-sw5,94.23,-12.989
 street-curb-inlet-9a,0.0,-1.33
 suds-swmm5-example4,2.29,1.618
-surcharge-level-example,1.2,-0.023
-surcharge-level-example-with-50footsurchagelevels-ponding,2.38,-0.045
-surchargedweirs,2.04,0.317
+surcharge-level-example,1.2,-0.043
+surcharge-level-example-with-50footsurchagelevels-ponding,2.38,-0.064
+surchargedweirs,1.9,0.315
 surchargetest,1.18,-0.016
-swmm-ehh-geog-alvaromiguel-cenario1,0.0,-4.311
+swmm-ehh-geog-alvaromiguel-cenario1,0.0,-2.878
 swmm-forcemain-calculation-dynamic,4.38,1.26
-swmm5-pid-example,17.5,-0.728
+swmm5-pid-example,17.51,0.069
 swsflooding,38.21,0.309
 system,30.48,0.057
-tarp,72.37,1.379
-test-inet-offset-3foot,3.97,-0.03
+tarp,71.01,1.219
+test-inet-offset-3foot,3.99,-0.036
 test1,2.5,-0.009
 test2,3.06,-0.054
 test3,13.59,-0.195
 test4,3.94,0.353
-timeoff,18.38,-2.869
+timeoff,17.91,-0.291
 transect,0.0,1.646
-transect-example,16.93,-4.164
-transect-small,0.0,8.49
+transect-example,2.54,-1.178
+transect-small,0.0,8.367
 user1,8.06,0.084
 user1-2threads,8.06,0.084
 user1-8threads,8.06,0.084
-user1-all-open-shapes,7.26,-0.028
+user1-all-open-shapes,7.14,-0.033
 user1-arch-varied,9.37,-0.077
 user1-average-report,8.06,0.084
 user1-baskethandle,8.08,0.039
@@ -538,43 +635,44 @@ user1-semi-circular,7.14,-0.195
 user1-semi-elliptical,8.04,-0.049
 user1-triangular,7.16,-0.137
 user1-vert-ellipse,10.48,-0.085
-user3-rect-closed-varied,1.07,0.011
-user3-semi-circular,1.2,-0.0
+user3-rect-closed-varied,1.07,0.029
+user3-semi-circular,1.2,0.018
 user4-dummy,7.77,1.117
-user5,0.09,-2.041
-user5-2threads,0.09,-2.041
-user5-8threads,0.09,-2.041
-user5-all-open-shapes,0.06,-1.97
-user5-arch-varied,0.08,-2.033
-user5-average-report,0.09,-2.041
-user5-baskethandle,0.07,-2.04
-user5-catenary,0.11,-2.035
-user5-egg-trunk,0.1,-2.063
-user5-filled-circular,0.1,-2.029
-user5-force-main-dw,0.05,-2.024
-user5-force-main-hw,0.07,-2.039
-user5-gothic,0.09,-2.032
-user5-horiz-ellipse-varied,0.06,-2.029
-user5-horseshoe,0.09,-2.051
-user5-parabolic,0.25,-1.976
-user5-power,0.25,-1.979
-user5-rect-closed-varied,0.07,-2.021
-user5-rect-round,0.06,-2.019
-user5-rect-triangular,0.06,-2.018
-user5-semi-circular,0.07,-2.029
-user5-semi-elliptical,0.07,-2.036
-user5-slot,1.07,-2.733
-user5-sub-patterns,0.23,-2.224
-user5-triangular,0.04,-1.999
-user5-vert-ellipse,0.09,-2.018
+user5,0.09,1.505
+user5-2threads,0.09,1.505
+user5-8threads,0.09,1.505
+user5-all-open-shapes,0.06,1.574
+user5-arch-varied,0.08,1.512
+user5-average-report,0.09,1.505
+user5-baskethandle,0.07,1.506
+user5-catenary,0.11,1.51
+user5-egg-trunk,0.1,1.484
+user5-filled-circular,0.1,1.516
+user5-force-main-dw,0.05,1.521
+user5-force-main-hw,0.07,1.507
+user5-gothic,0.09,1.513
+user5-horiz-ellipse-varied,0.06,1.516
+user5-horseshoe,0.09,1.495
+user5-parabolic,0.06,1.553
+user5-power,0.06,1.549
+user5-rect-closed-varied,0.07,1.525
+user5-rect-round,0.06,1.526
+user5-rect-triangular,0.06,1.527
+user5-semi-circular,0.07,1.516
+user5-semi-elliptical,0.07,1.51
+user5-slot,1.07,0.837
+user5-sub-patterns,0.23,1.329
+user5-triangular,0.04,1.546
+user5-vert-ellipse,0.09,1.527
 usgs-runoff,0.0,1.675
-v13-force-main-example,51.74,-2.355
-v15-2002-nodes-19-rdii-nodes,99.77,1.755
+v13-force-main-example,51.67,-2.355
+v15-2002-nodes-19-rdii-nodes,99.74,1.777
 voss,1.84,-0.01
-vsp-master,36.53,-1.21
-vsp-master-4,17.49,-1.04
+vsp-master,35.69,-0.462
+vsp-master-4,16.8,-0.335
 washington,4.09,-0.026
-weir-rtc,4.65,-1.11
-wq-extran1,3.61,-0.049
+weir-rtc,4.5,-0.474
+wq-extran1,3.61,-0.045
 wq-mass-extran1,3.89,-0.224
-zero-pressure-outfall-with-negative-inverts,13.87,-0.985
+youville-parking-lot,97.41,-552.539
+zero-pressure-outfall-with-negative-inverts,13.87,0.23

@@ -170,8 +170,11 @@ The report figures ride on the run cell: ``continuity_err`` (routing
 continuity, percent), ``runoff_err``, ``quality_err`` (worst pollutant),
 ``pct_not_converging`` and ``wall``. For a dynamic-wave case the first and
 fourth also set the verdict (below); the others only feed the badges. The
-``continuity_warn_pct`` and ``continuity_fail_pct`` fields in the metadata
-schema are not read by any code.
+``continuity_warn_pct`` field in the metadata schema is not read by any code.
+
+A case that declares ``tolerances.continuity_fail_pct`` fails past that limit,
+whatever its routing method or pin. Under ``gate: report`` it keeps its
+``PASS`` and the note records the excess.
 
 .. _grading-solver-health:
 
@@ -185,7 +188,8 @@ its verdict replaced. Two tiers:
 
 * **Tier 1, the ceiling.** At most 1 % of steps not converging and at most
   1 % absolute routing continuity error, exactly. Every case without a pin is
-  held to it, so a new case that is over fails (``FAIL``).
+  held to it, so a new case that is over fails (``FAIL``). A case's declared
+  ``continuity_fail_pct`` replaces the 1 % continuity ceiling.
 * **Tier 2, the pin.** A case already over a ceiling is pinned at its measured
   value, per platform and per engine, in
   ``data/solver_health_pins/<Platform>-<engine>.csv`` (``case``,
@@ -203,6 +207,9 @@ its verdict replaced. Two tiers:
   convergence or continuity figure grades ``UNAVAILABLE`` with ``health:
   no_data``; it is never passed.
 
+A case under ``gate: report`` never gates here either: a verdict that would gate
+stays ``PASS``, and ``health`` and the note say what was found.
+
 Pins are data, reviewed like code. Regenerate them from the score files of one
 nightly run (all shards of one platform):
 
@@ -210,7 +217,8 @@ nightly run (all shards of one platform):
 
    python tools/solver_health_pins.py <scores_nightly.json or folders> [--dry-run]
 
-It prints every pin added, removed, lowered or raised against the file on
+A pinned case with no figure in those scores keeps its pin, and a case under
+``gate: report`` gets none. It prints every pin added, removed, lowered or raised against the file on
 disk, pins both engines at the better value where they disagree, and refuses
 to raise a pin, or to add one to a pin file that already exists, unless
 ``--allow-raise ISSUE`` names the issue that justifies it; the issue is written

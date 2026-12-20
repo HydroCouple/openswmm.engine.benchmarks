@@ -18,7 +18,8 @@ for the case (an entry naming that engine, not '*') is pinned at its own
 measured value instead: its failure is already declared and tracked.
 
 The pin file is data, reviewed like code. The script prints every pin that
-was added, removed, lowered or raised against the file on disk. It refuses to
+was added, removed, lowered or raised against the file on disk. A pinned case
+with no figure in SCORES (not run, or timed out) keeps its pin. The script refuses to
 raise a pin, or to add a pin to a pin file that already exists (a case that
 regressed past its ceiling shows up as an added pin), unless --allow-raise ISSUE
 names the issue that justifies it. The issue is written into the file as a
@@ -66,7 +67,8 @@ def build(runs: dict, cases: dict) -> dict:
     out = {eng: {} for eng in runs}
     for case_id in sorted({c for r in runs.values() for c in r}):
         case = cases.get(case_id)
-        if case is None or not sh.is_dynwave(case.meta, case.tags):
+        if (case is None or not sh.is_dynwave(case.meta, case.tags)
+                or sh.report_only(case.meta)):
             continue
         vals = {eng: list(r[case_id]) for eng, r in runs.items() if case_id in r}
         own = {eng for eng in vals
@@ -80,8 +82,9 @@ def build(runs: dict, cases: dict) -> dict:
                     v[i] = best
         for eng, v in vals.items():
             ex = sh.exempt_halves(case.tags, sh.health_xfail(case.meta, eng))
+            ceiling_ce = sh.continuity_ceiling(case.meta)
             over = (not ex[0] and v[0] > sh.CEILING_NC + sh._EPS) or \
-                   (not ex[1] and abs(v[1]) > sh.CEILING_CE + sh._EPS)
+                   (not ex[1] and abs(v[1]) > ceiling_ce + sh._EPS)
             if over:
                 out[eng][case_id] = (v[0], v[1])
     return out
@@ -136,8 +139,15 @@ def main(argv: list[str] | None = None) -> int:
     for eng, pins in sorted(new.items()):
         path = sh.pin_path(platform, eng, args.out)
         old = sh.load_pins(platform, eng, args.out)
+        # No figure is not a healthy figure: a case that did not run (or timed out)
+        # keeps its pin until a night measures it.
+        kept = {c: v for c, v in (old or {}).items()
+                if c in cases and c not in runs[eng] and not sh.report_only(cases[c].meta)}
+        pins.update(kept)
         changes = diff(old, pins)
         print(f"{path.name}: {len(pins)} pins, {len(changes)} changed")
+        for case in sorted(kept):
+            print(f"  kept     {case}: no figure in these scores")
         for kind, case, text in changes:
             print(f"  {kind:8s} {case}: {text}")
         # An added pin in an existing file is a regression grandfathered, like a raise.

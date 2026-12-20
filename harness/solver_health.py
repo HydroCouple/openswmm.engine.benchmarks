@@ -13,6 +13,10 @@ A two-tier gate for dynamic-wave engine runs (design: the dw-health policy):
   unpinned a half over its ceiling on a platform/engine with no pin file is
            UNAVAILABLE, never PASS.
 
+A case that declares `tolerances.continuity_fail_pct` is held to that limit instead
+of the 1 % continuity ceiling. A case under `tolerances.gate: report` never gates:
+a verdict that would gate stays PASS, with `health` and the note saying why.
+
 Tags (harness/schemas/tags.yaml) exempt a half: `expected_not_converging` the
 non-convergence half, `expected_high_continuity` the continuity half. A known
 defect is an `expected_failures` entry with `check: solver_health` (`engine` '*' or
@@ -102,17 +106,29 @@ def exempt_halves(tags, xfail) -> tuple[bool, bool]:
     return TAG_NC in tags, TAG_CE in tags
 
 
+def continuity_ceiling(meta: dict) -> float:
+    """The case's declared continuity limit, else the default ceiling."""
+    limit = (meta.get("tolerances") or {}).get("continuity_fail_pct")
+    return CEILING_CE if limit is None else float(limit)
+
+
+def report_only(meta: dict) -> bool:
+    """True for a case under `gate: report`, which never gates and so has no pin."""
+    return (meta.get("tolerances") or {}).get("gate") == "report"
+
+
 def _finite(v) -> bool:
     return isinstance(v, (int, float)) and math.isfinite(v)
 
 
-def grade(cell: dict, tags, xfail, pins: dict | None) -> tuple[str, str, str]:
+def grade(cell: dict, tags, xfail, pins: dict | None,
+          ceiling_ce: float = CEILING_CE) -> tuple[str, str, str]:
     """(verdict, health, detail) for one engine run cell."""
     nc_ex, ce_ex = exempt_halves(tags, xfail)
     pin = (pins or {}).get(cell.get("case"))
     halves = [("not converging", cell.get("pct_not_converging"), CEILING_NC, TOL_NC,
                pin[0] if pin else None, nc_ex),
-              ("continuity", cell.get("continuity_err"), CEILING_CE, TOL_CE,
+              ("continuity", cell.get("continuity_err"), ceiling_ce, TOL_CE,
                pin[1] if pin else None, ce_ex)]
     missing = [n for n, v, _c, _t, _p, ex in halves if not ex and not _finite(v)]
     if missing:
@@ -174,7 +190,10 @@ def apply(cell: dict, case, pins: dict | None) -> dict:
     if cell.get("verdict") != "PASS" or not is_dynwave(case.meta, case.tags):
         return cell
     xfail = health_xfail(case.meta, cell.get("solver"))
-    verdict, health, detail = grade(cell, case.tags, xfail, pins)
+    verdict, health, detail = grade(cell, case.tags, xfail, pins,
+                                    continuity_ceiling(case.meta))
+    if report_only(case.meta) and verdict in ("FAIL", "BASELINE-FAIL", "XPASS"):
+        verdict = "PASS"
     cell["verdict"], cell["health"] = verdict, health
     if xfail:
         # Measured detail first: the note is cut at 280 characters and the reason is long.

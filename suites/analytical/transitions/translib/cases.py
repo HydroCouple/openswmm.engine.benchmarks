@@ -135,16 +135,9 @@ CASES: list[Case] = [
         front_stations=(250.0, 480.0),   # arrival times reported (informational)
         q_grade=2.0,
         max_depth=12.0,
-        # DW-slot is expected-fail since an engine regression, owner decision
-        # 2026-11-30 (Nightly 46282036775): first on continuity (#225), then,
-        # once 91d10286 fixed that, on front speed (#231; an A/B with 91d10286
-        # reverted restores -2.35 % and 3.07 m/s exactly). FV and FV-LTS were
-        # too until engine #224 was fixed; they XPASSed from Nightly 46807874067
-        # (head drop 0.118 m off, tol 0.15).
-        modes={**ANALYTIC_ALL, "dw-slot": "xfail"},
-        xfail_notes={
-            "dw-slot": "engine #231: since 91d10286 (the #225 fix) the bore runs "
-                       "2.66 m/s, 11 % slow (tol 10 %); continuity -0.92 %"},
+        # FV and FV-LTS were expected-fail until engine #224 was fixed; they
+        # XPASSed from Nightly 46807874067 (head drop 0.118 m off, tol 0.15).
+        modes=ANALYTIC_ALL,
         # Front SPEED is graded (least-squares x_f(t) over 150-450 m), not
         # absolute arrival: bore formation from the step inflow costs a ~50 s
         # intercept every solver shares, while the propagation speed is the
@@ -154,9 +147,17 @@ CASES: list[Case] = [
         tols={"front_speed_frac": 0.10,
               "head_drop": 0.15,       # |Δh(0..400 m) - Sf*400|, m
               "mass_pct": 0.5},
+        # dw-slot's bore is slow by the water its Sjoberg slot stores above the
+        # full area behind the front (~9.6 % of the inflow over the graded
+        # window; the analytic speed assumes a rigid pipe, and EXTRAN stores
+        # nothing above the crown): 2.66 m/s, 10.6 % under 2.97, since 91d10286
+        # (engine #225) stopped the solver creating that water (-2.35 % ->
+        # -0.92 %). Characteristic of the method, so its speed tolerance is
+        # opened, as for its head on inverted-siphon (owner, 2026-12-05;
+        # benchmarks #1, whose closing comment carries the volume ledger).
         tols_by_solver={"dw": {"mass_pct": 2.0},
                         "dw-legacy": {"mass_pct": 2.0},
-                        "dw-slot": {"mass_pct": 2.0}},
+                        "dw-slot": {"mass_pct": 2.0, "front_speed_frac": 0.15}},
         notes="Ambient column at rest (outfall stage = initial depth); step "
               "inflow 2.0 m3/s pressurizes the pipe end-to-end in ~220 s "
               "(analytic bore speed 2.97 m/s after formation).",
@@ -189,18 +190,12 @@ CASES: list[Case] = [
         # with mesh refinement: -3.1% at 20 m cells, probe4), while the
         # static-slot method melts down at the fixed 1 s step on both
         # engines (refact -37235%, legacy-slot probes -208..-356%).
-        # FV and FV-LTS are expected-fail since engine #224 (owner decision
-        # 2026-11-30): the hold-mean head went from 0.12 m off (22 Aug) to
-        # 3.60 m off; removing 231a6f3d's pressurized-junction exclusion at
-        # 84f8eba7 brings it back to 0.126 m. That residual still misses the
-        # 0.10 m gate after the #224 fix (Nightly 47069960086): engine #232.
-        modes={"fv": "xfail", "fv-lts": "xfail",
+        # FV and FV-LTS are graded against the analytic line again since
+        # engine 3ed4776b (benchmarks #2): friction above the crown now uses
+        # the conveyance velocity, not q over the slot-inflated area, and the
+        # hold-mean head sits 0.025 m off (0.126 m before).
+        modes={"fv": "analytic", "fv-lts": "analytic",
                "dw": "xfail", "dw-slot": "xfail", "dw-legacy": "xfail"},
-        xfail_notes={
-            "fv": "engine #232: the hold-mean head sits 0.126 m off the analytic "
-                  "HGL (gate 0.10) since the #224 fix; DW holds it to 1.4 mm",
-            "fv-lts": "engine #232: the hold-mean head sits 0.126 m off the "
-                      "analytic HGL (gate 0.10) since the #224 fix; DW holds it to 1.4 mm"},
         # Graded on the TIME-MEAN head over the 1500-2700 s peak hold; the
         # hold-window head range at the inflow node is reported alongside so
         # any ringing is never hidden.
