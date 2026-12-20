@@ -1,10 +1,15 @@
 # Y3: A Coruña BLOCK facility, rainfall to sewer through inlets, grate and manholes
 
-Engine `4eb5ff84`, CPU backend, 3 threads, Intel Core i5-1038NG7. 80 runs, all completed, 1.4 h
-of wall time in total. Rules: `scoring_rules.md` (written before the first run; three dated
+Engine `4eb5ff84`, CPU backend, 3 threads, Intel Core i5-1038NG7. 82 runs, all completed, 1.5 h
+of wall time in total. Rules: `scoring_rules.md` (written before the first run; four dated
 entries were added afterwards and are listed in section 8). Every number below comes from
 `tables.md` and the CSV files beside this report, which `suites/coupling/coruna/report.py`
 regenerates.
+
+The two `gage_rain` and two `storage_nodes` runs were made on 20 December 2026 on an Apple M1 Max
+with the same engine commit. The T2 and T4 baselines rerun there match the rows here in every
+printed digit. That machine was busy, so the wall times of those four runs are not comparable
+with the others.
 
 ## 1. What was tested
 
@@ -62,13 +67,18 @@ Three things stand out (figures `hydrographs_set1.png`, `hydrographs_set2.png`):
    start on time, so the rain timing is right; the delay is between the inlets and the outfall
    gauge. Its cause is not established (sewer travel time, the connection pipes whose levels
    were assumed, or the response of the outfall measurement). Peak-time errors of the steady
-   tests (T1–T3, T7–T9) are not meaningful: the peak is a flat plateau.
+   tests (T1–T3, T7–T9) are not meaningful: the peak is a flat plateau. Part of it is the water
+   held in the manholes and inlet boxes: with these as storage nodes of their real plan area
+   (sensitivity `storage_nodes`) the T4 peak is 8 s early instead of 26 s, and the outfall NSE
+   rises from 0.89 to 0.98 in T2 and from 0.49 to 0.66 in T4.
 2. **Short bursts are over-predicted.** In T4 (three 15 s bursts) the model delivers all 59 l of
    rain to the outfall; about 28 l were measured. The roofs in the same test are within 10 % in
    volume, so the missing water is on the street. Candidates, none verified: wetting and
    retention on the real street that the model does not have, valves that deliver less than the
    nominal rain in a 15 s burst, and the outfall sensor's negative zero offset (about 7 l over
-   the window, already in the band).
+   the window, already in the band). Storage nodes bring the T4 peak down from 0.475 to
+   0.367 l/s (0.329 measured) but leave the volume at 61 l, so the peak is partly a storage
+   question and the volume is not.
 3. **Set 2 baseline**: the measured outfall before rain is 2.04–2.12 l/s, the model's is the
    nominal 2.00. Because the rain adds little on top of 2 l/s, this offset drags NSE down
    (T10, T11) while MAE stays equal to Iber-SWMM's. Setting each inflow to half the measured
@@ -119,7 +129,11 @@ of reach. The baseline keeps fully open lids; no other parameter was introduced 
 gap. The sensitivity runs show which engine options move the manhole capture: the smaller
 regularisation head (`H_EPS` 0.0033 m) raises T2 manhole volume from 19 to 28 l, the diffusive
 surface solver to 33 l, against about 45 l measured. Neither was chosen as baseline, because
-they were tried after seeing the result.
+they were tried after seeing the result. For `H_EPS` there is also a reason that does not depend
+on the result: the engine manual gives the 0.02 m default for field-scale heads and asks for a
+smaller value in a laboratory rig. The facility is full size in plan, but the water is
+millimetres deep. At a head of 7.7 mm the default passes 0.81 of the flow of the plain formula.
+A future set of runs should fix `H_EPS` from the expected depth before the first run.
 
 Roofs (T1–T5, the part that was recorded): NSE 0.88–0.97 in steady tests, peaks within 6 %
 except roof 3 in T1; in the burst tests T4 and T5 NSE drops to 0.1–0.8 with peak errors up to
@@ -175,24 +189,29 @@ cell halves" behaviour, and the one-cell coupling does depend strongly on the me
 |---|---|---|
 | 1 | 76 of 80 element-tests miss a band | `convergence.csv` |
 | 2 | Manhole calibration failed; manholes take about half the measured flow | section 4 |
-| 3 | 1D routing continuity error above the 2 % limit in T1 (2.2 %), T4 (2.6 %), T5 (2.3 %); 1.2–1.6 % elsewhere. It does not shrink with the routing step. Whole-facility water unaccounted: −1.5 to −3.2 %. | `balance.csv` |
+| 3 | 1D routing continuity error above the 2 % limit in T1 (2.2 %), T4 (2.6 %), T5 (2.3 %); 1.2–1.6 % elsewhere. It does not shrink with the routing step. Whole-facility water unaccounted: −1.5 to −3.2 %. **Mostly explained afterwards:** `MIN_SURFAREA` gives every junction, the small inlet boxes included, a 0.454 m² surface whose water the continuity ledger does not count. With the manholes, inlet boxes and grate box as storage nodes the error falls from 1.62 to 0.37 % in T2 and from 2.60 to 0.64 % in T4, with the same flow into every inlet. The "unaccounted" figure does not shrink (−2.07 to −2.69 % in T2) because it leaves out the water still standing in the sewer at the end. T1 and T5 were not rerun. | `balance.csv`, `variants.csv`, variant `storage_nodes` |
 | 4 | Engine default wet/dry thresholds (1 mm, 3 mm) give a wrong answer on this thin sheet flow: T2 outfall peak 2.58 l/s against 1.27 supplied, T4 outfall volume 95 l against 60 l of rain. The 2D solver reports zero continuity error in those runs. **Diagnosed afterwards: not a mass-balance defect.** Below the `H_MOVE` activation depth rain is held on the street and released later as a surge; the volume budget closes. See `../wetdry_diagnosis.md` and HydroCouple/openswmm.engine#351. | `variants.csv`, variant `dry_depth=0.001;h_move=0.003` |
 | 5 | Burst tests T4, T5 over-predicted | section 3 |
 | 6 | Outfall 20–30 s early | section 3 |
 | 7 | Inlet volumes not settled between 5 and 2.5 cm | section 6 |
-| 8 | Rain through gages instead of the forcing interface lowers the T2 outfall peak from 1.274 to 1.211 l/s (5 %): the two ways of applying the same street-mean rain do not agree | `variants.csv`, variant `gage_rain` |
+| 8 | **Corrected 20 December 2026; no longer a failure.** The first `gage_rain` runs placed the street gage at (0, 0), which the engine reads as "not located", so the street got the mean of all five gages (244 l instead of 263 l in T2). With the gage located, rain through gages and rain through the forcing interface agree: T2 outfall peak 1.273 against 1.274 l/s, T4 0.476 against 0.475 l/s, outfall volumes within 0.01 l. | `variants.csv`, variant `gage_rain` |
 
 ## 8. What was decided after seeing results
 
 - Routing step 1 s (by the declared halving rule).
 - Lid fraction kept at 1 after the calibration failed; one run at 0.5.
+- 20 December 2026, from the review of the pull request: the `gage_rain` runs repeated with the
+  street gage located, and the `storage_nodes` sensitivity added for T2 and T4. The baseline is
+  unchanged.
 - Nothing else. No band was widened and no parameter was tuned.
 
 Before any run: the gage-rain sensitivity was switched from `SYSTEM` to `NEAREST_NEIGHBOUR`.
 
 ## 9. Not verified
 
-- The cause of the early outfall, of the burst over-prediction and of the manhole shortfall.
+- The full cause of the early outfall and of the burst over-prediction (storage in the sewer nodes
+  explains part of both, section 3), and the cause of the manhole shortfall.
+- `storage_nodes` in any test but T2 and T4, and what remains of the 1D continuity error with it.
 - Assumed geometry: connection-pipe levels and slopes, grate box depth, inlet opening as the full rectangle.
 - Hyetograph H6 timing was read from a figure.
 - Roofs in T6–T12, grate and manholes in T4–T12: no data, not scored.

@@ -37,6 +37,9 @@ MH_INNER_AREA = math.pi * 0.76 ** 2 / 4                  # paper: 800 mm outer, 
 ROOFS = {  # name: x0, x1, y0, y1 (ROOF layer), slope % (Table 1), manhole (Table 1)
     "ROOF1": (-7.468, -0.419, -3.002, -1.475, 16.0, "MH_1"), "ROOF2": (2.919, 7.519, -3.002, -1.475, 26.0, "MH_4"),
     "ROOF3": (0.083, 7.519, 1.475, 2.884, 37.0, "MH_3"), "ROOF4": (-7.468, 0.083, 1.475, 2.884, 51.0, "MH_2")}
+# Any point but (0, 0): the engine reads a gage at exactly (0, 0) as not located, and with no located
+# gage NEAREST_NEIGHBOUR falls back to the mean of every gage, the four roof gages included.
+STREET_GAGE = (0.1, 0.1)
 SD1 = (-7.495, -1.250, 1.260)                            # x of the edge, y0, y1
 SD2 = (-3.100, 0.043, 2.543)                             # y of the edge, x0, x1
 GAUGES = {"d_gauge_01": (-6.51, 1.2), "d_gauge_02": (-5.01, 1.2), "d_gauge_03": (-2.63, 1.2),
@@ -53,6 +56,7 @@ T0 = WARMUP_RAIN_S + WARMUP_DRY_S                        # simulation time of th
 
 ASSUMPTIONS = {
     "inlet_box_depth_m": 0.38,           # paper: drain box 0.46 x 0.16 x 0.38 m
+    "inlet_box_area_m2": 0.46 * 0.16,    # the same box; used only with storage_nodes
     "grate_box_depth_m": 0.10,           # paper: 0.08 m; 0.10 here so the 90 mm pipe fits below the rim
     "connection_pipe_fall": 0.02,        # not documented
     "connection_pipe_n": N_PIPE,         # PVC; not documented separately
@@ -194,7 +198,8 @@ def _clock(seconds: float) -> str:
 def build(sources: Path, test: str, h: float, routing_step: float, lid_fraction: float = 1.0, *,
           law: str = "WEIR_ORIFICE", single_cell: bool = False, h_eps: float | None = None, pond: str | None = None,
           momentum: str = "FULL_SWE", dry_depth: float = WET_DRY, h_move: float = WET_DRY, gage_rain: bool = False,
-          pipe_n: float = N_PIPE, sd_lps: float = 1.0, manholes: bool = True, threads: int = 3) -> dict:
+          pipe_n: float = N_PIPE, sd_lps: float = 1.0, manholes: bool = True, storage_nodes: bool = False,
+          threads: int = 3) -> dict:
     m = mesh(sources, h)
     cells = elements(m, single_cell)
     rain_cell, rain_roof = rain_fields(sources, m)
@@ -231,11 +236,18 @@ def build(sources: Path, test: str, h: float, routing_step: float, lid_fraction:
     w("\n[INFILTRATION]")
     for name in ROOFS:
         w(f"{name}  0  0  0  0  0")
-    w("\n[JUNCTIONS]")
-    for name, (_, _, z, depth) in NODES.items():
-        w(f"{name}  {z}  {depth}  0  0  0")
     A = ASSUMPTIONS
-    conn = []
+    junctions, storage, conn = [], [], []
+
+    def node(name, z, depth, plan_area):
+        """A junction, or with storage_nodes a constant-area storage node that books the water standing in it."""
+        if storage_nodes and plan_area:
+            storage.append(f"{name}  {z}  {depth}  0  FUNCTIONAL  0  0  {plan_area:.5f}")
+        else:
+            junctions.append(f"{name}  {z}  {depth}  0  0  0")
+
+    for name, (_, _, z, depth) in NODES.items():
+        node(name, z, depth, MH_INNER_AREA if name.startswith("MH") else None)
     for name, idx in cells.items():
         if name.startswith("MH"):
             continue
@@ -244,8 +256,13 @@ def build(sources: Path, test: str, h: float, routing_step: float, lid_fraction:
         mh = GRATE[5] if name == GRATE[0] else INLETS[name][4]
         ex, ey = (float(m["cx"][idx].mean()), float(m["cy"][idx].mean()))
         length = max(0.5, math.hypot(ex - NODES[mh][0], ey - NODES[mh][1]))
-        w(f"{name}  {rim - box:.4f}  {box}  0  0  0")
+        node(name, f"{rim - box:.4f}", box, A["grate_area_m2"] if name == GRATE[0] else A["inlet_box_area_m2"])
         conn.append((f"C_{name}", name, mh, length, rim - box - A["connection_pipe_fall"] * length - NODES[mh][2]))
+    w("\n[JUNCTIONS]")
+    L += junctions
+    if storage:
+        w("\n[STORAGE]")
+        L += storage
     w("\n[OUTFALLS]")
     w(f"{OUTFALL[0]}  {OUTFALL[3]}  FREE  NO")
     w("\n[CONDUITS]")
@@ -304,7 +321,7 @@ def build(sources: Path, test: str, h: float, routing_step: float, lid_fraction:
         if not name.startswith("MH"):
             w(f"{name} {m['cx'][idx].mean():.3f} {m['cy'][idx].mean():.3f}")
     if gage_rain:
-        w("\n[SYMBOLS]\nG_STREET 0 0")        # the only located gage, so every cell takes it
+        w(f"\n[SYMBOLS]\nG_STREET {STREET_GAGE[0]} {STREET_GAGE[1]}")        # the only located gage, so every cell takes it
     w("\n[POLYGONS]")
     for name, (x0, x1, y0, y1, *_ ) in ROOFS.items():
         for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
