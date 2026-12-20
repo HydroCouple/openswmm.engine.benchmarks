@@ -380,3 +380,33 @@ def test_mass_balance_tile_uses_absolute_measured_engine_errors_only():
     assert "1 excluded" in tile
     assert "href='#mass-balance'" in tile
     assert "No graded runs" in site._mass_balance_tile(cells[-2:])
+
+
+# ── excess over legacy ─────────────────────────────────────────────────────
+
+def _pair(case, legacy, v6):
+    return [{"case": case, "solver": eid, "reference_class": "self_consistency", "verdict": "PASS",
+             "continuity_err": v} for eid, v in (("swmm-5.3.0", legacy), ("openswmm-v6", v6))]
+
+
+def test_a_large_error_shared_with_legacy_is_not_an_excess():
+    """The corpus sets the worst absolute figure; the engine does not."""
+    b = scoring.badges([envelope("parity", _pair("1900-nodes", -9064495.7, -9064495.7))])
+    assert b["excess-over-legacy"]["message"] == "none"
+    assert b["excess-over-legacy"]["color"] == scoring.BADGE_GREEN
+    assert b["mass-balance"]["color"] == scoring.BADGE_RED
+
+
+def test_runs_worse_than_legacy_reach_the_badge_and_the_page(tmp_path):
+    envs = [envelope("parity", _pair("same", 40.0, 40.0) + _pair("lid-si-units", -690.6, -692.6))]
+    assert scoring.badges(envs)["excess-over-legacy"]["message"] == "1 run"
+    site.build_site(envs, tmp_path)
+    page = text_of(tmp_path / "index.html")
+    section = page[page.index("How much worse openswmm-v6 is"):page.index("Continuity errors from each engine's own report.")]
+    assert "lid-si-units" in section and "+2.00" in section and "same" not in section.split("Runs where")[1].split("A change made")[0]
+
+
+def test_no_excess_badge_without_a_legacy_run():
+    cells = [{"case": "a", "solver": "openswmm-v6", "reference_class": "self_consistency",
+              "verdict": "PASS", "continuity_err": 5.0}]
+    assert "excess-over-legacy" not in scoring.badges([envelope("parity", cells)])
