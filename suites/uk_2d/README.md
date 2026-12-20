@@ -115,7 +115,7 @@ Test 6A input now uses explicit `0:00:00.1` clocks for REPORT_STEP, WET_STEP
 and DRY_STEP. Its full 120-second repeat matched every existing regression
 probe value and time exactly; the baseline data and tolerances remain unchanged.
 The original producing-engine identity is retained, with the spelling migration
-and verification recorded in `baselines/cpu-full-swe-rk2/clock-migration-2026-10-25.json`.
+and verification recorded in `baselines/cpu-full-swe/clock-migration-2026-10-25.json`.
 Case preflight rejects ambiguous bare global clock values before execution.
 
 The GUI mesher adapter also accepts optional `refinement_boxes` in its JSON

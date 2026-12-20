@@ -646,6 +646,27 @@ def _code_list(codes: frozenset[str]) -> str:
     return ", ".join(f"ERROR {c}" for c in sorted(codes, key=int))
 
 
+#: The engine under test.
+V6 = "openswmm-v6"
+
+
+def _inp_sections(path: Path) -> dict[str, list[str]]:
+    """Each [SECTION]'s data lines, comments dropped, keyed by upper-case name."""
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}
+    sections: dict[str, list[str]] = {}
+    lines: list[str] | None = None
+    for raw in text.splitlines():
+        line = raw.split(";", 1)[0].strip()
+        if line.startswith("["):
+            lines = sections.setdefault(line.strip("[] \t").upper(), [])
+        elif line and lines is not None:
+            lines.append(line)
+    return sections
+
+
 def _sweep_case(case, resolved, reg, scores, envelope, timeout,
                 reclaimer: "_Reclaimer", trim_h: float | None = None) -> bool:
     """Run one case through every engine and evaluate every pair.
@@ -655,8 +676,25 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
     """
     runs: dict[str, dict] = {}
     case_failed = False
+    # Legacy engines ignore [2D_*] sections, so on a 2D deck they solve another
+    # problem and a pair with them measures nothing (#14, owner 2026-12-17):
+    # only v6 runs it, and the other runs and every pair are SKIP.
+    two_d = any(s.startswith("2D_") for s in _inp_sections(case.inp))
+    two_d_note = ("legacy engines ignore the deck's [2D_*] sections; "
+                  f"only {V6} solves this problem")
+    # A declared flow routing continuity limit (#13): FAIL past it under
+    # gate: fail; under gate: report the run is flagged and does not gate.
+    limits = case.meta.get("tolerances") or {}
+    limit = limits.get("continuity_fail_pct")
+    limit_gates = limits.get("gate", "fail") == "fail"
     if True:            # noqa: SIM103 — keeps the body's indentation stable
         for eid, engine in resolved.items():
+            if two_d and eid != V6:
+                scoring.save_cell(scores, envelope, {
+                    "case": case.id, "solver": eid,
+                    "reference_class": case.reference_class,
+                    "verdict": "SKIP", "note": two_d_note})
+                continue
             runs[eid] = _run_case(case, engine, RESULTS / case.id / eid,
                                   timeout, trim_h)
         # Graded after every engine has run: whether the engines agree on a
@@ -668,17 +706,26 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
             expected_rejection = any(
                 x.get("engine") in (eid, "*") and x.get("report_error")
                 for x in (case.meta.get("expected_failures") or []))
+            # a launch failure is an environment problem, not a
+            # result: UNAVAILABLE, which does not gate CI
+            verdict = ("XFAIL" if rejection or (shared and info.get("launched"))
+                       else
+                       "XPASS" if expected_rejection and info["ok"] else
+                       "PASS" if info["ok"]
+                       else "ERROR" if info.get("launched", True)
+                       else "UNAVAILABLE")
+            err = info.get("routing_err")
+            limit_note = ""
+            if verdict == "PASS" and limit is not None and err is not None \
+                    and abs(err) > limit:
+                limit_note = (f"flow routing continuity {err} % is past the case's "
+                              f"continuity_fail_pct of {limit} %")
+                if limit_gates:
+                    verdict = "FAIL"
             scoring.save_cell(scores, envelope, {
                 "case": case.id, "solver": eid,
                 "reference_class": case.reference_class,
-                # a launch failure is an environment problem, not a
-                # result: UNAVAILABLE, which does not gate CI
-                "verdict": ("XFAIL" if rejection or (shared and info.get("launched"))
-                            else
-                            "XPASS" if expected_rejection and info["ok"] else
-                            "PASS" if info["ok"]
-                            else "ERROR" if info.get("launched", True)
-                            else "UNAVAILABLE"),
+                "verdict": verdict,
                 "wall": info.get("wall"),
                 "peak_rss_mb": info.get("peak_rss_mb"),
                 "continuity_err": info.get("routing_err"),
@@ -705,12 +752,22 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
                 # never be published as if they came from the full period.
                 "trimmed": bool(info.get("trim_note")),
                 "note": "; ".join(x for x in (agreement if info.get("launched") else "",
+                                              limit_note,
                                               info.get("trim_note"),
                                               info.get("localized_note"),
                                               info.get("stderr", ""))
                                   if x)[:280]})
 
         for pair in reg.active_comparisons():
+            # A pair compares two engines and nothing observed, whatever the
+            # case's reference class (#14).
+            pair_class = "self_consistency"
+            if two_d:
+                scoring.save_cell(scores, envelope, {
+                    "case": case.id, "pair": f"{pair.a} vs {pair.b}",
+                    "reference_class": pair_class,
+                    "verdict": "SKIP", "note": two_d_note})
+                continue
             a, b = runs.get(pair.a), runs.get(pair.b)
             # Require a readable .out from both, not merely a zero exit status
             # — the comparison reads these files and must never be handed a
@@ -726,7 +783,7 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
                     _expected_rejection(case, eid, runs.get(eid)) for eid in missing)
                 scoring.save_cell(scores, envelope, {
                     "case": case.id, "pair": f"{pair.a} vs {pair.b}",
-                    "reference_class": case.reference_class,
+                    "reference_class": pair_class,
                     "verdict": "XFAIL" if expected else "UNAVAILABLE",
                     "note": "; ".join(x for x in (
                         agreement,
@@ -759,7 +816,7 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
             worst = res["worst_offenders"][0] if res["worst_offenders"] else {}
             scoring.save_cell(scores, envelope, {
                 "case": case.id, "pair": f"{pair.a} vs {pair.b}",
-                "reference_class": case.reference_class,
+                "reference_class": pair_class,
                 "verdict": verdict, "gate": gate,
                 "max_rel": worst.get("max_rel", 0.0),
                 "worst_var": worst.get("var"),

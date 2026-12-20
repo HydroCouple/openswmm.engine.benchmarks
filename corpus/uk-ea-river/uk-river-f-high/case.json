@@ -19,7 +19,7 @@
   "initial_volume_m3": 3672750000.0,
   "initial_state": "Source analytical depth and discharge",
   "source_reference": "uk-river-f/reference",
-  "model_sha256": "111a9df29f48d2174f7e02405242c8e5d3a0e3f4909f001b07b0d1b0a33e3f9e",
+  "model_sha256": "a818571d3b1cdb451925a33e200258c5f66cf198e25b63056fbf032de401a6d9",
   "probes_sha256": "1a5f1b42ce2faeafb5ae5f36371fc59f6624f8c4cac686a1fc616d014e03ea88",
   "numerical_limits": {
     "continuity_pct": 0.5,

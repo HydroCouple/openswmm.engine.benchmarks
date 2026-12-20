@@ -22,7 +22,7 @@ def deck(stage):
     cells=np.array(cells);bed=vertices[cells,2].mean(axis=1);initial=np.maximum(stage-bed,0)
     # Reuse only the primary options and dry dummy network; replace all 2D geometry/BCs.
     base=(COLLECTION/'uk-ea-2013-t01/model.inp').read_text(encoding='utf-8').split('[2D_VERTICES]')[0]
-    base=base.replace('END_TIME 20:00:00','END_TIME 00:01:00').replace('REPORT_STEP 0:01:00','REPORT_STEP 0:00:01').replace('WET_STEP 0:01:00','WET_STEP 0:00:01').replace('DRY_STEP 0:01:00','DRY_STEP 0:00:01')
+    base=base.replace('END_TIME 20:00:00','END_TIME 00:01:00').replace('REPORT_STEP 0:01:00','REPORT_STEP 0:00:01').replace('WET_STEP 0:01:00','WET_STEP 0:00:01').replace('DRY_STEP 0:01:00','DRY_STEP 0:00:01').replace('ROUTING_STEP 10.0','ROUTING_STEP 1')
     base=base.replace(';; UK EA 2013 Test 1: Disconnected water body',';; Separate exact stationary lake supplement; not a UK scenario')
     lines=[base,'[2D_VERTICES]']+[' '.join(f'{v:.12g}' for v in row) for row in vertices]+['[2D_QUADS]']
     lines += [f'{" ".join(map(str,c))} .03 {h:.12g}' for c,h in zip(cells,initial)]
@@ -41,7 +41,7 @@ def run(exe,out,max_wall,provenance=None):
         ident='analytic-lake-at-rest-'+name;work=out/ident;work.mkdir(exist_ok=True)
         text,bed,ref=deck(stage);(work/'model.inp').write_text(text,encoding='utf-8')
         for artifact in ['surface.h5','comparison.npz']:(work/artifact).unlink(missing_ok=True)
-        cell=dict(case=ident,solver='swmm2d-cpu-full-swe-rk2',reference_class='analytic',scope='Exact equilibrium of the represented piecewise-flat bed; separate from UK scenarios')
+        cell=dict(case=ident,solver='swmm2d-cpu-full-swe',reference_class='analytic',scope='Exact equilibrium of the represented piecewise-flat bed; separate from UK scenarios')
         try:
             result=runner.run(exe,work/'model.inp',work/'model.rpt',work/'model.out',cwd=work,timeout=max_wall,dylib_dirs=[str(exe.parent)])
             (work/'process.log').write_text(result.get('stdout','')+'\n'+result['stderr']+'\n',encoding='utf-8')

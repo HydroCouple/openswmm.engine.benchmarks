@@ -1,6 +1,6 @@
 # UK hydraulic river benchmark supplement
 
-This dedicated suite reproduces the earlier EA W5-105 river benchmarks with SWMM2D CPU FULL_SWE, second-order reconstruction, one time tier, CFL 0.4 and one thread. It is separate from `uk_2d` and excluded from engine-to-engine parity, including explicit case requests.
+This dedicated suite reproduces the earlier EA W5-105 river benchmarks with SWMM2D CPU FULL_SWE, second-order reconstruction, the HANCOCK time scheme (named in each deck), one time tier, CFL 0.4 and one thread. It is separate from `uk_2d` and excluded from engine-to-engine parity, including explicit case requests.
 
 The imported references contain **no competitor prediction**:
 
