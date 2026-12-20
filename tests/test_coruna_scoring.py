@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "suites" / "coupling" / "coruna"))
+import model  # noqa: E402
 import score  # noqa: E402
 
 
@@ -37,3 +38,8 @@ def test_reference_files_cover_all_tests():
         ref = score.reference(f"T{i:02d}")
         assert len(ref["Outfall_lps"]) == 600 and not np.isnan(ref["Outfall_lps"]).any()
     assert set(score.steady_reference()) == {"T01", "T02", "T03"}
+
+
+def test_street_gage_is_located():
+    """The engine reads a gage at exactly (0, 0) as not located and averages every gage instead."""
+    assert tuple(model.STREET_GAGE) != (0, 0)
