@@ -27,6 +27,26 @@ def test_committed_step_clocks_are_explicit():
             assert field is None or field.group(1).count(':')==2, (path.parent.name,key,field.group(1))
 
 
+def test_decks_name_their_time_scheme():
+    """Engine d6fd7262 made HANCOCK the order-2 default, which moved all ten decks because
+    they left ORDER2_TIME_SCHEME out (Nightly 50490328405)."""
+    import re
+    decks=sorted(references.CORPUS.glob('*/model.inp'));assert len(decks)==10
+    for path in decks:
+        text=path.read_text(encoding='utf-8')
+        assert re.findall(r'^ORDER2_TIME_SCHEME\s+(\S+)',text,re.M)==['HANCOCK'],path.parent.name
+
+
+def test_baselines_match_their_cases():
+    for path in sorted(references.CORPUS.glob('*/case.json')):
+        case=json.loads(path.read_text(encoding='utf-8'))
+        folder=path.parent/'baselines/cpu-full-swe'
+        record=json.loads((folder/'baseline.json').read_text(encoding='utf-8'))
+        assert record['model_sha256']==case['model_sha256'] and record['probes_sha256']==case['probes_sha256']
+        assert record['analysis_sha256']==suite.analysis_hash()
+        assert record['data_sha256']==references.digest((folder/'baseline.npz').read_bytes())
+
+
 def test_original_laboratory_grid_and_gauge_arrivals():
     data=np.genfromtxt(build.reference('l')/'reference.csv',delimiter=',',names=True)
     assert data.shape==(251,)
@@ -91,7 +111,7 @@ def test_missing_bridge_execution_fails_required_coverage(tmp_path):
 
 def test_report_ignores_old_excluded_case_files(tmp_path):
     old=tmp_path/'uk-river-a1';old.mkdir();(old/'metrics.json').write_text('not current data', encoding='utf-8')
-    (tmp_path/'scores.json').write_text(json.dumps(dict(cells=[dict(case='uk-river-a1',solver='swmm2d-cpu-full-swe-rk2',verdict='SKIP')],coverage={})), encoding='utf-8')
+    (tmp_path/'scores.json').write_text(json.dumps(dict(cells=[dict(case='uk-river-a1',solver='swmm2d-cpu-full-swe',verdict='SKIP')],coverage={})), encoding='utf-8')
     report.build(tmp_path)
     assert '![Test A' not in (tmp_path/'report.md').read_text(encoding='utf-8')
 
@@ -127,14 +147,14 @@ def test_submission_smoke_dispatches_river_to_its_own_suite(monkeypatch,tmp_path
 
 
 def test_changed_analysis_or_reference_invalidates_numerical_anchor(tmp_path):
-    folder=tmp_path/'baselines/cpu-full-swe-rk2';folder.mkdir(parents=True)
+    folder=tmp_path/'baselines/cpu-full-swe';folder.mkdir(parents=True)
     (folder/'baseline.json').write_text(json.dumps(dict(model_sha256='model',analysis_sha256='old',reference_sha256='ref')), encoding='utf-8')
     with pytest.raises(ValueError,match='Baseline identity mismatch'):
         suite.regression(tmp_path,dict(model_sha256='model',probes_sha256='probes'),{},None,'ref')
 
 
 def _pin_baseline(tmp_path,times,values):
-    folder=tmp_path/'baselines/cpu-full-swe-rk2';folder.mkdir(parents=True)
+    folder=tmp_path/'baselines/cpu-full-swe';folder.mkdir(parents=True)
     np.savez(folder/'baseline.npz',times=times,values=values)
     (folder/'baseline.json').write_text(json.dumps(dict(model_sha256='model',probes_sha256='probes',
         analysis_sha256=suite.analysis_hash(),reference_sha256='ref',rtol=0.0,atol=1e-9,
@@ -154,7 +174,7 @@ def test_baseline_sample_times_compare_within_rounding(tmp_path):
 
 
 def test_numerical_pass_cannot_be_badged_as_analytical_validation():
-    env=dict(suite='uk_river',cells=[dict(case='uk-river-a1',solver='swmm2d-cpu-full-swe-rk2',
+    env=dict(suite='uk_river',cells=[dict(case='uk-river-a1',solver='swmm2d-cpu-full-swe',
         reference_class='self_consistency',independent_reference_class='analytic',verdict='PASS')],
         coverage=dict(requested=11,executed=10,complete=False))
     badges=scoring.badges([env])
@@ -170,7 +190,7 @@ def test_reporting_rejects_a_reference_changed_after_execution(tmp_path):
     references.write_json(work/'reference/reference.json',dict(kind='analytic',csv_sha256='original'))
     (work/'reference/reference.csv').write_text('tampered',encoding='utf-8')
     references.write_json(work/'run-manifest.json',dict(reference_hashes={'reference.csv':'original'}))
-    references.write_json(tmp_path/'scores.json',dict(cells=[dict(case='uk-river-a1',solver='swmm2d-cpu-full-swe-rk2',
+    references.write_json(tmp_path/'scores.json',dict(cells=[dict(case='uk-river-a1',solver='swmm2d-cpu-full-swe',
         verdict='PASS',checks=dict(continuity=True))],coverage={}))
     with pytest.raises(ValueError,match='reference changed before reporting'):report.build(tmp_path)
 
@@ -178,6 +198,6 @@ def test_reporting_rejects_a_reference_changed_after_execution(tmp_path):
 def test_empty_repeat_cannot_cover_an_executed_assessment(tmp_path):
     from suites.uk_river.repeat import attach
     original=tmp_path/'original';repeated=tmp_path/'repeat'
-    references.write_json(original/'scores.json',dict(cells=[dict(case='uk-river-l',solver='swmm2d-cpu-full-swe-rk2',checks=dict(continuity=True))]))
+    references.write_json(original/'scores.json',dict(cells=[dict(case='uk-river-l',solver='swmm2d-cpu-full-swe',checks=dict(continuity=True))]))
     references.write_json(repeated/'scores.json',dict(cells=[],coverage=dict(complete=True)))
     with pytest.raises(ValueError,match='every executed assessment'):attach(original,repeated)
