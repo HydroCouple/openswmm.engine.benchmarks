@@ -8,6 +8,7 @@
 [![Regression](https://img.shields.io/endpoint?url=https://hydrocouple.github.io/openswmm.engine.benchmarks/badges/regression.json)](https://hydrocouple.github.io/openswmm.engine.benchmarks/)
 [![Mass balance](https://img.shields.io/endpoint?url=https://hydrocouple.github.io/openswmm.engine.benchmarks/badges/mass-balance.json)](https://hydrocouple.github.io/openswmm.engine.benchmarks/)
 [![Stability](https://img.shields.io/endpoint?url=https://hydrocouple.github.io/openswmm.engine.benchmarks/badges/stability.json)](https://hydrocouple.github.io/openswmm.engine.benchmarks/)
+[![v6 worse than legacy](https://img.shields.io/endpoint?url=https://hydrocouple.github.io/openswmm.engine.benchmarks/badges/excess-over-legacy.json)](https://hydrocouple.github.io/openswmm.engine.benchmarks/#excess)
 [![Models](https://img.shields.io/endpoint?url=https://hydrocouple.github.io/openswmm.engine.benchmarks/badges/models.json)](https://hydrocouple.github.io/openswmm.engine.benchmarks/)
 
 An open, engine-agnostic **benchmarking and regression-testing platform for

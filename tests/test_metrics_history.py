@@ -61,6 +61,36 @@ def test_continuity_discloses_the_by_design_cases():
     assert c["by_design"] == 1 and abs(c["worst"][0]["continuity_err"]) == 3.0
 
 
+def test_excess_over_legacy_lists_only_runs_where_v6_is_worse():
+    cells = metrics.cells_of([env([
+        run("huge-in-both", "swmm-5.3.0", continuity_err=-9064495.696, pct_not_converging=80.0),
+        run("huge-in-both", "openswmm-v6", continuity_err=-9064495.696, pct_not_converging=80.0),
+        run("worse", "swmm-5.3.0", continuity_err=-0.5, pct_not_converging=0.0),
+        run("worse", "openswmm-v6", continuity_err=3.0, pct_not_converging=0.9),
+        run("better", "swmm-5.3.0", continuity_err=12.0, pct_not_converging=5.0),
+        run("better", "openswmm-v6", continuity_err=-0.1, pct_not_converging=5.0)])])
+    ex = metrics.excess_over_legacy(cells)
+    c = ex["continuity_err"]
+    assert c["pairs"] == 3 and c["better"] == 1
+    assert [w["case"] for w in c["worse"]] == ["worse"]
+    assert c["worse"][0]["excess"] == pytest.approx(2.5)      # |3.0| - |-0.5|
+    assert ex["pct_not_converging"]["worse"] == [], "0.9 points is below the threshold"
+
+
+def test_excess_over_legacy_needs_both_engines_on_the_same_platform():
+    lin = env([run("a", "swmm-5.3.0", continuity_err=0.0)])
+    win = env([run("a", "openswmm-v6", continuity_err=50.0),
+               run("b", "swmm-5.3.0", continuity_err=0.0),
+               run("b", "openswmm-v6", "ERROR", continuity_err=None)], platform="Windows")
+    assert metrics.excess_over_legacy(metrics.cells_of([lin, win]))["continuity_err"]["pairs"] == 0
+
+
+def test_excess_over_legacy_compares_parity_runs_only():
+    cells = metrics.cells_of([env([run("a", "swmm-5.3.0", continuity_err=0.0),
+                                   run("a", "openswmm-v6", continuity_err=9.0)], suite="performance")])
+    assert metrics.excess_over_legacy(cells)["continuity_err"]["pairs"] == 0
+
+
 def test_platform_agreement_counts_identical_outputs():
     lin = env([run("c1", "openswmm-v6", out_sha16="aa", wall=2.0),
                run("c2", "openswmm-v6", out_sha16="bb", wall=2.0)])

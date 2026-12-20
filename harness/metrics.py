@@ -148,6 +148,45 @@ def stability(cells: list[dict]) -> dict:
             "worst": sorted(runs, key=lambda c: -c["pct_not_converging"])}
 
 
+# ── excess over legacy ─────────────────────────────────────────────────────
+
+#: A run is listed when v6 is worse than legacy by more than this many points.
+EXCESS_POINTS = 1.0
+#: Report figures compared pair by pair; each reads in percent.
+EXCESS_KEYS = {"continuity_err": "flow routing continuity", "runoff_err": "runoff continuity",
+               "groundwater_err": "groundwater continuity", "quality_err": "worst quality continuity",
+               "pct_not_converging": "steps not converging"}
+
+
+def excess_over_legacy(cells: list[dict], points: float = EXCESS_POINTS) -> dict[str, dict]:
+    """|v6| - |legacy|, in percentage points, for each case and platform that
+    ran on both engines and reports the figure on both.
+
+    The absolute figures describe the corpus: most of the large ones are the
+    same in both engines. This one describes v6. It cannot see a change made to
+    both engines. Returns {key: {"pairs", "worse": [...], "better"}}, where
+    `worse` lists the runs above `points`, largest excess first, and `better`
+    counts the runs below -`points`.
+    """
+    by = defaultdict(dict)
+    for c in cells:
+        if c["_suite"] == "parity" and is_engine_run(c) and c.get("solver") in (LEGACY, V6):
+            by[(c["case"], c["_platform"])][c["solver"]] = c
+    out = {}
+    for key in EXCESS_KEYS:
+        rows = []
+        for (case, plat), d in sorted(by.items()):
+            a, b = (d.get(e, {}).get(key) for e in (LEGACY, V6))
+            if all(isinstance(x, (int, float)) and math.isfinite(x) for x in (a, b)):
+                rows.append({"case": case, "platform": plat, "legacy": a, "v6": b,
+                             "excess": abs(b) - abs(a)})
+        out[key] = {"pairs": len(rows),
+                    "worse": sorted((r for r in rows if r["excess"] > points),
+                                    key=lambda r: -r["excess"]),
+                    "better": sum(r["excess"] < -points for r in rows)}
+    return out
+
+
 # ── parity ─────────────────────────────────────────────────────────────────
 
 def pairs(cells: list[dict]) -> list[dict]:
