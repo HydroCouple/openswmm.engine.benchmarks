@@ -43,10 +43,10 @@ def test_corpus_byte_identities_survive_checkout():
 
 def test_pinned_decks_name_their_time_scheme():
     """Engine d6fd7262 made HANCOCK the order-2 default, which moved every deck that left
-    ORDER2_TIME_SCHEME out (Nightly 50490328405). Tests 4, 6A and 6B still await their review."""
+    ORDER2_TIME_SCHEME out (Nightly 50490328405)."""
     import re
     from suites.uk_2d.build import COLLECTION
-    for key in ['t01','t02','t03','t05']:
+    for key in ['t01','t02','t03','t04','t05','t6a','t6b']:
         text=(COLLECTION/('uk-ea-2013-'+key)/'model.inp').read_text(encoding='utf-8')
         assert re.findall(r'^ORDER2_TIME_SCHEME\s+(\S+)',text,re.M)==['HANCOCK'],key
 
