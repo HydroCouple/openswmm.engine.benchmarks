@@ -3,14 +3,14 @@
   "probes_sha256": "929f5245ed463f2e15cb41116fe46f22b8d6da3f915fbd260ccd402959cc442d",
   "analysis_sha256": "cd2ba36322e2daf3c4a30fdc5d5940675b1846ada71cefbab111f7cc55b0daa2",
   "reference_sha256": "3c5394e19251cf8fb4caa8ec63451d3509ebc4b35b5001df388695531390f495",
-  "data_sha256": "0ec1c8d3dcb3731798f1b5099af1218421437510b8503c86cb5bb12bebf797e3",
+  "data_sha256": "6056c9bfdbdd09300e3372b8fde95771cc32b0d7193e1a7bb63d4569433d60c7",
   "rtol": 1e-05,
   "atol": 1e-06,
-  "review": "Re-pinned 2026-12-20 on engine 64d0271b after a case review (benchmarks issue 23, Nightly red 2026-12-19). bb87084e reproduced the previous pin exactly and its child d6fd7262 (engine #307: ORDER2_TIME_SCHEME HANCOCK became the order-2 default) did not, and naming RK2 on 4b72806f restores the pin. Largest change: depth 0.0725 m, speed 0.4018 m/s. Worst reference fit rmse 0.0408 -> 0.0445 m. The deck now names HANCOCK. Finite fields and conservation checks pass. Decision 2026-12-20 by the commit author; review prepared by Claude.",
-  "engine_sha": "64d0271bc3197e03f87309a0d27cf91fa25503fe",
+  "review": "Re-pinned 2026-12-21 on engine bc954bae (HydroCouple/openswmm.engine#396, the fix for engine #388: the order-2 face depth is the limited water surface less the cell's bed slope) after a case review (benchmarks issue 23). Its parent on swmm6_rel, 47925b93, reproduced the previous pin exactly. Largest change: depth 0.1281 m, speed 0.5098 m/s. Reference fit rmse 0.0445 -> 0.0404 m. Finite fields and conservation checks pass. Decision 2026-12-21 by the commit author; review prepared by Claude.",
+  "engine_sha": "bc954baef3bb412b58819b2bdac4b9ebc3772afe",
   "binaries": {
-    "libopenswmm.engine.6.0.0.dylib": "0155972d94ee46ad9dbbb4e2f1221e7ce9531dec13ddb3293befaa30711bd715",
-    "openswmm": "58e9d17227ac5772da3f594e8fd6b9af55f6f1885e18fd0c8aac3fc8629c636e"
+    "libopenswmm.engine.6.0.0.dylib": "ae46f08d32f5504584a54f570af07ffb63724b1d6fc1aa4d1383fa6efab0a48b",
+    "openswmm": "b05a0a1ac3f749438db1af078dc520e54f95ecfc6241753592ba833fff29a001"
   },
   "meaning": "Initial numerical change-control anchor only; not laboratory/analytical acceptance or qualified cross-platform tolerance."
 }
