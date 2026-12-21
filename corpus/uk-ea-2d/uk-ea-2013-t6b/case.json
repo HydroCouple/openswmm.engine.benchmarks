@@ -34,7 +34,7 @@
     "Benchmarking_Model_Data.zip!/Test6_dataset_2010.zip!/Test6 dataset 2010/Test6BDEM.asc": "24662db2c97e32cf94ab5447c872e64a9e8f4a6bece3433006a34e47214122df",
     "Benchmarking_Model_Data.zip!/Test6_dataset_2010.zip!/Test6 dataset 2010/Test6Boutput.csv": "899ece35706df841f358e4cc1b0e5990c15c45d3fe71c6e9e41f8041dfeed6a3"
   },
-  "model_sha256": "cee692cb474b8dc49ef4eaa95e2b78d50b1112799a024097dc831c285e253fed",
+  "model_sha256": "b52249c1928e50bbee397dc122a1d63d876055bc22241180c12f6f67670be24c",
   "probes_sha256": "b6a91ad194fa0deb268923dee7ee77613db3b6145164edcd248ddc4bfee4f02b",
   "numerical_limits": {
     "continuity_pct": 0.5,
