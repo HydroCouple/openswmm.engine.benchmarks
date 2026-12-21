@@ -155,8 +155,6 @@ def build_case(key, sources, dest=COLLECTION, tin_mesh=None, test6b_elevations=N
                  REPORT_START_DATE='01/01/2026',REPORT_START_TIME='00:00:00',
                  END_DATE=end.strftime('%m/%d/%Y'),END_TIME=end.strftime('%H:%M:%S'),
                  REPORT_STEP=clock(spec['step']),WET_STEP=clock(spec['step']),DRY_STEP=clock(spec['step']),ROUTING_STEP=str(min(10.,spec['step'])))
-    # Tests 4, 6A and 6B keep their decks until their own baselines are reviewed.
-    time_scheme=[] if key in ('4','6a','6b') else ['ORDER2_TIME_SCHEME HANCOCK']
     lines=['[TITLE]',f';; UK EA 2013 Test {key}: {spec["title"]}',
            ';; Independent-reference assessment and SWMM2D regression only.','[OPTIONS]']
     lines += [f'{k} {v}' for k,v in options.items()]
@@ -164,7 +162,7 @@ def build_case(key, sources, dest=COLLECTION, tin_mesh=None, test6b_elevations=N
               'CD1 JD1 OD1 100 .01 0 0 0','[XSECTIONS]','CD1 CIRCULAR 1 0 0 0 1',
               '[REPORT]','INPUT NO','CONTROLS NO','SUBCATCHMENTS NONE','NODES NONE','LINKS NONE',
               '[2D_OPTIONS]','INTEGRATOR EXPLICIT','BACKEND CPU','MOMENTUM_EQUATION FULL_SWE',
-              'RECONSTRUCTION_ORDER 2',*time_scheme,'LTS_TIERS 1','CFL_NUMBER .4','MAX_TIMESTEP 10',
+              'RECONSTRUCTION_ORDER 2','ORDER2_TIME_SCHEME HANCOCK','LTS_TIERS 1','CFL_NUMBER .4','MAX_TIMESTEP 10',
               'DRY_DEPTH .0001','H_MOVE .0001','RAINFALL_MODE NONE','REPORT_2D NO',
               'OUTPUT_PRECISION FLOAT64','OUTPUT_COMPRESSION 1','REPORT_2D_VARIABLES DEPTH VELOCITY ENVELOPES','OUTPUT_FILE surface.h5',
               '[2D_VERTICES]']

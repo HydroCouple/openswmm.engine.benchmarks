@@ -1,17 +1,17 @@
 {
-  "engine_sha": "0ff03ce1ba06f23bd0ffe7077f9886ca04d4cea4+output-freshness-fix",
-  "model_sha256": "cee692cb474b8dc49ef4eaa95e2b78d50b1112799a024097dc831c285e253fed",
+  "engine_sha": "64d0271b",
+  "model_sha256": "b52249c1928e50bbee397dc122a1d63d876055bc22241180c12f6f67670be24c",
   "probes_sha256": "b6a91ad194fa0deb268923dee7ee77613db3b6145164edcd248ddc4bfee4f02b",
   "analysis_sha256": "e4ef7a069dd68989c1c2bc8d0dc711be0ab8002b5a6f84a66763e240906e1e86",
-  "reviewer": "Codex: Test 6 constrained geometry review 2026-10-24",
-  "reason": "User explicitly selected full 20-fold XYZ scaling per written specification despite unchanged DEM elevations. GUI TIN constraints, scaled area/volume and complete 1800 s numerical checks reviewed. This is a local regression anchor only; no measured full-scale accuracy or dynamic similarity implied.",
-  "date": "2026-10-24T19:55:56.633442+00:00",
+  "reviewer": "Decision 2026-12-21 by the commit author; review prepared by Claude",
+  "reason": "Re-pinned 2026-12-21 on engine 64d0271b after a case review (benchmarks issue 23). Public engines 1397f7bc and 50e14675 come close to, but do not exactly reproduce, the previous pin (made on 0ff03ce1 with an uncommitted fix). Largest moves: 336ca729 (reconstruction and wall stage) 158 mm, b95bec1e (wall faces bounded in the limiter) 47 mm, d6fd7262 (HANCOCK default) 15 mm, 9846813b and later 18 mm; 74dcda38 changed reported speed only. Halving the time step moves depth 6 mm, so the shift is a change of method; no observations exist to judge it. Largest change from the previous pin: depth 0.1454 m, speed 1.4286 m/s. The deck now names HANCOCK. Finite fields and conservation checks pass.",
+  "date": "2026-12-21T16:46:55.714205+00:00",
   "binary_sha256": {
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine.benchmarks/results/uk_2d/output-freshness-fix/bin/libopenswmm.engine.6.0.0.dylib": "94fd5c6211fb5f2fe25d8c143e57705877934991bc38a3f58e432eccaee902a3",
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine.benchmarks/results/uk_2d/output-freshness-fix/bin/openswmm": "ace881e1dc46b9240d25be1e3ba2d4a4e6b0b58a2d3aae903dc0f8e3a054d58e"
+    "libopenswmm.engine.6.0.0.dylib": "0155972d94ee46ad9dbbb4e2f1221e7ce9531dec13ddb3293befaa30711bd715",
+    "openswmm": "58e9d17227ac5772da3f594e8fd6b9af55f6f1885e18fd0c8aac3fc8629c636e"
   },
   "atol": 1e-06,
   "rtol": 1e-05,
-  "data_sha256": "18efe2e6c1bcc75d906dfb3e8c1608f90a5745558ed67ec81959ce2aa03d8ea3",
+  "data_sha256": "46bad3e1938ee2e9063b7a7b362c6ef10c7ca455862535d5c71b588662dc2e8e",
   "qualification": "Initial local numerical regression anchor; no observed accuracy or cross-platform qualification implied"
 }

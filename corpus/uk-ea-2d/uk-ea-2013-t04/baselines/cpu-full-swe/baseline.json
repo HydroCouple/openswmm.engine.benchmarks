@@ -1,17 +1,17 @@
 {
-  "engine_sha": "0ff03ce1ba06f23bd0ffe7077f9886ca04d4cea4+output-freshness-fix",
-  "model_sha256": "7ca31bb09a1ef38dff55cdab77115603ef4b4de6a45ae3c63caf9ee37bfa996a",
+  "engine_sha": "64d0271b",
+  "model_sha256": "a0d83576e251f03efc0b92afd40b0d65d43e1f1f2d58bd99451e71ff592ecabb",
   "probes_sha256": "40132f14324f661f30a3cec42b88599e1cf3353c1f3e7db2d70f449043975bc9",
   "analysis_sha256": "e4ef7a069dd68989c1c2bc8d0dc711be0ab8002b5a6f84a66763e240906e1e86",
-  "reviewer": "Codex",
-  "reason": "Initial corrected-output numerical anchor: full five-hour canonical run completed, finite nonnegative depths and both water-conservation checks passed. No independent exact or measured transient reference is supplied; no accuracy or cross-platform qualification implied.",
-  "date": "2026-10-22T18:50:21.328363+00:00",
+  "reviewer": "Decision 2026-12-21 by the commit author; review prepared by Claude",
+  "reason": "Re-pinned 2026-12-21 on engine 64d0271b after a case review (benchmarks issue 23). Public engines 1397f7bc and 50e14675 come close to, but do not exactly reproduce, the previous pin (made on 0ff03ce1 with an uncommitted fix). Depth moved by under 1 mm in all; 74dcda38 (native shallow-water velocities reported) removed a false 0.79 m/s speed at probe 2 where the front arrives in 0.56 mm of water. Halving the time step moves depth 2.4 mm, more than all the engine changes together. Largest change from the previous pin: depth 0.0008 m, speed 0.7855 m/s. The deck now names HANCOCK. Finite fields and conservation checks pass.",
+  "date": "2026-12-21T16:46:55.698476+00:00",
   "binary_sha256": {
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine.benchmarks/results/uk_2d/output-freshness-fix/bin/libopenswmm.engine.6.0.0.dylib": "94fd5c6211fb5f2fe25d8c143e57705877934991bc38a3f58e432eccaee902a3",
-    "/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine.benchmarks/results/uk_2d/output-freshness-fix/bin/openswmm": "ace881e1dc46b9240d25be1e3ba2d4a4e6b0b58a2d3aae903dc0f8e3a054d58e"
+    "libopenswmm.engine.6.0.0.dylib": "0155972d94ee46ad9dbbb4e2f1221e7ce9531dec13ddb3293befaa30711bd715",
+    "openswmm": "58e9d17227ac5772da3f594e8fd6b9af55f6f1885e18fd0c8aac3fc8629c636e"
   },
   "atol": 1e-06,
   "rtol": 1e-05,
-  "data_sha256": "9e95e1f75e801706f5e7efa5bfded87beff478fbbc32d795ddcd6b4d56a948d7",
+  "data_sha256": "8b40accb21d181dccbf65f1a58f7b6948ea934cea4f7aacd477efa6e6303a2ff",
   "qualification": "Initial local numerical regression anchor; no observed accuracy or cross-platform qualification implied"
 }
