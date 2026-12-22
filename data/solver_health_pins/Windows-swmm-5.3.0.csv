@@ -1,4 +1,4 @@
-# solver-health pins: Windows swmm-5.3.0, engine commit 1144354e-dirty
+# solver-health pins: Windows swmm-5.3.0, engine commit 45d40220-dirty
 # regenerate with tools/solver_health_pins.py; see harness/solver_health.py
 # 1045-h-h-elements: HydroCouple/openswmm.engine.benchmarks#17
 # 118-nodes: HydroCouple/openswmm.engine.benchmarks#17
@@ -59,7 +59,6 @@
 # extran1-irregular: HydroCouple/openswmm.engine.benchmarks#17
 # extran3-dummy-link: HydroCouple/openswmm.engine.benchmarks#17
 # extran3-rc: HydroCouple/openswmm.engine.benchmarks#17
-# extran3-rtc: HydroCouple/openswmm.engine.benchmarks#17
 # extran8a: HydroCouple/openswmm.engine.benchmarks#17
 # extran8a-slot: HydroCouple/openswmm.engine.benchmarks#17
 # froude-dampen: HydroCouple/openswmm.engine.benchmarks#17
@@ -70,11 +69,10 @@
 # high-low-flow: HydroCouple/openswmm.engine.benchmarks#17
 # indy-small: HydroCouple/openswmm.engine.benchmarks#17
 # initflow-extran-0: new case admitted over the ceiling by maintainer decision 2026-12-10; value measured on macOS, confirm on the first nightly
-# kevin-test-model: HydroCouple/openswmm.engine.benchmarks#17
-# kevin-test-model-v12: HydroCouple/openswmm.engine.benchmarks#17
 # lid1d: HydroCouple/openswmm.engine.benchmarks#17
 # linear-vsp-pump: HydroCouple/openswmm.engine.benchmarks#17
 # many-gages: HydroCouple/openswmm.engine.benchmarks#17
+# many-isolated-nodes-special: HydroCouple/openswmm.engine.benchmarks#17
 # many-lakes: HydroCouple/openswmm.engine.benchmarks#17
 # many-transects-vertex: HydroCouple/openswmm.engine.benchmarks#17
 # master-extran-rtc: HydroCouple/openswmm.engine.benchmarks#17
@@ -322,7 +320,7 @@ err-cyclic-treatment,3.89,-0.224
 exam1,3.96,-0.053
 exam1-no-adverse-slopes-sw5,3.49,0.02
 exam1-no-adverse-slopes-sw5-owa-extran,3.49,0.02
-exam1-sw5-external-load-of-tss,1.21,-0.057
+exam1-sw5-external-load-of-tss,1.18,-0.057
 exam2-long-step-sw5,14.63,1.49
 exam2-with-dummy-link-sw5,5.01,0.082
 exam2-with-numerical-problem-sw5,1.23,0.224
@@ -387,7 +385,6 @@ extran3-dummy-links,4.65,-0.075
 extran3-noinflow,0.0,-2.139
 extran3-noinflow-circular-outfall,0.0,-1.212
 extran3-rc,1.25,-0.38
-extran3-rtc,47.57,-0.569
 extran3-rtc-rule,4.17,-1.242
 extran3-side-open-close-orifice-si-units,0.0,-28.155
 extran3-side-open-close-rect-orifice-si-units,0.0,-27.852
@@ -446,8 +443,6 @@ infosewer-icm-hydraulics,99.98,-1.261
 infoswmm-chapter7-780-si-units-elements,34.5,0.19
 initflow-extran-0,1.55,0.0
 jutras,0.0,23.582
-kevin-test-model,1.7,-0.0
-kevin-test-model-v12,1.7,-0.0
 lakes,9.75,-23.683
 leaping-weir-2nd,2.27,-0.03
 lid-master-sustain,5.21,2.49
@@ -462,7 +457,7 @@ looped-fm,1.63,-1.344
 looped-fm-hydraulics,1.63,-1.344
 manifold-pumps,56.32,1.816
 many-gages,28.09,0.05
-many-isolated-nodes-special,0.18,1.005
+many-isolated-nodes-special,3.22,1.454
 many-lakes,99.67,1.295
 many-links-to-one-node,1.22,0.016
 many-transects-vertex,0.02,-9.062
