@@ -1,4 +1,6 @@
+=======
 Grading
+=======
 
 Every result is a *cell*: a JSON object with at least ``case``, ``solver``
 (or ``pair`` for a comparison), ``verdict`` and ``reference_class``. A suite
@@ -53,7 +55,8 @@ cell, replacing any earlier cell with the same ``(case, solver)``, so an
 interrupted sweep leaves a usable partial envelope.
 
 Verification is not regression
-=======================
+==============================
+
 What a verdict means depends on what the case is graded against. Each case
 declares a *reference class*, and the class decides what may be computed
 from it and which badge its cells feed.
@@ -99,7 +102,8 @@ their cells count toward the ``verification`` badge. Most of the corpus is
 accuracy claim.
 
 Verdicts
-=
+========
+
 .. list-table::
    :header-rows: 1
    :widths: 22 60 18
@@ -141,7 +145,8 @@ comparison pair in ``engines.yaml``, or from ``tolerances.gate`` in the
 case's metadata.
 
 How the parity suite grades
-====================
+===========================
+
 Run cells
 ---------
 
