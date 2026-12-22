@@ -1,0 +1,17 @@
+{
+  "engine_sha": "bc954baef3bb412b58819b2bdac4b9ebc3772afe",
+  "model_sha256": "0a60209637034ca7f6ac9af3c22f65169a2b00861e496672c701df7d541928db",
+  "probes_sha256": "ad2cc641e32ad67d5a8e9dc0acf3469d9023306a26b5860607a4435cead0327c",
+  "analysis_sha256": "e4ef7a069dd68989c1c2bc8d0dc711be0ab8002b5a6f84a66763e240906e1e86",
+  "reviewer": "Decision 2026-12-21 by the commit author; review prepared by Claude",
+  "reason": "Re-pinned 2026-12-21 on engine bc954bae (HydroCouple/openswmm.engine#396, the fix for engine #388: the order-2 face depth is the limited water surface less the cell's bed slope) after a case review (benchmarks issue 23). Its parent on swmm6_rel, 47925b93, reproduced the previous pin exactly. Largest change: depth 0.0066 m, speed 0.0752 m/s. RMS distance from the same deck on a mesh refined once (each cell split in four), run on 47925b93: depth 9.37 -> 9.43 mm, speed 5.9 -> 6.5 mm/s. Finite fields and conservation checks pass.",
+  "date": "2026-12-21T14:54:52.278990+00:00",
+  "binary_sha256": {
+    "libopenswmm.engine.6.0.0.dylib": "ae46f08d32f5504584a54f570af07ffb63724b1d6fc1aa4d1383fa6efab0a48b",
+    "openswmm": "b05a0a1ac3f749438db1af078dc520e54f95ecfc6241753592ba833fff29a001"
+  },
+  "atol": 1e-06,
+  "rtol": 1e-05,
+  "data_sha256": "537532cd03749ae7fd992512aef90e05ad766e540841bf953d852e5d864d440d",
+  "qualification": "Initial local numerical regression anchor; no observed accuracy or cross-platform qualification implied"
+}

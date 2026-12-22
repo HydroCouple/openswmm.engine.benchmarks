@@ -29,7 +29,7 @@ def test_corpus_byte_identities_survive_checkout():
     from suites.uk_2d.build import COLLECTION
     for path in sorted(COLLECTION.glob('uk-ea-*')):
         case=suite.validate_case(path)
-        review=path/'baselines/cpu-full-swe-rk2/baseline.json'
+        review=path/'baselines/cpu-full-swe/baseline.json'
         record=json.loads(review.read_text(encoding='utf-8'))
         assert record['model_sha256']==case['model_sha256']
         assert record['probes_sha256']==case['probes_sha256']
@@ -39,6 +39,24 @@ def test_corpus_byte_identities_survive_checkout():
         if reference.exists():
             expected=json.loads(reference.read_text(encoding='utf-8'))['csv_sha256']
             assert sources.digest(reference.with_name('observations.csv').read_bytes())==expected
+
+
+def test_pinned_decks_name_their_time_scheme():
+    """Engine d6fd7262 made HANCOCK the order-2 default, which moved every deck that left
+    ORDER2_TIME_SCHEME out (Nightly 50490328405)."""
+    import re
+    from suites.uk_2d.build import COLLECTION
+    for key in ['t01','t02','t03','t04','t05','t6a','t6b']:
+        text=(COLLECTION/('uk-ea-2013-'+key)/'model.inp').read_text(encoding='utf-8')
+        assert re.findall(r'^ORDER2_TIME_SCHEME\s+(\S+)',text,re.M)==['HANCOCK'],key
+
+
+def test_lake_supplement_routes_within_its_report_step():
+    """The lake decks kept Test 1's 10 s ROUTING_STEP with a 1 s REPORT_STEP, which the
+    engine refuses (ERROR 195), so the equilibrium check never ran."""
+    from suites.uk_2d import analytical
+    lines=analytical.deck(1.)[0].splitlines()
+    assert 'REPORT_STEP 0:00:01' in lines and 'ROUTING_STEP 1' in lines
 
 
 def test_total_discharge_integration_respects_seconds():

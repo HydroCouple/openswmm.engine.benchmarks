@@ -1,0 +1,17 @@
+{
+  "engine_sha": "bc954baef3bb412b58819b2bdac4b9ebc3772afe",
+  "model_sha256": "b52249c1928e50bbee397dc122a1d63d876055bc22241180c12f6f67670be24c",
+  "probes_sha256": "b6a91ad194fa0deb268923dee7ee77613db3b6145164edcd248ddc4bfee4f02b",
+  "analysis_sha256": "e4ef7a069dd68989c1c2bc8d0dc711be0ab8002b5a6f84a66763e240906e1e86",
+  "reviewer": "Decision 2026-12-21 by the commit author; review prepared by Claude",
+  "reason": "Re-pinned 2026-12-21 on engine bc954bae (HydroCouple/openswmm.engine#396, the fix for engine #388: the order-2 face depth is the limited water surface less the cell's bed slope) after a case review (benchmarks issue 23). The October pin was first moved by engine 336ca729 (26 Oct: SWE reconstruction and reflective-wall stage consistency); rounding on a newer toolchain also moves it (benchmarks issue 23). 47925b93 differs from it by up to 0.1454 m in depth and 1.4286 m/s in speed. #396 changes the result by up to 0.0257 m and 0.1023 m/s. Against a mesh refined once: depth 21.94 -> 21.46 mm, speed 115 -> 112 mm/s RMS (issue 23). The deck now names ORDER2_TIME_SCHEME HANCOCK, the default since engine #307. Finite fields and conservation checks pass.",
+  "date": "2026-12-21T14:54:52.900702+00:00",
+  "binary_sha256": {
+    "libopenswmm.engine.6.0.0.dylib": "ae46f08d32f5504584a54f570af07ffb63724b1d6fc1aa4d1383fa6efab0a48b",
+    "openswmm": "b05a0a1ac3f749438db1af078dc520e54f95ecfc6241753592ba833fff29a001"
+  },
+  "atol": 1e-06,
+  "rtol": 1e-05,
+  "data_sha256": "f84930770d8e5ccd1fa57afa4b6c1264fdbea948627a9dcf1fff6275de53bca4",
+  "qualification": "Initial local numerical regression anchor; no observed accuracy or cross-platform qualification implied"
+}

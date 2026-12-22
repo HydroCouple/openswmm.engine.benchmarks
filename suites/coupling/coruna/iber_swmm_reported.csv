@@ -1,0 +1,117 @@
+quantity,element,test,value,unit,source,digitized,uncertainty
+mae_flow,Inlet_1,T01,0.0,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T02,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T03,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T04,0.0,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T05,0.0,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T06,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T07,0.06,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T08,0.08,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T09,0.07,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T10,0.06,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T11,0.04,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_1,T12,0.03,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T01,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T02,0.03,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T03,0.04,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T04,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T05,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T06,0.02,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T07,0.08,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T08,0.04,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T09,0.04,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T10,0.09,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T11,0.08,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_2,T12,0.07,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T01,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T02,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T03,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T04,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T05,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T06,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T07,0.07,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T08,0.06,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T09,0.05,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T10,0.09,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T11,0.09,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_3,T12,0.06,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T01,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T02,0.02,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T03,0.02,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T04,0.0,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T05,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T06,0.01,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T07,0.04,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T08,0.03,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T09,0.03,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T10,0.06,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T11,0.07,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Inlet_4,T12,0.07,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T01,0.04,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T02,0.06,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T03,0.09,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T04,0.03,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T05,0.05,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T06,0.08,l/s,paper Figure 7,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T07,0.12,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T08,0.16,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T09,0.24,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T10,0.15,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T11,0.17,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_flow,Outfall,T12,0.24,l/s,paper Figure 9,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_03,T01,0.51,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_03,T02,0.69,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_03,T03,0.79,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_03,T04,0.38,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_03,T05,0.55,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_03,T06,0.57,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_04,T01,1.12,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_04,T02,1.27,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_04,T03,1.34,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_04,T04,1.04,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_04,T05,1.22,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_04,T06,1.2,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_05,T01,0.38,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_05,T02,0.61,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_05,T03,0.94,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_05,T04,0.42,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_05,T05,0.36,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_05,T06,0.65,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_06,T01,0.5,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_06,T02,0.67,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_06,T03,0.75,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_06,T04,0.62,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_06,T05,0.51,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_06,T06,0.75,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_07,T01,2.09,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_07,T02,1.93,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_07,T03,1.82,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_07,T04,1.87,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_07,T05,1.83,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+mae_depth,d_gauge_07,T06,1.9,mm,paper Figure 10,false (label printed on the figure),0.005 (rounding)
+nse_outfall_mean,Outfall,T01-T06,0.93,-,paper text,false,as printed
+mae_outfall_mean,Outfall,T01-T06,0.05,l/s,paper text,false,as printed
+volume_share_numerical,inlets,T01,36.6,%,paper Table 2,false,as printed
+volume_share_measured,inlets,T01,36.4,%,paper Table 2,false,as printed
+volume_share_numerical,grate,T01,6.6,%,paper Table 2,false,as printed
+volume_share_measured,grate,T01,7.3,%,paper Table 2,false,as printed
+volume_share_numerical,manholes,T01,13.6,%,paper Table 2,false,as printed
+volume_share_measured,manholes,T01,13.5,%,paper Table 2,false,as printed
+volume_share_numerical,roofs,T01,43.2,%,paper Table 2,false,as printed
+volume_share_measured,roofs,T01,42.8,%,paper Table 2,false,as printed
+volume_share_numerical,inlets,T02,38.3,%,paper Table 2,false,as printed
+volume_share_measured,inlets,T02,36.6,%,paper Table 2,false,as printed
+volume_share_numerical,grate,T02,6.6,%,paper Table 2,false,as printed
+volume_share_measured,grate,T02,7.4,%,paper Table 2,false,as printed
+volume_share_numerical,manholes,T02,13.2,%,paper Table 2,false,as printed
+volume_share_measured,manholes,T02,14.6,%,paper Table 2,false,as printed
+volume_share_numerical,roofs,T02,41.9,%,paper Table 2,false,as printed
+volume_share_measured,roofs,T02,41.3,%,paper Table 2,false,as printed
+volume_share_numerical,inlets,T03,37.6,%,paper Table 2,false,as printed
+volume_share_measured,inlets,T03,36.5,%,paper Table 2,false,as printed
+volume_share_numerical,grate,T03,7.0,%,paper Table 2,false,as printed
+volume_share_measured,grate,T03,7.6,%,paper Table 2,false,as printed
+volume_share_numerical,manholes,T03,12.9,%,paper Table 2,false,as printed
+volume_share_measured,manholes,T03,13.7,%,paper Table 2,false,as printed
+volume_share_numerical,roofs,T03,42.4,%,paper Table 2,false,as printed
+volume_share_measured,roofs,T03,42.3,%,paper Table 2,false,as printed
