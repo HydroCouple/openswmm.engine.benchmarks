@@ -1,0 +1,3 @@
+# fourth-level field data (97 MB); regenerate with convergence-2d run --levels 4
+levels/*/o?_nx320/extract.npz
+levels/*/o?_nx720/extract.npz

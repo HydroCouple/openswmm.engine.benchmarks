@@ -261,8 +261,9 @@ TWO_D_ONLY_CASES = [
             "2d-explicit": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="u=v=0 at t=0 (depth-only IC exact); re-pinned "
-                     "2026-11-30 under FULL_SWE: l1 27.1 % (August "
-                     "local-inertial pin 27.9 %) — XPASS flips analytic"),
+                     "2026-12-01 under FULL_SWE with the report step fixed "
+                     "(l1 30.1 %); earlier pins held one end-of-run frame, "
+                     "not the compare times — XPASS flips analytic"),
             "2d-explicit-adv": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="u=v=0 at t=0 (depth-only IC exact); phase/amplitude "
@@ -289,9 +290,10 @@ TWO_D_ONLY_CASES = [
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="v(t=0)=eta*omega seeded via [2D_INITIAL_VELOCITY] "
                      "(engine edge-flux seeding, 2026-08-03). Re-pinned "
-                     "2026-11-30 under FULL_SWE. ENGINE FINDING: FULL_SWE is "
-                     "further from analytic than the August local-inertial "
-                     "pin (l1 77.8 % vs 42.9 %) — XPASS flips analytic"),
+                     "2026-12-01 under FULL_SWE with the report step fixed "
+                     "(l1 29.3 %); earlier pins held one end-of-run frame, so "
+                     "the 77.8 % vs 42.9 % FULL_SWE finding is withdrawn — "
+                     "XPASS flips analytic"),
             "2d-explicit-adv": CellPolicy(
                 "baseline", {"l1_h": 0.05}, baseline_tol=BASE_TOL,
                 note="v(t=0)=eta*omega seeded via [2D_INITIAL_VELOCITY] "
@@ -299,6 +301,28 @@ TWO_D_ONLY_CASES = [
                      "error is local-inertia phase/front drift — XPASS "
                      "flips analytic"),
         }),
+    CaseSpec(
+        id="sampson-canal-2d", swashes_ref="Sampson et al. 2006 (frictionless limit)",
+        family="oscillations",
+        title="Sampson-Easton-Singh parabolic canal, frictionless limit",
+        dims=(2,), L=an.SA_L, W1d=1.0, W2d=200.0,
+        z=lambda x: np.zeros_like(x), n_manning=0.0,
+        upstream=BC("wall"), downstream=BC("wall"),
+        h0=None, steady=False,
+        z2d=an.sampson_z,
+        h02d=lambda x, y: an.sampson_canal(x, y, 0.0, tau=0.0)[0],
+        t_end=3400.0, dt_routing=0.0, report_step=50.0,
+        compare_times=(1000.0, 2000.0, 3000.0), probes=(4500.0,),
+        nx=180,                                    # dx = 50 m
+        # The engine has Manning friction only; the paper's solution has LINEAR
+        # friction (tau U). The suite therefore runs and references the tau = 0
+        # limit (n = 1e-8). The frictional tau = 1e-3 /s solution is published
+        # as reference_frictional.csv and is NOT graded (formulation mismatch).
+        # MAX_TIMESTEP: gen2d's 1 s cap would pin dt at km-scale cells.
+        opts_2d={"MAX_TIMESTEP": "20"},
+        # No CellPolicy: the matrix skips this case. It is scored by
+        # `run_swashes.py convergence-2d` (reports/convergence_2d/).
+        cells={}),
 ]
 
 
@@ -328,6 +352,9 @@ def reference_strip_2donly(case: CaseSpec, x: np.ndarray, t: float,
         h, u, _ = an.thacker2d_radial(X, Y, t)
     elif case.id == "thacker-planar-2d":
         h, u, _ = an.thacker2d_planar(X, Y, t)
+    elif case.id == "sampson-canal-2d":
+        # tau = 0 ONLY: the engine has no linear friction (see CaseSpec note)
+        h, u, _ = an.sampson_canal(X, Y, t, tau=0.0)
     else:
         raise KeyError(case.id)
     return h.mean(axis=0), (h * u).mean(axis=0)

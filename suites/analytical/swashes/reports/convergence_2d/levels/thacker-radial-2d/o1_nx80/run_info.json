@@ -1,0 +1,56 @@
+{
+ "case": "thacker-radial-2d",
+ "scheme": "o1",
+ "nx": 80,
+ "dx_m": 0.05,
+ "n_cells": 12800,
+ "strip_rows": 80,
+ "wall_s": 0.433,
+ "threads": 3,
+ "cpu_model": "Intel(R) Core(TM) i5-1038NG7 CPU @ 2.00GHz",
+ "engine_commit": "fdef8d32",
+ "returncode": 0,
+ "loadavg_1m_before": 2.41,
+ "t_end_s": 6.0,
+ "stderr_notes": "",
+ "steps": "849",
+ "face_evals": "5024408",
+ "avg_dt_s": "0.0071",
+ "continuity_pct": "-0.000",
+ "rpt_notes": "WARNING 04: minimum elevation drop used for Conduit CD1 | THREADS = 3 reduced to 1 for dynamic wave: the model has only 1 conduits (2000 per thread minimum). | 2D solver: cpu (explicit marcher); MOMENTUM_EQUATION FULL_SWE; LTS_TIERS 1; 12800 cells (0 quads) | LTS Tier 0 Occupancy (%) .         100.0",
+ "h5_depth_dtype": "float64",
+ "h5_coord_dtype": "float64",
+ "output_times_s": [
+  0.25,
+  0.5,
+  0.75,
+  "...",
+  5.75,
+  6.0
+ ],
+ "n_frames": 24,
+ "area_cell_m2": 0.0012500000000000002,
+ "area_domain_m2": 16.0,
+ "compare_time_mismatch_s": [
+  -1.6111880540847778e-07,
+  -3.2223761081695557e-07,
+  -4.833564162254333e-07
+ ],
+ "compare_times_used_s": [
+  2.0,
+  4.0,
+  6.0
+ ],
+ "extract_npz_bytes": 174364,
+ "strip_metrics": {
+  "n_graded": 46,
+  "l1_h": 0.3008688048455755,
+  "l2_h": 0.28143463092977505,
+  "linf_h": 0.2832781027391756,
+  "l1_q": 0.8959416768998095,
+  "linf_q": 0.8873745820844319,
+  "l1_q_absolute": false,
+  "front_err_dx": 5.9999999999999964
+ },
+ "status": "ok"
+}
