@@ -1,0 +1,55 @@
+# Generated from the case registry by `python -m suites.analytical.groundwater.suite --gen-refs`. Edit the registry, not this file.
+benchmark: theis-radial-drawdown
+title: Transient radial drawdown to a well of constant discharge (Theis)
+suite: analytical/groundwater
+domain: 2D groundwater
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  hydraulic_conductivity_m_per_s: 0.0001
+  saturated_thickness_m: 20.0
+  transmissivity_m2_per_s: 0.002
+  specific_yield: 0.1
+  discharge_m3_per_s: 0.001
+  minimum_boundary_distance_m: 1000.0
+dataset:
+  file: reference.csv
+  columns:
+    t_days: time since pumping began
+    r_m: distance from the well
+    u: Theis argument r^2 S / (4 T t)
+    drawdown_m: drawdown
+formulas:
+- name: Drawdown
+  expression: 's(r, t) = Q / (4 pi T) W(u),   u = r^2 S / (4 T t)
+
+    W(u) = E1(u) = integral from u to infinity of exp(-y) / y dy'
+  origin: Theis (1935). Evaluated here by the series and continued fraction of E1; the tests
+    check it against quadrature and against the radial diffusion equation.
+measured: Drawdown at five radii and five times, averaged over the cells at each radius; the
+  spread around each ring (a symmetry check); and the storage change against Q t.
+metric: Relative error of the ring-mean drawdown at each (r, t) with drawdown above 0.01 m;
+  maximum over those points.
+proposed_tolerances:
+  drawdown_frac: 0.05
+  ring_spread_frac: 0.02
+  storage_balance_frac: 0.001
+  basis: a first proposal with no engine evidence. The reference's own linearisation error
+    is about 1 %.
+attribution:
+  sources:
+  - key: theis1935
+    citation: Theis (1935). The relation between the lowering of the piezometric surface and
+      the rate and duration of discharge of a well using ground-water storage. Eos Trans.
+      AGU 16(2):519-524. doi:10.1029/tr016i002p00519
+    doi: 10.1029/tr016i002p00519
+    catalogue_check: 'opened: Crossref record'
+    role: the solution
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.groundwater.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

@@ -1,0 +1,88 @@
+# Generated from the case registry by `python -m suites.analytical.reactions.suite --gen-refs`. Edit the registry, not this file.
+benchmark: reversible-equilibrium-stiff
+title: 'Reversible reaction A <-> B in a batch: relaxation to equilibrium over a ladder of
+  stiffness'
+suite: analytical/reactions
+domain: multi-species reactions
+type: analytic
+status: reference
+engine_runs: first run 2026-12-22 (openswmm.engine 6.0.0-alpha.4, the build of 2026-12-21);
+  see ENGINE_RUN_REPORT.md in the suite folder
+solver_columns:
+- LEGACY
+- EULERIAN_ARD
+- LAGRANGIAN
+parameters:
+  step_s: 60.0
+  kf_over_kr: 3.0
+  a_initial: 1.0
+  b_initial: 0.0
+  rate_times_step_values: 1e-2 to 1e6 by decades
+  integrators: EUL, RK5, ROS2, BDF2
+dataset:
+  file: reference.csv
+  columns:
+    rate_times_step: (kf + kr) times the step
+    kf_per_s: forward rate
+    kr_per_s: reverse rate
+    a_after_1_step: exact A after one step
+    a_after_10_steps: exact A after ten steps
+    a_after_100_steps: exact A after a hundred steps
+    a_equilibrium: A at equilibrium
+    b_equilibrium: B at equilibrium
+    a_explicit_euler_1_step: A after one explicit Euler step without substeps (the reference
+      for `EUL`)
+    a_explicit_euler_10_steps: A after ten such steps
+    a_explicit_euler_100_steps: A after a hundred such steps
+formulas:
+- name: Relaxation
+  expression: 'dA/dt = -kf A + kr B,   dB/dt = kf A - kr B,   A + B = A0 + B0
+
+    A(t) = A_eq + (A0 - A_eq) exp(-(kf + kr) t)'
+  origin: 'derived here: eliminating B gives dA/dt = -(kf + kr) (A - A_eq), a linear equation
+    with constant coefficients.'
+- name: Equilibrium
+  expression: 'kf A_eq = kr B_eq:   A_eq = kr (A0 + B0) / (kf + kr),   B_eq = kf (A0 + B0)
+    / (kf + kr)'
+  origin: derived here; it is the root of the residual an `EQUIL` expression drives to zero
+    (engine manual, section 8.3) together with conservation of A + B.
+- name: Explicit Euler, one step per reaction step, s = (kf + kr) dt
+  expression: A_n = A_eq + (A0 - A_eq) (1 - s)^n
+  origin: derived here from the amplification factor of explicit Euler for a linear equation.
+    Stability limits of this kind are the subject of Hairer and Wanner (1996), which the engine
+    manual cites for its stiff integrators; the expression was not taken from the book.
+measured: A and B after 1, 10 and 100 steps at every rung, for each integrator, and for the
+  equilibrium form.
+metric: Absolute error of A (as a fraction of A0 + B0) after 1, 10 and 100 steps; A + B against
+  its initial value; no negative concentration. Report, per integrator, the highest rung at
+  which the error limit is met. For `EUL` the error of A is taken against the explicit Euler
+  columns.
+proposed_tolerances:
+  a_abs: 0.001
+  sum_frac: 1.0e-09
+  equil_form_abs: 1.0e-06
+  explicit_euler_abs: 1.0e-06
+  explicit_euler: against the explicit Euler columns, for rate_times_step <= 0.1 only
+  basis: first proposals. The limit on A is 0.1 % of the total, for the error-controlled integrators
+    at their default `RTOL` and `ATOL`. One explicit Euler step per quality step is 0.14 %
+    and 1.4 % from the exact answer at rate-times-step 0.01 and 0.1, so that limit cannot
+    be met by the method; `EUL` is instead held to its own recurrence within 1e-6 of the total,
+    which is about ten times the resolution of the single-precision output (the first run
+    measured 1.6e-8). The limit was added on 2026-12-22; no other limit was changed. Above
+    a rate-times-step of 2 the method is unstable; that is the method, not a defect.
+attribution:
+  sources:
+  - key: hairer1996
+    citation: Hairer, E. and Wanner, G. (1996). Solving Ordinary Differential Equations II.
+      Springer. doi:10.1007/978-3-642-05221-7
+    doi: 10.1007/978-3-642-05221-7
+    catalogue_check: 'opened: Crossref record'
+    role: stiff integrators (Rosenbrock, backward differentiation), cited by the engine manual;
+      the book was not read
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.reactions.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

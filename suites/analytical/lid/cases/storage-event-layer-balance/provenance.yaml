@@ -1,0 +1,85 @@
+# Generated from the case registry by `python -m suites.analytical.lid.suite --gen-refs`. Edit the registry, not this file.
+benchmark: storage-event-layer-balance
+title: 'Fill-and-drain event of a storage layer with seepage and underdrain: level and mass
+  balance'
+suite: analytical/lid
+domain: LID
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  inflow_mm_per_h: 30.0
+  inflow_duration_h: 3.0
+  seepage_mm_per_h: 2.0
+  drain_coefficient: 4.0
+  drain_exponent: 0.5
+  drain_offset_mm: 50.0
+  void_fraction: 0.4
+  time_level_reaches_drain_h: 0.714286
+  time_level_returns_to_drain_h: 4.02795
+  time_empty_h: 14.0279
+dataset:
+  file: reference.csv
+  columns:
+    t_h: time
+    level_mm: storage level
+    drain_mm_per_h: underdrain flow
+    cum_inflow_mm: cumulative inflow
+    cum_seepage_mm: cumulative seepage to native soil
+    cum_drain_mm: cumulative underdrain flow
+    stored_mm: water held in the layer (void fraction times level)
+formulas:
+- name: Level, with u = sqrt(h - Hd) and a = i - f
+  expression: 'filling, h < Hd:   phi dh/dt = a
+
+    filling, h > Hd:   t - t1 = (2 phi / C) [-u - (a / C) ln(1 - C u / a)]
+
+    draining, h > Hd:  t - t_r = (2 phi / C) [(u_r - u) - (f / C) ln((f + C u_r) / (f + C
+    u))]
+
+    draining, h < Hd:  phi dh/dt = -f'
+  origin: derived here by separating variables in the layer balance phi dh/dt = inflow - f
+    - C sqrt(h - Hd); the implicit forms are inverted by bisection. The tests compare the
+    level and the drained volume with a Runge-Kutta integration.
+- name: Mass balance
+  expression: cum_inflow = cum_seepage + cum_drain + stored
+  origin: continuity; the drained volume in the table is obtained from it and checked independently
+    in the tests.
+measured: Storage level, drain flow and the cumulative inflow, seepage and drain volumes every
+  15 minutes until the layer is empty.
+metric: Maximum level error; relative error of the total drained and seeped volumes; closure
+  of the balance at every report time.
+proposed_tolerances:
+  level_mm: 3.0
+  total_volume_frac: 0.02
+  balance_frac: 0.001
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: niazi2017
+    citation: 'Niazi, M., Nietch, C., Maghrebi, M., Jackson, N., Bennett, B.R., Tryby, M.
+      and Massoudieh, A. (2017). Storm Water Management Model: Performance Review and Gap
+      Analysis. J. Sustain. Water Built Environ. 3(2):04017002. doi:10.1061/JSWBAY.0000817'
+    doi: 10.1061/JSWBAY.0000817
+    catalogue_check: 'opened: NCBI full text'
+    role: 'description of the SWMM LID module: layers, exponential percolation, constant seepage,
+      orifice-type underdrain'
+  - key: rossmansimon2022um
+    citation: Rossman, L.A. and Simon, M.A. (2022). Storm Water Management Model User's Manual
+      Version 5.2. EPA/600/R-22/030, U.S. EPA Office of Research and Development. https://www.epa.gov/system/files/documents/2022-04/swmm-users-manual-version-5.2.pdf
+    url: https://www.epa.gov/system/files/documents/2022-04/swmm-users-manual-version-5.2.pdf
+    catalogue_check: 'opened: PDF'
+    role: LID control parameters, including the drain coefficient, exponent and offset
+  - key: rossman2010lid
+    citation: Rossman, L.A. (2010). Modeling Low Impact Development Alternatives with SWMM.
+      J. Water Management Modeling R236-11. doi:10.14796/jwmm.r236-11
+    doi: 10.14796/jwmm.r236-11
+    catalogue_check: 'opened: Crossref record and OpenAlex abstract'
+    role: the SWMM LID representation
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.lid.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

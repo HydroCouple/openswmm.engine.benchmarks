@@ -1,0 +1,76 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: particle-cloud-moments
+title: 'Particle cloud from a point release: mean, variances and their sampling limits'
+suite: analytical/transport
+domain: pollutant transport, Lagrangian particles
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  velocity_m_per_s: 0.5
+  longitudinal_coefficient_m2_per_s: 1.0
+  transverse_coefficient_m2_per_s: 0.1
+  z: 3.0
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time since release
+    particles: N
+    mean_x_m: expected mean, along the flow
+    mean_y_m: expected mean, across the flow
+    var_x_m2: expected variance along
+    var_y_m2: expected variance across
+    tol_mean_x_m: limit on the mean along
+    tol_mean_y_m: limit on the mean across
+    tol_var_x_m2: limit on the variance along
+    tol_var_y_m2: limit on the variance across
+    tol_cov_xy_m2: limit on the covariance
+formulas:
+- name: Moments
+  expression: mean = (u t, 0),   var_x = 2 D_L t,   var_y = 2 D_T t,   cov_xy = 0
+  origin: moments of the Gaussian of `point-source-2d-gaussian`; equivalently of a drift plus
+    a Wiener process per particle.
+- name: Sampling limits for N particles
+  expression: 'mean: z sigma / sqrt(N)
+
+    variance: z sigma^2 sqrt(2 / (N - 1))
+
+    covariance: z sigma_x sigma_y / sqrt(N - 1)'
+  origin: derived here from the sampling distributions of a Gaussian population; z = 3. The
+    tests confirm the pass rate by simulation.
+measured: Sample mean, variances and covariance of the particle positions.
+metric: Each moment within its tabulated limit; with several seeds, the share of passes near
+  99.7 %.
+proposed_tolerances:
+  each_moment: tabulated (three standard deviations)
+  basis: 'statistical, not empirical: a correct model fails one moment in about 370 trials.'
+attribution:
+  sources:
+  - key: yang2019
+    citation: Yang, F., Liang, D., Wu, X. and Xiao, Y. (2019). On the application of the depth-averaged
+      random walk method to solute transport simulations. J. Hydroinformatics 22(1):33-45.
+      doi:10.2166/hydro.2019.015
+    doi: 10.2166/hydro.2019.015
+    catalogue_check: 'opened: repository page'
+    role: depth-averaged random walk for an instantaneous release in uniform flow; sensitivity
+      to particle number
+  - key: wu2018
+    citation: Wu, X. and Liang, D. (2018). Study of pollutant transport in depth-averaged
+      flows using random walk method. J. Hydrodynamics 31(2):303-316. doi:10.1007/s42241-018-0105-7
+    doi: 10.1007/s42241-018-0105-7
+    catalogue_check: 'opened: repository page'
+    role: depth-averaged random walk against analytical solutions
+  - key: fischer1979
+    citation: Fischer, H.B., List, E.J., Koh, R.C.Y., Imberger, J. and Brooks, N.H. (1979).
+      Mixing in Rivers. In Mixing in Inland and Coastal Waters, Academic Press, pp. 104-147.
+      doi:10.1016/B978-0-08-051177-1.50009-X
+    doi: 10.1016/B978-0-08-051177-1.50009-X
+    catalogue_check: 'opened: Crossref record'
+    role: instantaneous point-source solutions for rivers
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

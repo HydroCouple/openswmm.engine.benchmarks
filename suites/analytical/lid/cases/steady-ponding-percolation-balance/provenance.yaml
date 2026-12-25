@@ -1,0 +1,83 @@
+# Generated from the case registry by `python -m suites.analytical.lid.suite --gen-refs`. Edit the registry, not this file.
+benchmark: steady-ponding-percolation-balance
+title: Steady flux balance of a soil-over-storage unit under constant inflow
+suite: analytical/lid
+domain: LID
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  ksat_mm_per_h: 50.0
+  seepage_mm_per_h: 2.0
+  drain_coefficient: 4.0
+  drain_exponent: 0.5
+  drain_offset_mm: 50.0
+  storage_thickness_mm: 400.0
+  soil_porosity: 0.45
+  conductivity_slope: 40.0
+dataset:
+  file: reference.csv
+  columns:
+    inflow_mm_per_h: constant inflow over the unit's area
+    infiltration_mm_per_h: surface to soil
+    overflow_mm_per_h: surface overflow
+    seepage_mm_per_h: storage to native soil
+    drain_mm_per_h: underdrain flow
+    storage_level_mm: steady water level in the storage layer
+    soil_moisture_if_exponential: steady soil moisture under the assumed percolation law
+formulas:
+- name: Fluxes at steady state
+  expression: 'infiltration = min(i, Ksat)
+
+    overflow     = i - infiltration
+
+    seepage      = min(infiltration, f_seep)
+
+    drain        = infiltration - seepage
+
+    level        = Hd + (drain / C)^(1/n)'
+  origin: derived here from continuity of each layer at steady state, and the long-time limit
+    of Green-Ampt infiltration (rate tends to Ksat). No paper that checks the SWMM LID module
+    against a steady balance was found by the catalogue.
+- name: Soil moisture, conditional
+  expression: theta = porosity - ln(Ksat / infiltration) / slope
+  origin: inverts percolation = Ksat exp(-slope (porosity - theta)). Niazi et al. (2017) describe
+    the relation as exponential with a user conductivity slope; this exact form is an assumption
+    of the case, to be confirmed against the engine before the column is used.
+measured: Infiltration, surface overflow, seepage, drain flow and storage level once steady,
+  at each inflow rate.
+metric: Each flux as a fraction of the inflow; the fluxes must sum to the inflow.
+proposed_tolerances:
+  flux_frac_of_inflow: 0.01
+  balance_frac: 0.001
+  storage_level_mm: 2.0
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: niazi2017
+    citation: 'Niazi, M., Nietch, C., Maghrebi, M., Jackson, N., Bennett, B.R., Tryby, M.
+      and Massoudieh, A. (2017). Storm Water Management Model: Performance Review and Gap
+      Analysis. J. Sustain. Water Built Environ. 3(2):04017002. doi:10.1061/JSWBAY.0000817'
+    doi: 10.1061/JSWBAY.0000817
+    catalogue_check: 'opened: NCBI full text'
+    role: 'description of the SWMM LID module: layers, exponential percolation, constant seepage,
+      orifice-type underdrain'
+  - key: rossman2010lid
+    citation: Rossman, L.A. (2010). Modeling Low Impact Development Alternatives with SWMM.
+      J. Water Management Modeling R236-11. doi:10.14796/jwmm.r236-11
+    doi: 10.14796/jwmm.r236-11
+    catalogue_check: 'opened: Crossref record and OpenAlex abstract'
+    role: the SWMM LID representation
+  - key: rossmansimon2022um
+    citation: Rossman, L.A. and Simon, M.A. (2022). Storm Water Management Model User's Manual
+      Version 5.2. EPA/600/R-22/030, U.S. EPA Office of Research and Development. https://www.epa.gov/system/files/documents/2022-04/swmm-users-manual-version-5.2.pdf
+    url: https://www.epa.gov/system/files/documents/2022-04/swmm-users-manual-version-5.2.pdf
+    catalogue_check: 'opened: PDF'
+    role: LID control parameters, including the drain coefficient, exponent and offset
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.lid.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

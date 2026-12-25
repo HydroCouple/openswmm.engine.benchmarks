@@ -1,0 +1,67 @@
+# Generated from the case registry by `python -m suites.analytical.groundwater.suite --gen-refs`. Edit the registry, not this file.
+benchmark: boussinesq-recession-outflow
+title: 'Boussinesq drainage recession: outflow, head and storage in time'
+suite: analytical/groundwater
+domain: 2D groundwater
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  breadth_m: 100.0
+  initial_head_at_divide_m: 2.0
+  hydraulic_conductivity_m_per_s: 0.0001
+  drainable_porosity: 0.1
+  rate_a_per_s: 2.23105e-07
+  recession_constant: 0.000240249
+dataset:
+  file: reference.csv
+  columns:
+    t_days: time
+    head_at_divide_m: water-table height at x = B
+    outflow_m2_per_s: outflow per unit length of channel, one side
+    storage_m2: drainable water per unit length of channel, one side
+formulas:
+- name: Outflow per unit length of channel, one side
+  expression: q(t) = (B(2/3,1/2) / 3) K D^2 / B / (1 + a t)^2 = 0.8624 K D^2 / (B (1 + a t)^2)
+  origin: 'derived here: K h dh/dx of the similarity profile at the channel.'
+- name: Storage
+  expression: S(t) = f D B (2 / B(2/3,1/2)) / (1 + a t) = 0.7731 f D B / (1 + a t)
+  origin: 'derived here: the profile''s mean height; dS/dt = -q, which the tests check.'
+- name: Recession relation
+  expression: -dq/dt = k q^(3/2),   k = 2.4025 sqrt(K) / (f B^(3/2))
+  origin: derived here from q(t). For a basin of area A and channel length L drained from
+    both sides it reads -dQ/dt = 4.805 sqrt(K) L / (f A^(3/2)) Q^(3/2), the late-time form
+    of Brutsaert and Nieber (1977); their paper was not read to compare the constant.
+measured: Outflow to the channel, head at the divide and stored volume every five days for
+  120 days.
+metric: Relative error of each series; the fitted exponent of -dq/dt against q (reference
+  1.5); storage change against cumulative outflow.
+proposed_tolerances:
+  outflow_frac: 0.05
+  head_at_divide_frac: 0.02
+  exponent_abs: 0.05
+  balance_frac: 0.001
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: brutsaert1977
+    citation: Brutsaert and Nieber (1977). Regionalized drought flow hydrographs from a mature
+      glaciated plateau. Water Resour. Res. 13(3):637-643. doi:10.1029/wr013i003p00637
+    doi: 10.1029/wr013i003p00637
+    catalogue_check: 'opened: Crossref record'
+    role: 'recession analysis: -dQ/dt = a Q^b'
+  - key: troch2013
+    citation: 'Troch, Berne, Bogaart, Harman, Hilberts, Lyon, Paniconi, Pauwels and et al.
+      (2013). The importance of hydraulic groundwater theory in catchment hydrology: The legacy
+      of Wilfried Brutsaert and Jean-Yves Parlange. Water Resour. Res. 49(9):5099-5116. doi:10.1002/wrcr.20407'
+    doi: 10.1002/wrcr.20407
+    catalogue_check: 'opened: Crossref record'
+    role: review of hydraulic (Dupuit-Boussinesq) groundwater theory; background, not the
+      source of the formula
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.groundwater.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

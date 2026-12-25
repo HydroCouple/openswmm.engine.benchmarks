@@ -318,11 +318,11 @@ def reference_profile_t(case: CaseSpec, x: np.ndarray, t: float):
 
 
 def reference_strip_2donly(case: CaseSpec, x: np.ndarray, t: float,
-                           n_y: int = 41):
+                           n_y: int = 400):
     """Strip-averaged (h, q) through the domain for the 2D-only cases:
     average the 2D analytic field over y at each x (matches the extractor's
     strip binning)."""
-    y = np.linspace(0.0, case.W2d, n_y)
+    y = (np.arange(n_y) + 0.5) * case.W2d / n_y    # midpoints, as runcase2d.strip_y
     X, Y = np.meshgrid(x, y)
     if case.id == "thacker-radial-2d":
         h, u, _ = an.thacker2d_radial(X, Y, t)

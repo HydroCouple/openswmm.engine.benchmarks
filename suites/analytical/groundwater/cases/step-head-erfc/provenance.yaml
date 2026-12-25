@@ -1,0 +1,57 @@
+# Generated from the case registry by `python -m suites.analytical.groundwater.suite --gen-refs`. Edit the registry, not this file.
+benchmark: step-head-erfc
+title: Response to a step change in boundary head (linearised, erfc)
+suite: analytical/groundwater
+domain: 2D groundwater
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  hydraulic_conductivity_m_per_s: 0.0001
+  initial_saturated_thickness_m: 20.0
+  transmissivity_m2_per_s: 0.002
+  specific_yield: 0.1
+  head_step_m: 0.2
+  diffusivity_m2_per_s: 0.02
+  minimum_length_m: 1600.0
+dataset:
+  file: reference.csv
+  columns:
+    t_days: time since the step
+    x_m: distance from the boundary
+    head_m: water-table height above the base
+formulas:
+- name: Head
+  expression: h(x, t) = h0 + dh erfc(x / (2 sqrt(D t))),   D = T / S = K b / Sy
+  origin: the standard solution of the linear diffusion equation on a half line for a step
+    at the boundary. No reference for it is in the confirmed catalogue, so none is cited;
+    the tests check the equation, the boundary values and the water balance.
+- name: Inflow at the boundary
+  expression: q(t) = dh sqrt(T S / (pi t)),   V(t) = 2 dh sqrt(T S t / pi)
+  origin: 'derived here from the head solution: -T dh/dx at x = 0 and its time integral.'
+measured: Head along the strip at 1, 5 and 20 days, and the inflow through the boundary with
+  its running total.
+metric: Maximum absolute head error as a fraction of the step; relative error of the cumulative
+  inflow at each time.
+proposed_tolerances:
+  head_frac_of_step: 0.03
+  cumulative_inflow_frac: 0.03
+  basis: a first proposal with no engine evidence; the linearisation accounts for about a
+    tenth of it (0.2 % of the step in head, 0.3 % in inflow).
+attribution:
+  sources:
+  - key: troch2013
+    citation: 'Troch, Berne, Bogaart, Harman, Hilberts, Lyon, Paniconi, Pauwels and et al.
+      (2013). The importance of hydraulic groundwater theory in catchment hydrology: The legacy
+      of Wilfried Brutsaert and Jean-Yves Parlange. Water Resour. Res. 49(9):5099-5116. doi:10.1002/wrcr.20407'
+    doi: 10.1002/wrcr.20407
+    catalogue_check: 'opened: Crossref record'
+    role: review of hydraulic (Dupuit-Boussinesq) groundwater theory; background, not the
+      source of the formula
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.groundwater.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

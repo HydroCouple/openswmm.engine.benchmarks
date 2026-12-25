@@ -2,9 +2,12 @@ id: macdonald-short-shock
 title: "MacDonald 100 m channel, transonic then shock at x = 66.7 m"
 verification_class: analytical
 source:
-  citation: "Delestre et al. (2013), SWASHES: a compilation of shallow water analytic solutions..., IJNMF"
+  citation: "Delestre, Lucas, Ksinant, Darboux, Laguerre, Vo, James and Cordier (2013). SWASHES: a compilation of shallow water analytic solutions for hydraulic and environmental studies. Int. J. Numer. Methods Fluids 72(3):269-300."
   doi: 10.1002/fld.3741
   section: "SWASHES 3.2.2 (smooth transition and shock)"
+  underlying:
+    citation: "MacDonald, Baines, Nichols and Samuels (1997). Analytic Benchmark Solutions for Open-Channel Flows. J. Hydraul. Eng. 123(11):1041-1045."
+    doi: "10.1061/(asce)0733-9429(1997)123:11(1041)"
 reference:
   file: reference.csv
   columns: [t_s, x_m, h_m, q_m2_per_s]

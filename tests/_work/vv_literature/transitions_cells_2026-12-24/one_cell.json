@@ -1,0 +1,102 @@
+[
+ {
+  "case": "rapid-fill",
+  "solver": "fv",
+  "mode": "analytic",
+  "wall": 0.1589845839771442,
+  "inp_sha": "2601c203f7c6d5b3",
+  "mass_pct": -0.0,
+  "metrics": {
+   "front_t_x250": 135.0,
+   "front_t_x480": 210.0,
+   "front_speed": 2.977443609022556,
+   "front_speed_err": 0.0027648350497363615,
+   "head_drop": 1.564591224376972,
+   "head_drop_err": 0.0823832754682512
+  },
+  "verdict": "PASS",
+  "reasons": []
+ },
+ {
+  "case": "rapid-fill",
+  "solver": "fv-lts",
+  "mode": "analytic",
+  "wall": 0.14812862494727597,
+  "inp_sha": "dcd4902f0ae526f8",
+  "mass_pct": -0.0,
+  "metrics": {
+   "front_t_x250": 135.0,
+   "front_t_x480": 210.0,
+   "front_speed": 2.977443609022556,
+   "front_speed_err": 0.0027648350497363615,
+   "head_drop": 1.564591224376972,
+   "head_drop_err": 0.0823832754682512
+  },
+  "verdict": "PASS",
+  "reasons": []
+ },
+ {
+  "case": "surcharge-cycle",
+  "solver": "fv",
+  "mode": "analytic",
+  "wall": 8.75536758400267,
+  "inp_sha": "4f45370b18384058",
+  "mass_pct": -0.0,
+  "metrics": {
+   "head_hold_err": 0.024524620799518004,
+   "head_hold_range": 0.00013446807861328125,
+   "relief_ok": true,
+   "links_surcharged": 120
+  },
+  "verdict": "PASS",
+  "reasons": []
+ },
+ {
+  "case": "surcharge-cycle",
+  "solver": "fv-lts",
+  "mode": "analytic",
+  "wall": 4.075963624985889,
+  "inp_sha": "5e0f74a7e5959f31",
+  "mass_pct": -0.0,
+  "metrics": {
+   "head_hold_err": 0.024520832593205366,
+   "head_hold_range": 0.00016880035400390625,
+   "relief_ok": true,
+   "links_surcharged": 120
+  },
+  "verdict": "PASS",
+  "reasons": []
+ },
+ {
+  "case": "inverted-siphon",
+  "solver": "fv",
+  "mode": "xfail",
+  "wall": 2.350701624993235,
+  "inp_sha": "878e737a11ffbaa6",
+  "mass_pct": -0.0,
+  "metrics": {
+   "head_steady_err": 0.07109772508304069,
+   "barrel_full": true
+  },
+  "verdict": "XFAIL",
+  "reasons": [
+   "steady head off by 0.071 m (tol 0.05)"
+  ]
+ },
+ {
+  "case": "inverted-siphon",
+  "solver": "fv-lts",
+  "mode": "xfail",
+  "wall": 1.5173455419717357,
+  "inp_sha": "145a321eef6f7445",
+  "mass_pct": -0.0,
+  "metrics": {
+   "head_steady_err": 0.07192074601809928,
+   "barrel_full": true
+  },
+  "verdict": "XFAIL",
+  "reasons": [
+   "steady head off by 0.072 m (tol 0.05)"
+  ]
+ }
+]

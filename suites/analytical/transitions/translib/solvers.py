@@ -5,6 +5,9 @@ Per-solver [OPTIONS] are injected at deck-generation time so FV_* keys never
 appear in legacy decks. LTS is ON by engine default (FV_LTS YES), so the
 plain `fv` column must disable it explicitly — the pair isolates local
 timestepping as the only difference.
+
+FV_MIN_CELLS 4 is the engine default, stated so that a deck records it. Both
+FV columns ran one cell per conduit until 2026-12-24.
 """
 from __future__ import annotations
 
@@ -22,7 +25,7 @@ class SolverSpec:
 
 SOLVERS: list[SolverSpec] = [
     SolverSpec("fv", "refact", "FV",
-               {"FV_MIN_CELLS": "1", "FV_LTS": "NO"},
+               {"FV_MIN_CELLS": "4", "FV_LTS": "NO"},
                label="FV (no LTS)"),
     # MAX_TIERS 4, not the engine default 6: the tier-cap probe ladder on
     # surcharge-cycle (runs/_probe/surcharge_lts_t*) measured tiers<=4 clean
@@ -30,7 +33,7 @@ SOLVERS: list[SolverSpec] = [
     # than FV_LTS NO), tiers=5 ringing to 21 m, tiers=6 catastrophic
     # (continuity -687%). The default-6 breakage is reported as a finding.
     SolverSpec("fv-lts", "refact", "FV",
-               {"FV_MIN_CELLS": "1", "FV_LTS": "YES", "FV_LTS_MAX_TIERS": "4"},
+               {"FV_MIN_CELLS": "4", "FV_LTS": "YES", "FV_LTS_MAX_TIERS": "4"},
                label="FV + LTS"),
     SolverSpec("dw", "refact", "DYNWAVE", {},
                label="DW (EXTRAN)"),

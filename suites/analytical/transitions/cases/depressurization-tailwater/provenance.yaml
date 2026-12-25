@@ -1,0 +1,77 @@
+# Generated from the case registry by `python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"`. Edit the registry, not this file.
+benchmark: depressurization-tailwater
+title: Depressurization front under a slowly falling tailwater (quasi-steady position)
+suite: analytical/transitions
+domain: open-channel to pressurized transitions
+type: analytic
+status: reference
+engine_runs: none
+solver_columns:
+- fv
+- fv-lts
+- dw
+- dw-slot
+- dw-legacy
+parameters:
+  diameter_m: 1.0
+  length_m: 600.0
+  manning_n: 0.013
+  bed_slope: 0.002
+  discharge_m3_per_s: 0.6
+  initial_stage_m: 1.9
+  stage_fall_m_per_h: 0.1
+  friction_slope_full: 0.000626262
+  normal_depth_m: 0.534833
+  froude_number_at_normal_depth: 0.685
+  front_speed_m_per_s: 0.0202206
+  quasi_steady_parameter: 0.0121
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time
+    outfall_stage_m: tailwater level
+    pressurized_length_m: length running full, from the outfall
+    x_front_m: chainage of the depressurization front from the upstream end
+formulas:
+- name: Pressurized length above the outfall
+  expression: 'l_p(t) = (stage(t) - z_crown,dn) / (S0 - Sf),   0 <= l_p <= L
+
+    Sf = (n Q / (A_full R_full^(2/3)))^2,   x_front = L - l_p'
+  origin: 'derived here: in the full reach the grade line rises upstream at Sf and the crown
+    at S0.'
+- name: How far from steady
+  expression: eps = (A_full - A_normal) (-d stage/dt) / ((S0 - Sf) Q)
+  origin: 'derived here: the front moves at (-d stage/dt) / (S0 - Sf) and the pipe behind
+    it releases at most the difference between the full and normal-depth areas.'
+measured: Chainage where the head equals the crown, at each report time while the front is
+  inside the pipe, and the time each of three stations depressurizes.
+metric: Absolute error of the front chainage as a fraction of the pipe length; continuity
+  error reported.
+proposed_tolerances:
+  front_position_frac_of_length: 0.05
+  mass_pct: 0.5
+  basis: a first proposal with no engine evidence; the reference's own quasi-steady error
+    is well inside it (see the assumptions).
+attribution:
+  sources:
+  - key: rossman2017rm2
+    citation: Rossman (2017). Storm Water Management Model Reference Manual Volume II - Hydraulics.
+      EPA/600/R-17/111, U.S. EPA. https://www.epa.gov/water-research/storm-water-management-model-swmm
+    url: https://www.epa.gov/water-research/storm-water-management-model-swmm
+    catalogue_check: EPA listing opened; report number from a search snippet
+    role: full-flow friction slope by Manning's equation, as the existing surcharge-cycle
+      case cites
+  - key: pachaly2020
+    citation: Pachaly, Vasconcelos, Allasia, Tassi and Bocchi (2020). Comparing SWMM 5.1 Calculation
+      Alternatives to Represent Unsteady Stormwater Sewer Flows. J. Hydraul. Eng. 146(7):04020046.
+      doi:10.1061/(asce)hy.1943-7900.0001762
+    doi: 10.1061/(asce)hy.1943-7900.0001762
+    catalogue_check: 'opened: Crossref record'
+    role: SWMM 5.1 surcharge options compared on unsteady sewer flows
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"
+  reproducible: true
+  date: '2026-12-22'

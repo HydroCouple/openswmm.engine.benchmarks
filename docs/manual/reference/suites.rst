@@ -36,3 +36,38 @@ analytical/transitions
 ======================
 
 .. automodule:: suites.analytical.transitions.suite
+
+analytical/groundwater
+======================
+
+.. automodule:: suites.analytical.groundwater.suite
+
+analytical/transport
+====================
+
+.. automodule:: suites.analytical.transport.suite
+
+analytical/hydrology
+====================
+
+.. automodule:: suites.analytical.hydrology.suite
+
+analytical/lid
+==============
+
+.. automodule:: suites.analytical.lid.suite
+
+analytical/heat
+===============
+
+.. automodule:: suites.analytical.heat.suite
+
+analytical/reactions
+====================
+
+.. automodule:: suites.analytical.reactions.suite
+
+Reference-only case record
+==========================
+
+.. automodule:: suites.analytical.refkit

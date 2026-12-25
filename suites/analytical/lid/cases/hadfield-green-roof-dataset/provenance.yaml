@@ -1,0 +1,49 @@
+# Generated from the case registry by `python -m suites.analytical.lid.suite --gen-refs`. Edit the registry, not this file.
+benchmark: hadfield-green-roof-dataset
+title: 'Green roof test beds, Sheffield: the Hadfield 5-year dataset'
+suite: analytical/lid
+domain: LID
+type: observed
+status: planned
+engine_runs: none
+planned:
+  dataset_doi: 10.15131/shef.data.11876736
+  licence: CC BY 4.0 (per DataCite)
+  data: not downloaded; no file from the dataset is stored in this repository
+  needs: download under the stated licence, a record of the version used, and the site's design
+    values
+measured: 'Runoff from a bed, per flagged event and over the record: event retention, peak
+  and timing, and the annual retention; soil moisture where measured.'
+metric: 'Observed fit, reported and not gated: Nash-Sutcliffe efficiency and volume error
+  per event and over the record, with the split between calibration and validation stated.'
+proposed_tolerances:
+  gate: report
+  basis: a monitoring dataset supports validation, not verification; no limit is proposed
+    before a first comparison.
+attribution:
+  sources:
+  - key: deville2020data
+    citation: De-Ville, Stovin, Berretta, Werdin and Poë (2020). Hadfield Green Roof 5-year
+      Dataset. University of Sheffield. doi:10.15131/shef.data.11876736
+    doi: 10.15131/shef.data.11876736
+    licence: CC BY 4.0 (per DataCite)
+    catalogue_check: 'opened: DataCite record'
+    role: the dataset
+  - key: peng2017
+    citation: Peng, Z. and Stovin, V. (2017). Independent Validation of the SWMM Green Roof
+      Module. J. Hydrologic Eng. 22(9). doi:10.1061/(ASCE)HE.1943-5584.0001558
+    doi: 10.1061/(ASCE)HE.1943-5584.0001558
+    catalogue_check: 'opened: White Rose repository page'
+    role: independent validation of the SWMM green roof module on a Sheffield test bed
+  - key: broekhuizen2021
+    citation: Broekhuizen, I. and et al. (2021). Performance comparison of green roof hydrological
+      models for full-scale field sites. J. Hydrol. X. doi:10.1016/j.hydroa.2021.100093
+    doi: 10.1016/j.hydroa.2021.100093
+    catalogue_check: 'opened: OpenAlex abstract'
+    role: green roof model comparison on full-scale field sites
+  license_note: no data file is stored here; see each source's licence
+provenance:
+  generated_by: definition only; no reference data
+  generator: python -m suites.analytical.lid.suite --gen-refs
+  reproducible: false
+  date: '2026-12-22'

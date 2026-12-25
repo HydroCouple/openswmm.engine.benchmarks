@@ -1,0 +1,55 @@
+# Generated from the case registry by `python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"`. Edit the registry, not this file.
+benchmark: trajkovic-1999-lab
+title: Laboratory transition from free-surface to pressurized flow in a circular pipe (Trajkovic
+  et al. 1999)
+suite: analytical/transitions
+domain: open-channel to pressurized transitions
+type: observed
+status: planned
+engine_runs: none
+solver_columns:
+- fv
+- fv-lts
+- dw
+- dw-slot
+- dw-legacy
+planned:
+  data: not held here; the paper's figures would have to be digitised, or the data obtained
+    from the authors
+  licence: unverified (journal article; no open dataset is recorded in the catalogue)
+  needs: the paper itself, to set up the model and to state the measurement uncertainty
+measured: Depth or pressure histories at the paper's stations, and the arrival of the pressurization
+  front.
+metric: 'Observed fit, reported and not gated: root-mean-square and peak error of each history,
+  and front arrival error.'
+proposed_tolerances:
+  gate: report
+  basis: a measured reference supports validation, with the measurement uncertainty stated;
+    no limit is proposed before the data are in hand.
+attribution:
+  sources:
+  - key: trajkovic1999
+    citation: Trajkovic, Ivetic, Calomino and D'Ippolito (1999). Investigation of transition
+      from free surface to pressurized flow in a circular pipe. Water Sci. Technol. 39(9):105-112.
+      doi:10.2166/wst.1999.0453
+    doi: 10.2166/wst.1999.0453
+    catalogue_check: 'opened: Crossref record'
+    role: the experiment
+  - key: vasconcelos2006
+    citation: 'Vasconcelos, Wright and Roe (2006). Improved Simulation of Flow Regime Transition
+      in Sewers: Two-Component Pressure Approach. J. Hydraul. Eng. 132(6):553-562. doi:10.1061/(asce)0733-9429(2006)132:6(553)'
+    doi: 10.1061/(asce)0733-9429(2006)132:6(553)
+    catalogue_check: 'opened: Crossref record'
+    role: a model paper on the same regime transition
+  - key: leon2009
+    citation: León, Ghidaoui, Schmidt and García (2009). Application of Godunov-type schemes
+      to transient mixed flows. J. Hydraul. Res. 47(2):147-156. doi:10.3826/jhr.2009.3157
+    doi: 10.3826/jhr.2009.3157
+    catalogue_check: 'opened: Crossref record'
+    role: Godunov-type schemes applied to transient mixed flows
+  license_note: no data file is stored here; see each source's licence
+provenance:
+  generated_by: definition only; no reference data
+  generator: python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"
+  reproducible: false
+  date: '2026-12-22'

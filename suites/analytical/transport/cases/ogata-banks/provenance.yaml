@@ -1,0 +1,56 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: ogata-banks
+title: Continuous injection with advection and dispersion (Ogata-Banks)
+suite: analytical/transport
+domain: pollutant transport, Eulerian
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  velocity_m_per_s: 0.5
+  dispersion_m2_per_s: 5.0
+  length_m: 2000.0
+  sample_spacing_m: 50.0
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time
+    x_m: distance from the inlet
+    c_over_c0: concentration over inlet concentration
+formulas:
+- name: Concentration
+  expression: "C / C0 = 1/2 erfc((x - v t) / (2 sqrt(D t)))\n       + 1/2 exp(v x / D) erfc((x\
+    \ + v t) / (2 sqrt(D t)))"
+  origin: Ogata and Banks (1961). The catalogue confirmed the record but could not open the
+    paper, so the expression was written from the standard form and the tests check that it
+    solves the equation with C(0, t) = C0.
+measured: Concentration along the channel at 600, 1200 and 2400 s.
+metric: Root-mean-square and maximum error of C / C0 at each time; the front position (C /
+  C0 = 0.5) and its 16-84 % width.
+proposed_tolerances:
+  c_over_c0_rms: 0.02
+  c_over_c0_max: 0.05
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: ogata1961
+    citation: Ogata, A. and Banks, R.B. (1961). A solution of the differential equation of
+      longitudinal dispersion in porous media. Professional Paper 411-A, U.S. Geological Survey.
+      doi:10.3133/pp411A
+    doi: 10.3133/pp411A
+    catalogue_check: 'opened: Crossref record'
+    role: the solution
+  - key: rossmanhuber2016rm3
+    citation: Rossman, L.A. and Huber, W.C. (2016). Storm Water Management Model Reference
+      Manual Volume III - Water Quality. EPA/600/R-16/093, U.S. EPA. https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    url: https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    catalogue_check: 'opened: EPA NEPIS text copy (chapter 5 read)'
+    role: states the 1D advection-dispersion equation and that SWMM does not include longitudinal
+      dispersion explicitly
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

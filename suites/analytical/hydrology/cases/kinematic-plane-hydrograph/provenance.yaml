@@ -1,0 +1,74 @@
+# Generated from the case registry by `python -m suites.analytical.hydrology.suite --gen-refs`. Edit the registry, not this file.
+benchmark: kinematic-plane-hydrograph
+title: 'Kinematic-wave hydrograph of a plane: rising limb, equilibrium and recession'
+suite: analytical/hydrology
+domain: hydrology
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  length_m: 100.0
+  slope: 0.01
+  manning_n: 0.02
+  rain_mm_per_h: 50.0
+  rain_duration_s: 900.0
+  alpha: 5.0
+  time_to_equilibrium_s: 529.116
+  equilibrium_outflow_m2_per_s: 0.00138889
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time since rain began
+    rain_mm_per_h: rainfall excess
+    outflow_m2_per_s: outflow per unit width
+    outflow_over_equilibrium: outflow divided by i L
+formulas:
+- name: Time to equilibrium and rising limb
+  expression: 'q = alpha h^m,   alpha = sqrt(S) / n,   m = 5/3
+
+    t_e = (L / (alpha i^(m-1)))^(1/m)
+
+    q_L(t) = alpha (i t)^m   for t <= t_e,   q_L = i L after'
+  origin: derived here by the method of characteristics. It is the kinematic-wave solution
+    for steady rainfall of Henderson and Wooding (1964), whose paper was not read for the
+    form.
+- name: Recession after rain stops at equilibrium
+  expression: q / i + m alpha^(1/m) q^((m-1)/m) (t - t_r) = L
+  origin: 'derived here: each depth of the steady profile travels unchanged at m alpha h^(m-1).
+    Solved for q by bisection.'
+measured: Outflow per unit width at the bottom of the plane every 30 s for 30 minutes.
+metric: Time to reach 95 % of equilibrium outflow; root-mean-square error of outflow over
+  equilibrium outflow; runoff volume against rainfall volume.
+proposed_tolerances:
+  outflow_rms_frac: 0.05
+  time_to_95pct_frac: 0.05
+  volume_frac: 0.001
+  basis: a first proposal with no engine evidence; a shallow-water solver is expected to differ
+    from the kinematic reference within these limits on this slope, which a run must confirm.
+attribution:
+  sources:
+  - key: henderson1964
+    citation: Henderson and Wooding (1964). Overland flow and groundwater flow from a steady
+      rainfall of finite duration. J. Geophys. Res. 69(8):1531-1540. doi:10.1029/jz069i008p01531
+    doi: 10.1029/jz069i008p01531
+    catalogue_check: 'opened: Crossref record'
+    role: kinematic-wave overland flow under steady rainfall of finite duration
+  - key: woolhiser1967
+    citation: Woolhiser and Liggett (1967). Unsteady, one-dimensional flow over a plane -
+      The rising hydrograph. Water Resour. Res. 3(3):753-771. doi:10.1029/wr003i003p00753
+    doi: 10.1029/wr003i003p00753
+    catalogue_check: 'opened: Crossref record'
+    role: the rising hydrograph from the full equations, and when the kinematic wave applies
+  - key: morris1980
+    citation: 'Morris and Woolhiser (1980). Unsteady one-dimensional flow over a plane: Partial
+      equilibrium and recession hydrographs. Water Resour. Res. 16(2):355-360. doi:10.1029/wr016i002p00355'
+    doi: 10.1029/wr016i002p00355
+    catalogue_check: 'opened: Crossref record'
+    role: partial equilibrium and recession hydrographs
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.hydrology.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

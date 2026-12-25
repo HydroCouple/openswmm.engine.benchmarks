@@ -2,7 +2,7 @@ id: lake-at-rest-immersed
 title: "Lake at rest with an immersed bump"
 verification_class: analytical
 source:
-  citation: "Delestre et al. (2013), SWASHES: a compilation of shallow water analytic solutions..., IJNMF"
+  citation: "Delestre, Lucas, Ksinant, Darboux, Laguerre, Vo, James and Cordier (2013). SWASHES: a compilation of shallow water analytic solutions for hydraulic and environmental studies. Int. J. Numer. Methods Fluids 72(3):269-300."
   doi: 10.1002/fld.3741
   section: "SWASHES 3.1.1"
 reference:

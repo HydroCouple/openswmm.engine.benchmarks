@@ -1,4 +1,8 @@
 source: Legacy benchmarks collection 'owa-extran' (originally OWA_EXTRAN/extran8a.inp)
+citation: 'Rossman (2006). Storm Water Management Model Quality Assurance Report:
+  Dynamic Wave Flow Routing. EPA/600/R-06/097, U.S. EPA National Risk Management
+  Research Laboratory.'
+url: https://www.epa.gov/sites/production/files/2014-05/epaswmm5_qa.zip
 license: public-domain
 contributed_by: unknown (pre-migration corpus)
 date_added: '2026-08-22'

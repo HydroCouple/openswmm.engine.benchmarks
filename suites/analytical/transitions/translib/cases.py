@@ -119,10 +119,16 @@ ANALYTIC_ALL = {"dw-legacy": "analytic", "dw": "analytic", "dw-slot": "analytic"
                 "fv": "analytic", "fv-lts": "analytic"}
 
 CASES: list[Case] = [
-    # A — filling bore in a horizontal pipe. Mass conservation across the
-    # moving pressurization front gives w = Q/(A_full - A0): friction-free to
-    # leading order because the ambient water ahead of the bore is at rest
-    # (Vasconcelos & Wiggert, JHE 2005 storage-tunnel filling bores).
+    # A — filling of a horizontal pipe. The reference speed is the mass balance
+    # for a single filling front into water at rest, w = Q/(A_full - A0)
+    # (Vasconcelos & Wiggert, JHE 2005 storage-tunnel filling bores). It is an
+    # approximation here, good to about 4 %: 2.0 m3/s is below the frictionless
+    # pipe-filling threshold for 0.2 m of water (4.22 m3/s), so a free-surface
+    # bore runs about 150 m ahead and friction fills the pipe behind it. An
+    # independent Saint-Venant solution gives 3.08 m/s against 2.97, and the
+    # speed changes with roughness (checked 2026-12-22:
+    # tests/_work/vv_literature/rapid_fill_check). rapid-fill-deep in
+    # litcases.py is the variant for which the mass balance is exact.
     Case(
         id="rapid-fill",
         title="Rapid filling bore, horizontal pipe (analytic front trajectory)",
@@ -153,14 +159,19 @@ CASES: list[Case] = [
         # nothing above the crown): 2.66 m/s, 10.6 % under 2.97, since 91d10286
         # (engine #225) stopped the solver creating that water (-2.35 % ->
         # -0.92 %). Characteristic of the method, so its speed tolerance is
-        # opened, as for its head on inverted-siphon (owner, 2026-12-05;
+        # opened, as for its head on inverted-siphon (2026-12-05;
         # benchmarks #1, whose closing comment carries the volume ledger).
         tols_by_solver={"dw": {"mass_pct": 2.0},
                         "dw-legacy": {"mass_pct": 2.0},
                         "dw-slot": {"mass_pct": 2.0, "front_speed_frac": 0.15}},
         notes="Ambient column at rest (outfall stage = initial depth); step "
-              "inflow 2.0 m3/s pressurizes the pipe end-to-end in ~220 s "
-              "(analytic bore speed 2.97 m/s after formation).",
+              "inflow 2.0 m3/s pressurizes the pipe end-to-end in ~220 s. "
+              "Reference speed 2.97 m/s is the single-front mass balance, an "
+              "approximation here (independent Saint-Venant solution: 3.08 m/s; "
+              "front-speed differences under about 4 % are within the "
+              "reference's own error). The 10 % speed limit here is a bound, "
+              "not a ranking: front speed is graded on rapid-fill-deep, "
+              "whose reference is exact.",
     ),
     # B — surcharge onset + relief in a sloped chain, uniform 5 m conduits
     # (calibration probes showed 20 m cells bias the FV pressurized friction
@@ -225,14 +236,12 @@ CASES: list[Case] = [
         steady_window=1800.0,
         q_grade=0.7,
         max_depth=20.0,   # flood ceiling unreachable — see surcharge-cycle note
-        # FV columns are expected-fail here (documented limitation): the
-        # steep pressurized legs (19% drop / 18% rise over 15 m conduits)
-        # excite spurious head transients — barrel heads spike to 20-60 m
-        # intermittently. Probes: FV_CELL_LENGTH 2 reduces the error to
-        # ~2.6 m (93 s wall), FV_ORDER 2 / RK2 to ~1.9-3.3 m; FV_LTS on the
-        # 2 m cells breaks conservation (-3.8%). Under investigation.
-        modes={"dw-legacy": "analytic", "dw": "analytic",
-               "dw-slot": "analytic", "fv": "xfail", "fv-lts": "xfail"},
+        # The FV columns were expected-fail here at one cell per conduit: head
+        # spikes in the 2026-08-12 sweep, and 0.071 m off (tol 0.05) on engine
+        # 51fb5872. At the engine's default of four cells they pass, 0.031 m
+        # (2026-12-24), and are graded; the tolerance is unchanged. Record:
+        # tests/_work/vv_literature/transitions_cells_2026-12-24.
+        modes=ANALYTIC_ALL,
         tols={"head_steady": 0.05,     # final-window mean node head vs analytic, m
               "mass_pct": 0.5},
         # dw-slot carries the Sjoberg slot's artificial-storage head bias

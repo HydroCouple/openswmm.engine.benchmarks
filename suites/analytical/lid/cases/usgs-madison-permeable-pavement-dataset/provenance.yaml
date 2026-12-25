@@ -1,0 +1,42 @@
+# Generated from the case registry by `python -m suites.analytical.lid.suite --gen-refs`. Edit the registry, not this file.
+benchmark: usgs-madison-permeable-pavement-dataset
+title: 'Permeable pavement research facility, Madison, Wisconsin: USGS data 2014-16'
+suite: analytical/lid
+domain: LID
+type: observed
+status: planned
+engine_runs: none
+planned:
+  dataset_doi: 10.5066/F7RX9B09
+  licence: unverified
+  data: not downloaded; no file from the dataset is stored in this repository
+  needs: download under the stated licence, a record of the version used, and the site's design
+    values
+measured: Underdrain and overflow volumes per event for each surface type.
+metric: 'Observed fit, reported and not gated: Nash-Sutcliffe efficiency and volume error
+  per event and over the record, with the split between calibration and validation stated.'
+proposed_tolerances:
+  gate: report
+  basis: a monitoring dataset supports validation, not verification; no limit is proposed
+    before a first comparison.
+attribution:
+  sources:
+  - key: usgsmadisondata
+    citation: '[USGS dataset: Permeable Pavement Research Facility, Madison WI (2014-2016)].
+      U.S. Geological Survey, ScienceBase. doi:10.5066/F7RX9B09'
+    doi: 10.5066/F7RX9B09
+    licence: unverified
+    catalogue_check: 'opened: data.gov API and DataCite record'
+    role: the dataset
+  - key: platz2020
+    citation: Platz, M., Simon, M. and Tryby, M. (2020). Testing of the Storm Water Management
+      Model Low Impact Development Modules. JAWRA 56(2):283-296. doi:10.1111/1752-1688.12832
+    doi: 10.1111/1752-1688.12832
+    catalogue_check: 'opened: NCBI abstract and Crossref record; full text not read'
+    role: testing of the SWMM LID modules against monitored sites
+  license_note: no data file is stored here; see each source's licence
+provenance:
+  generated_by: definition only; no reference data
+  generator: python -m suites.analytical.lid.suite --gen-refs
+  reproducible: false
+  date: '2026-12-22'

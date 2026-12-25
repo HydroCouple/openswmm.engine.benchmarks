@@ -1,0 +1,99 @@
+# Generated from the case registry by `python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"`. Edit the registry, not this file.
+benchmark: slot-pressure-wave
+title: Pressure-wave speed and head rise in a Preissmann slot of given width
+suite: analytical/transitions
+domain: open-channel to pressurized transitions
+type: analytic
+status: reference
+engine_runs: none
+solver_columns:
+- fv
+- fv-lts
+- dw
+- dw-slot
+- dw-legacy
+parameters:
+  pipe_diameter_m: 1.0
+  pipe_length_m: 2000.0
+  initial_head_above_crown_m: 1.0
+  step_inflow_m3_per_s: 0.2
+  arrival_station_m: 1000.0
+  gravity_m_per_s2: 9.81
+dataset:
+  file: reference.csv
+  columns:
+    slot_width_m: slot width
+    area_m2: flow area ahead of the front, slot included
+    celerity_m_per_s: small-amplitude wave speed
+    joukowsky_rise_m: small-amplitude head rise
+    bore_rise_m: finite-amplitude head rise
+    bore_speed_m_per_s: finite-amplitude front speed
+    arrival_x1000_s: front arrival at x = 1000 m
+    reflection_return_s: time for the wave to reach the outfall and return
+formulas:
+- name: Wave speed
+  expression: c = sqrt(g A1 / T_slot),   A1 = A_full + T_slot h1
+  origin: the gravity-wave celerity of the Saint-Venant equations with the surface width set
+    to the slot width. Standard.
+- name: Head rise, small amplitude
+  expression: dH = c dV / g,   dV = Q / A1
+  origin: the water-hammer relation for a sudden velocity change (Ghidaoui et al. 2005 review
+    it; Tijsseling and Anderson 2007 discuss its attribution). The original by Joukowsky is
+    known to the catalogue from a snippet only.
+- name: Head rise and front speed, finite amplitude
+  expression: 'dh^2 = 2 Q^2 A1 / (g T_slot A2 (A1 + A2)),   A2 = A1 + T_slot dh
+
+    s = Q / (T_slot dh)'
+  origin: derived here from mass and momentum across the front in a prismatic slot. It tends
+    to the two expressions above as Q -> 0, which the tests check.
+measured: Arrival time of half the head rise at x = 1000 m and at two other stations (wave
+  speed from their spacing), and the head rise on the plateau behind the front.
+metric: Relative error of the wave speed and of the head rise against the finite-amplitude
+  row for the solver's slot width.
+proposed_tolerances:
+  speed_frac: 0.05
+  rise_frac: 0.1
+  basis: a first proposal with no engine evidence; the finite-amplitude and small-amplitude
+    values differ by about 1 % here, so either can be used.
+attribution:
+  sources:
+  - key: cunge1964
+    citation: Cunge and Wegner (1964). Intégration numérique des équations d'écoulement de
+      Barré de Saint-Venant par un schéma implicite de différences finies. La Houille Blanche
+      50(1):33-39. doi:10.1051/lhb/1964002
+    doi: 10.1051/lhb/1964002
+    catalogue_check: 'opened: Crossref record'
+    role: origin of the slot representation of a pressurized pipe, as the catalogue records
+      it; the paper was not read for the celerity expression
+  - key: ghidaoui2005
+    citation: Ghidaoui, Zhao, McInnis and Axworthy (2005). A Review of Water Hammer Theory
+      and Practice. Appl. Mech. Rev. 58(1):49-76. doi:10.1115/1.1828050
+    doi: 10.1115/1.1828050
+    catalogue_check: 'opened: Crossref record'
+    role: review of water-hammer theory, for the head rise on a sudden velocity change
+  - key: tijsseling2007
+    citation: Tijsseling and Anderson (2007). Johannes von Kries and the History of Water
+      Hammer. J. Hydraul. Eng. 133(1):1-8. doi:10.1061/(asce)0733-9429(2007)133:1(1)
+    doi: 10.1061/(asce)0733-9429(2007)133:1(1)
+    catalogue_check: 'opened: Crossref record'
+    role: history and attribution of that relation
+  - key: sharior2023
+    citation: Sharior, Hodges and Vasconcelos (2023). Generalized, Dynamic, and Transient-Storage
+      Form of the Preissmann Slot. J. Hydraul. Eng. 149(11):04023046. doi:10.1061/jhend8.hyeng-13609
+    doi: 10.1061/jhend8.hyeng-13609
+    catalogue_check: 'opened: Crossref record'
+    role: a recent treatment of the slot, for comparison of slot forms
+  - key: pachaly2022
+    citation: Pachaly, Vasconcelos, Allasia and Bocchi (2022). Evaluating SWMM capabilities
+      to simulate closed pipe transients. J. Hydraul. Res. 60(1):74-81. doi:10.1080/00221686.2020.1866695
+    doi: 10.1080/00221686.2020.1866695
+    catalogue_check: 'opened: Crossref record'
+    role: 'SWMM tested on closed-pipe transients: the published comparison nearest to this
+      case'
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"
+  reproducible: true
+  date: '2026-12-22'

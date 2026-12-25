@@ -1,0 +1,59 @@
+# Generated from the case registry by `python -m suites.analytical.hydrology.suite --gen-refs`. Edit the registry, not this file.
+benchmark: green-ampt-ponding
+title: Green-Ampt infiltration under steady rain with Mein-Larson ponding time
+suite: analytical/hydrology
+domain: hydrology
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  rain_mm_per_h: 30.0
+  ks_mm_per_h: 10.0
+  suction_head_m: 0.11
+  moisture_deficit: 0.3
+  ponding_time_s: 1980.0
+  infiltration_at_ponding_mm: 16.5
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time since rain began
+    cumulative_infiltration_mm: cumulative infiltration
+    infiltration_rate_mm_per_h: infiltration rate
+    cumulative_excess_mm: rain minus infiltration
+formulas:
+- name: Ponding
+  expression: F_p = Ks psi dtheta / (i - Ks),   t_p = F_p / i
+  origin: Mein and Larson (1973).
+- name: After ponding
+  expression: 'Ks (t - t_p) = F - F_p - psi dtheta ln((F + psi dtheta) / (F_p + psi dtheta))
+
+    f = Ks (1 + psi dtheta / F)'
+  origin: Green and Ampt (1911) integrated from the ponding point; solved for F by bisection.
+    The tests compare it with a Runge-Kutta integration of dF/dt = min(i, f).
+measured: Cumulative infiltration and infiltration rate every five minutes.
+metric: Relative error of cumulative infiltration at each time; error of the ponding time.
+proposed_tolerances:
+  cumulative_infiltration_frac: 0.02
+  ponding_time_frac: 0.05
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: meinlarson1973
+    citation: Mein and Larson (1973). Modeling infiltration during a steady rain. Water Resour.
+      Res. 9(2):384-394. doi:10.1029/wr009i002p00384
+    doi: 10.1029/wr009i002p00384
+    catalogue_check: 'opened: Crossref record'
+    role: ponding time under steady rain
+  - key: greenampt1911
+    citation: Green and Ampt (1911). Studies on Soil Physics [Part I]. J. Agric. Sci. 4(1):1-24.
+      doi:10.1017/s0021859600001441
+    doi: 10.1017/s0021859600001441
+    catalogue_check: 'opened: Crossref record'
+    role: the infiltration model
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.hydrology.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

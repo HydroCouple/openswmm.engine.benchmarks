@@ -1,0 +1,17 @@
+### rapid-fill (depth ahead 0.20 m, inflow 2.0 m3/s)
+A0 = 0.1118 m2, A_full = 0.7854 m2
+suite reference   w = Q/(A_full-A0)          = 2.969 m/s
+frictionless: pipe-filling threshold inflow    = 4.22 m3/s (this run uses 2.0)
+frictionless free-surface bore: depth behind   = 0.692 m (0.69 D), speed = 4.272 m/s
+n=0.01 c_slot=40 dx=0.5: pressurisation front 3.028 m/s (intercept 38.8 s); leading bore 3.068 m/s (intercept -12.1 s); gap at 60/90/120/150 s = 164/163/158/151 m
+n=0.01 c_slot=80 dx=0.5: pressurisation front 3.077 m/s (intercept 39.4 s); leading bore 3.080 m/s (intercept -12.4 s); gap at 60/90/120/150 s = 184/165/158/149 m
+n=0.01 c_slot=160 dx=0.5: pressurisation front 3.076 m/s (intercept 39.1 s); leading bore 3.072 m/s (intercept -12.0 s); gap at 60/90/120/150 s = 164/161/155/147 m
+n=0.005 c_slot=40 dx=0.5: pressurisation front 3.302 m/s (intercept 170.6 s); leading bore 3.824 m/s (intercept -3.6 s); gap at 60/90/120/150 s = 243/357/468/498 m
+n=0.0001 c_slot=40 dx=0.5: pressurisation front nan m/s (intercept nan s); leading bore 4.218 m/s (intercept -0.3 s); gap at 60/90/120/150 s = 253/380/499/499 m
+### rapid-fill-deep (depth ahead 0.50 m, inflow 2.5 m3/s)
+suite reference   w = Q/(A_full-A0)          = 6.366 m/s
+frictionless: pipe-filling threshold inflow    = 1.54 m3/s (this run uses 2.5)
+n=0.01 c_slot=40 dx=0.5: pressurisation front 6.193 m/s (intercept -0.3 s); leading bore 6.191 m/s (intercept -0.5 s); gap at 60/90/120/150 s = 1/2/3/2 m
+n=0.01 c_slot=80 dx=0.5: pressurisation front 6.317 m/s (intercept -0.0 s); leading bore 6.318 m/s (intercept -0.2 s); gap at 60/90/120/150 s = 2/2/3/3 m
+n=0.01 c_slot=160 dx=0.5: pressurisation front 6.354 m/s (intercept 0.1 s); leading bore 6.354 m/s (intercept -0.1 s); gap at 60/90/120/150 s = 1/3/2/3 m
+n=0.005 c_slot=160 dx=0.5: pressurisation front 6.361 m/s (intercept 0.1 s); leading bore 6.362 m/s (intercept -0.1 s); gap at 60/90/120/150 s = 1/9/9/10 m

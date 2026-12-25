@@ -1,0 +1,58 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: tanks-in-series-rtd
+title: Residence-time distribution of completely mixed tanks in series
+suite: analytical/transport
+domain: pollutant transport, Eulerian
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  total_residence_time_s: 2000.0
+  tank_counts: 1, 5, 20
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time since the step or release
+    e_n1_per_s: residence-time density, 1 tank
+    e_n5_per_s: residence-time density, 5 tanks
+    e_n20_per_s: residence-time density, 20 tanks
+    f_n1: step response, 1 tank
+    f_n5: step response, 5 tanks
+    f_n20: step response, 20 tanks
+formulas:
+- name: Residence-time density
+  expression: E(t) = (n / tau)^n t^(n-1) exp(-n t / tau) / (n - 1)!
+  origin: derived here as the n-fold convolution of the single-tank response. The textbook
+    usually cited (Levenspiel) is unconfirmed in the catalogue.
+- name: Step response
+  expression: F(t) = 1 - exp(-n t / tau) sum_{j<n} (n t / tau)^j / j!
+  origin: the integral of E, derived here.
+- name: Equivalent dispersion
+  expression: D_eq = v dx / 2   (dx = L / n)
+  origin: derived here by matching the variance tau^2 / n to the leading-order variance 2
+    D L / v^3 of advection-dispersion over a length L; valid for large n.
+measured: Outlet concentration over inlet concentration after a step, every 100 s for 6000
+  s.
+metric: Maximum absolute error of F; mean and variance of the response (reference tau and
+  tau^2 / n).
+proposed_tolerances:
+  f_abs: 0.02
+  mean_frac: 0.01
+  variance_frac: 0.05
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: rossmanhuber2016rm3
+    citation: Rossman, L.A. and Huber, W.C. (2016). Storm Water Management Model Reference
+      Manual Volume III - Water Quality. EPA/600/R-16/093, U.S. EPA. https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    url: https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    catalogue_check: 'opened: EPA NEPIS text copy (chapter 5 read)'
+    role: 'SWMM''s mixing equations: the reactor balance (Eq. 5-4) and conduits as completely
+      mixed reactors in series'
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

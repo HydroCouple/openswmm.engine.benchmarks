@@ -1,0 +1,73 @@
+# Generated from the case registry by `python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"`. Edit the registry, not this file.
+benchmark: utube-frictionless
+title: Rigid-column oscillation between two shafts, no friction (period and amplitude)
+suite: analytical/transitions
+domain: open-channel to pressurized transitions
+type: analytic
+status: reference
+engine_runs: none
+solver_columns:
+- fv
+- fv-lts
+- dw
+- dw-slot
+- dw-legacy
+parameters:
+  pipe_diameter_m: 1.0
+  pipe_length_m: 400.0
+  shaft_area_1_m2: 4.0
+  shaft_area_2_m2: 4.0
+  initial_head_difference_m: 2.0
+  equilibrium_head_m: 5.0
+  gravity_m_per_s2: 9.81
+  period_s: 64.0244
+  peak_flow_m3_per_s: 0.39255
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time
+    z_m: head difference h1 - h2
+    q_m3_per_s: pipe flow, positive from shaft 1 to shaft 2
+    h1_m: head in shaft 1
+    h2_m: head in shaft 2
+formulas:
+- name: Period
+  expression: omega = sqrt(g A / (L A_e)),  A_e = A1 A2 / (A1 + A2),  T = 2 pi / omega
+  origin: derived here from the momentum of a rigid column, (L / (g A)) dQ/dt = h1 - h2, and
+    continuity of the two shafts. A textbook result; no textbook is in the confirmed catalogue,
+    so none is cited.
+- name: Trajectory
+  expression: 'z(t) = z0 cos(omega t),   Q(t) = A_e z0 omega sin(omega t)
+
+    h1 = h_eq + z A2 / (A1 + A2),   h2 = h_eq - z A1 / (A1 + A2)'
+  origin: solution of the same two equations, released from rest.
+measured: Period, from successive zero crossings of h1 - h2 over the first two cycles; the
+  amplitude of each extreme, reported.
+metric: Relative error of the mean period. Amplitude ratio per half cycle is reported, not
+  gated, because the run cannot be frictionless.
+proposed_tolerances:
+  period_frac: 0.02
+  basis: 'a first proposal: a scheme that keeps the inertia term of a full conduit should
+    reproduce the period within the report step. No engine evidence.'
+attribution:
+  sources:
+  - key: ghidaoui2005
+    citation: Ghidaoui, Zhao, McInnis and Axworthy (2005). A Review of Water Hammer Theory
+      and Practice. Appl. Mech. Rev. 58(1):49-76. doi:10.1115/1.1828050
+    doi: 10.1115/1.1828050
+    catalogue_check: 'opened: Crossref record'
+    role: review of rigid-column and water-hammer theory; background, not the source of the
+      formula
+  - key: pachaly2022
+    citation: Pachaly, Vasconcelos, Allasia and Bocchi (2022). Evaluating SWMM capabilities
+      to simulate closed pipe transients. J. Hydraul. Res. 60(1):74-81. doi:10.1080/00221686.2020.1866695
+    doi: 10.1080/00221686.2020.1866695
+    catalogue_check: 'opened: Crossref record'
+    role: SWMM tested on closed-pipe transients
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"
+  reproducible: true
+  date: '2026-12-22'

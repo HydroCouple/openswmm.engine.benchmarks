@@ -125,7 +125,7 @@ def build_case(key):
     meta=dict(id=path.name,title=s['title'],tags=tags,units='SI',routing='DYNWAVE',size_class='L' if len(cells)>1000 else 'M',tiers=['nightly','weekly'],
         reference={'class':'observed' if key.startswith('l') else 'self_consistency' if key=='e' else 'analytic'},
         notes='Dedicated uk_river suite; never engine-to-engine parity. '+ ' '.join(s['deviations']))
-    for name,value in [('metadata.yaml',meta),('provenance.yaml',dict(source='Environment Agency W5-105/TR1 and TR2',citation='Crowder et al. (2004), W5-105 river benchmarks',license='unverified',contributed_by='HydroCouple',date_added='2026-10-22',original_units='SI',modifications='SWMM2D representation; see case.json.'))]:
+    for name,value in [('metadata.yaml',meta),('provenance.yaml',dict(source='Environment Agency W5-105/TR1 and TR2',citation='Crowder, Pepper, Whitlow, Sleigh, Wright and Tomlin (2004). Benchmarking of hydraulic river modelling software packages: Test Specifications. Defra/Environment Agency R&D Technical Report W5-105/TR1 (ISBN 1 8443 2290 4).',url='https://www.gov.uk/flood-and-coastal-erosion-risk-management-research-reports/benchmarking-of-hydraulic-river-modelling-software-packages',license='unverified',contributed_by='HydroCouple',date_added='2026-10-22',original_units='SI',modifications='SWMM2D representation; see case.json.'))]:
         (path/name).write_text(yaml.safe_dump(value,sort_keys=False),encoding='utf-8')
     print(path.name,len(cells),'cells',flush=True)
     return case

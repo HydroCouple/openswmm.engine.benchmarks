@@ -1,0 +1,59 @@
+# Generated from the case registry by `python -m suites.analytical.hydrology.suite --gen-refs`. Edit the registry, not this file.
+benchmark: nonlinear-reservoir-constant-rain
+title: Nonlinear reservoir (SWMM subcatchment) under constant rainfall
+suite: analytical/hydrology
+domain: hydrology
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  area_m2: 10000.0
+  width_m: 100.0
+  slope: 0.01
+  manning_n: 0.015
+  depression_storage_m: 0.002
+  rain_mm_per_h: 30.0
+  coefficient_a: 0.0666667
+  equilibrium_depth_above_storage_m: 0.00455141
+  time_to_fill_storage_s: 240.0
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time since rain began
+    depth_m: depth on the surface
+    runoff_mm_per_h: runoff per unit area
+    runoff_m3_per_s: runoff from the subcatchment
+formulas:
+- name: Reservoir balance
+  expression: dd/dt = i - a (d - ds)^(5/3),   a = W sqrt(S) / (A n)   (SI)
+  origin: the SWMM subcatchment runoff equation (Rossman and Huber 2016, Reference Manual
+    Volume I), for d above the depression storage ds; below it dd/dt = i.
+- name: Time to reach a depth y above depression storage
+  expression: t = ds / i + (y / i) sum_{k>=0} r^k / (1 + 5 k / 3),   r = a y^(5/3) / i
+  origin: derived here by expanding 1 / (i - a y^(5/3)) and integrating term by term. Exact,
+    but an infinite series and not an elementary closed form; the tests compare it with a
+    Runge-Kutta integration.
+- name: Equilibrium
+  expression: y_e = (i / a)^(3/5),   runoff = i A
+  origin: the steady state of the balance.
+measured: Runoff and depth at the tabulated times.
+metric: Relative error of runoff at each tabulated time with runoff above 5 % of equilibrium;
+  error of the time depression storage fills.
+proposed_tolerances:
+  runoff_frac: 0.02
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: rossmanhuber2016rm1
+    citation: Rossman and Huber (2016). Storm Water Management Model Reference Manual Volume
+      I - Hydrology. EPA/600/R-15/162A, U.S. EPA. https://www.epa.gov/water-research/storm-water-management-model-swmm
+    url: https://www.epa.gov/water-research/storm-water-management-model-swmm
+    catalogue_check: EPA listing opened; report number from a search snippet
+    role: the nonlinear reservoir formulation
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.hydrology.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

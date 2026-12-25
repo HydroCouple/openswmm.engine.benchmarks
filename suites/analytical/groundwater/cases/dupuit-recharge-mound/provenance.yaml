@@ -1,0 +1,65 @@
+# Generated from the case registry by `python -m suites.analytical.groundwater.suite --gen-refs`. Edit the registry, not this file.
+benchmark: dupuit-recharge-mound
+title: Steady water table between two fixed heads with uniform recharge (Dupuit)
+suite: analytical/groundwater
+domain: 2D groundwater
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  length_m: 200.0
+  head_x0_m: 6.0
+  head_xL_m: 4.0
+  hydraulic_conductivity_m_per_s: 0.0001
+  recharge_m_per_s: 1.0e-07
+  crest_x_m: 50.0
+  crest_head_m: 6.20484
+dataset:
+  file: reference.csv
+  columns:
+    x_m: distance from the higher boundary
+    head_m: water-table height above the base
+    flow_m2_per_s: discharge per unit width in +x
+formulas:
+- name: Water table
+  expression: h(x)^2 = h1^2 - (h1^2 - h2^2) x / L + (N / K) x (L - x)
+  origin: derived here by integrating d/dx (K h dh/dx) + N = 0 with the two fixed heads. The
+    classical Dupuit result; the catalogue did not search for the original, so none is cited.
+- name: Flow and crest
+  expression: 'q(x) = K (h1^2 - h2^2) / (2 L) - N (L / 2 - x)
+
+    x_crest = L / 2 - K (h1^2 - h2^2) / (2 N L)'
+  origin: derived here from the same integration; q(L) - q(0) = N L.
+measured: Water-table height along the strip at steady state, and the outflow through each
+  end.
+metric: Maximum absolute head error over the strip, as a fraction of h1 - h2; relative error
+  of each boundary outflow; the two outflows must sum to N L.
+proposed_tolerances:
+  head_frac_of_h1_minus_h2: 0.01
+  outflow_frac: 0.02
+  balance_frac: 0.001
+  basis: a first proposal with no engine evidence; the balance limit is a conservation check
+    and should hold to solver tolerance.
+attribution:
+  sources:
+  - key: troch2013
+    citation: 'Troch, Berne, Bogaart, Harman, Hilberts, Lyon, Paniconi, Pauwels and et al.
+      (2013). The importance of hydraulic groundwater theory in catchment hydrology: The legacy
+      of Wilfried Brutsaert and Jean-Yves Parlange. Water Resour. Res. 49(9):5099-5116. doi:10.1002/wrcr.20407'
+    doi: 10.1002/wrcr.20407
+    catalogue_check: 'opened: Crossref record'
+    role: review of hydraulic (Dupuit-Boussinesq) groundwater theory; background, not the
+      source of the formula
+  - key: kirkham1958
+    citation: Kirkham (1958). Seepage of steady rainfall through soil into drains. Eos Trans.
+      AGU 39(5):892-908. doi:10.1029/tr039i005p00892
+    doi: 10.1029/tr039i005p00892
+    catalogue_check: 'opened: Crossref record'
+    role: 'steady rainfall seepage to drains: a related steady-recharge problem'
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.groundwater.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

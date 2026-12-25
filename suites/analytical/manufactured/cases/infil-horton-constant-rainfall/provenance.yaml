@@ -68,4 +68,5 @@ attribution:
   citation: >
     Horton, R.E. (1940). An approach toward a physical interpretation of
     infiltration-capacity. Soil Science Society of America Proceedings, 5, 399-417.
+  doi: 10.2136/sssaj1941.036159950005000c0075x   # Crossref dates the paper 1941
   license_note: benchmark data are original to this project; no copied source code.

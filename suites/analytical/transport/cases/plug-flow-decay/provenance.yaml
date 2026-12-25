@@ -1,0 +1,55 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: plug-flow-decay
+title: First-order decay in steady plug flow, and in reactors in series
+suite: analytical/transport
+domain: pollutant transport, Eulerian
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  velocity_m_per_s: 0.5
+  decay_per_s: 0.001
+  length_m: 1000.0
+  inlet_concentration_mg_per_l: 100.0
+  conduits: 20
+  k_tau: 2.0
+dataset:
+  file: reference.csv
+  columns:
+    x_m: distance from the inlet
+    c_plug_flow_mg_per_l: exact plug-flow profile
+    c_20_reactors_mg_per_l: exact profile of 20 mixed reactors in series
+formulas:
+- name: Plug flow
+  expression: C(x) = C0 exp(-k x / v)
+  origin: solution of v dC/dx = -k C, derived here.
+- name: N completely mixed reactors in series
+  expression: C_j = C0 (1 + k tau / N)^(-j),   tau = L / v
+  origin: derived here from the steady balance of each reactor; it tends to the plug-flow
+    profile as N grows.
+measured: Steady concentration at each node.
+metric: Relative error at the outlet and maximum over the nodes, against the column that matches
+  the scheme's formulation; the other column shows the formulation error.
+proposed_tolerances:
+  c_frac: 0.01
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: rossmanhuber2016rm3
+    citation: Rossman, L.A. and Huber, W.C. (2016). Storm Water Management Model Reference
+      Manual Volume III - Water Quality. EPA/600/R-16/093, U.S. EPA. https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    url: https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    catalogue_check: 'opened: EPA NEPIS text copy (chapter 5 read)'
+    role: 'SWMM''s mixing equations: the reactor balance (Eq. 5-4) and conduits as completely
+      mixed reactors in series'
+  - key: chapra1997
+    citation: Chapra (1997). Surface Water-Quality Modeling. McGraw-Hill.
+    catalogue_check: 'opened: Crossref, review record only'
+    role: textbook treatment of plug-flow and mixed-flow reactors; background
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

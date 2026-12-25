@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Analytic references for the transition cases (all SI).
 
-rapid-fill      : filling-bore front trajectory from mass conservation across
-                  the moving pressurization front, w = Q / (A_full - A0)
-                  (Vasconcelos & Wiggert 2005 storage-tunnel filling bores;
-                  friction-free to leading order — ambient water at rest).
+rapid-fill      : front trajectory from the mass balance for a single filling
+                  front into water at rest, w = Q / (A_full - A0)
+                  (Vasconcelos & Wiggert 2005 storage-tunnel filling bores).
+                  Approximate for this case, about 4 % low against an
+                  independent Saint-Venant solution: the inflow is below the
+                  frictionless pipe-filling threshold, see cases.py.
 surcharge-cycle : fully-pressurized peak-hold HGL, linear at the Manning
                   friction slope from the fixed outfall stage.
 inverted-siphon : steady pressurized HGL = stage + Sf * (distance from
@@ -105,8 +107,11 @@ def _provenance(case: Case) -> str:
         "rapid-fill": (
             "Vasconcelos, J.G. & Wiggert, D.C. (2005). Numerical simulation of "
             "surges in stormwater storage tunnels. J. Hydraul. Eng. 131(10); "
-            "front speed from mass conservation across the moving "
-            "pressurization front, w = Q/(A_full - A0)."),
+            "front speed from the mass balance for a single filling front, "
+            "w = Q/(A_full - A0). Approximate for this case: an independent "
+            "Saint-Venant solution gives 3.08 m/s against 2.97 "
+            "(tests/_work/vv_literature/rapid_fill_check). Front speed is "
+            "graded on rapid-fill-deep, whose reference is exact."),
         "surcharge-cycle": (
             "Standard full-pipe energy balance: fully-pressurized HGL is "
             "linear at the Manning friction slope (e.g. SWMM Reference "

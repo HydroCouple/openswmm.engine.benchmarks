@@ -1,0 +1,104 @@
+# Generated from the case registry by `python -m suites.analytical.heat.suite --gen-refs`. Edit the registry, not this file.
+benchmark: bed-two-body-relaxation
+title: Water body and bed zone relaxing to the deep-ground temperature (exact two-body solution)
+suite: analytical/heat
+domain: heat transport
+type: analytic
+status: reference
+engine_runs: first run 2026-12-22 (openswmm.engine 6.0.0-alpha.4, the build of 2026-12-21);
+  see ENGINE_RUN_REPORT.md in the suite folder
+solver_columns:
+- LEGACY
+- EULERIAN_ARD
+- LAGRANGIAN
+parameters:
+  hydraulic_radius_m: 0.25
+  bed_thickness_m: 0.2
+  hyporheic_velocities_m_per_s: 0, 5e-06
+  water_start_temperature_c: 20.0
+  bed_start_temperature_c: 12.0
+  bed_thermal_diffusivity_m2_per_s: 1.0e-06
+  ground_depth_m: 2.0
+  ground_temperature_c: 12.0
+  sediment_density_kg_per_m3: 1670.0
+  sediment_specific_heat_j_per_kg_k: 1807.0
+  water_density_kg_per_m3: 1000.0
+  water_specific_heat_j_per_kg_c: 4184.0
+dataset:
+  file: reference.csv
+  columns:
+    v_hyp_m_per_s: hyporheic exchange velocity
+    t_h: time
+    t_water_c: water temperature
+    t_bed_c: bed temperature
+    heat_to_ground_j_per_m2: heat passed to the deep ground per unit contact area
+formulas:
+- name: Conductances and capacities per unit contact area
+  expression: 'G_cond = alpha rho_s c_s / Y_bed      G_adv = rho_w c_p v_hyp
+
+    G_wb   = G_cond + G_adv               G_bg  = alpha rho_s c_s / Y_gr
+
+    C_w    = rho_w c_p V_w / A_bed = rho_w c_p R      C_b = rho_s c_s Y_bed'
+  origin: engine manual, section 9.3.11, divided by the contact area A_bed. The manual takes
+    A_bed as wetted perimeter times length, so V_w / A_bed is the hydraulic radius R; that
+    step is derived here.
+- name: The pair, with the surface flux off
+  expression: 'C_w dT_w/dt = G_wb (T_b - T_w)
+
+    C_b dT_b/dt = G_wb (T_w - T_b) + G_bg (T_gr - T_b)'
+  origin: engine manual, section 9.3.11, with J = 0.
+- name: Exact solution
+  expression: 'theta = (T_w - T_gr, T_b - T_gr),   d theta/dt = A theta
+
+    A = [[-G_wb / C_w, G_wb / C_w], [G_wb / C_b, -(G_wb + G_bg) / C_b]]
+
+    l1, l2 = (tr +- sqrt(tr^2 - 4 det)) / 2,   tr = -(G_wb / C_w + (G_wb + G_bg) / C_b),   det
+    = G_wb G_bg / (C_w C_b)
+
+    eigenvectors (G_wb / C_w, l + G_wb / C_w)
+
+    theta(t) = [(A - l2 I) exp(l1 t) - (A - l1 I) exp(l2 t)] theta(0) / (l1 - l2)'
+  origin: 'derived here: the matrix exponential of a 2x2 matrix with distinct real eigenvalues.
+    The manual states that the engine advances the pair by this exponential; the expression
+    itself is not in the manual.'
+- name: Conserved energy
+  expression: 'C_w (T_w0 - T_w) + C_b (T_b0 - T_b) = E_gr(t)
+
+    E_gr(t) = G_bg integral 0..t of (T_b - T_gr) ds'
+  origin: the identity is engine manual section 9.3.11 (the sum of the two equations) integrated
+    in time; the closed form of E_gr was derived here by integrating the solution, and the
+    tests check both sides.
+measured: Water and bed temperature at the tabulated times over 30 days, and the heat lost
+  by the pair.
+metric: Maximum absolute error of each temperature; closure of the energy identity as a fraction
+  of the initial excess heat C_w (T_w0 - T_gr).
+proposed_tolerances:
+  temperature_abs_c: 0.02
+  energy_closure_frac: 0.0001
+  basis: a first proposal with no engine evidence. The documented step is exact for this problem,
+    so the limits allow for the conduit's geometry and output rounding only.
+attribution:
+  sources:
+  - key: bencala1983
+    citation: 'Bencala, K.E. and Walters, R.A. (1983). Simulation of solute transport in a
+      mountain pool-and-riffle stream: A transient storage model. Water Resour. Res. 19(3):718-724.
+      doi:10.1029/wr019i003p00718'
+    doi: 10.1029/wr019i003p00718
+    catalogue_check: 'opened: Crossref record'
+    role: transient storage zone beside a stream, which the engine manual names as the lineage
+      of its bed zone (section 9.3.11); the paper was not read
+  - key: runkel1998
+    citation: 'Runkel, R.L. (1998). One-Dimensional Transport with Inflow and Storage (OTIS):
+      A Solute Transport Model for Streams and Rivers. Water-Resources Investigations Report
+      98-4018, U.S. Geological Survey. doi:10.3133/wri984018'
+    doi: 10.3133/wri984018
+    catalogue_check: 'opened: Crossref record and USGS Publications Warehouse record'
+    role: transient-storage stream model, named by the engine manual with Bencala and Walters;
+      the report was not read
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.heat.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

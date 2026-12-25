@@ -1,0 +1,62 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: rotating-gaussian-hill
+title: Gaussian hill in solid-body rotation, with and without diffusion
+suite: analytical/transport
+domain: pollutant transport, Eulerian
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  period_s: 3600.0
+  sigma0_m: 10.0
+  centre_radius_m: 50.0
+  diffusion_m2_per_s: 0.01
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time
+    centre_x_m: hill centre, x
+    centre_y_m: hill centre, y
+    peak_no_diffusion: peak value, D = 0
+    sigma_no_diffusion_m: standard deviation, D = 0
+    peak_diffusion: peak value with diffusion
+    sigma_diffusion_m: standard deviation with diffusion
+formulas:
+- name: Field
+  expression: 'C = sigma0^2 / (sigma0^2 + 2 D t) exp(-r^2 / (2 (sigma0^2 + 2 D t)))
+
+    r = distance from the centre (x0 cos(omega t), x0 sin(omega t))'
+  origin: 'derived here: rigid rotation commutes with isotropic diffusion, and a Gaussian''s
+    variance grows by 2 D t. An example page attributes the test with diffusion to Kuzmin
+    and Turek (2004); that attribution is unconfirmed.'
+measured: The field after a quarter, half and whole revolution.
+metric: L2 error norm over the mesh; peak value; centre position; fitted standard deviation;
+  minimum value (undershoot).
+proposed_tolerances:
+  peak_frac: 0.05
+  centre_m: 1.0
+  undershoot: 0.0
+  l2_norm: report
+  basis: boundedness is a requirement; the other limits are first proposals with no engine
+    evidence.
+attribution:
+  sources:
+  - key: zalesak1979
+    citation: Zalesak, S.T. (1979). Fully multidimensional flux-corrected transport algorithms
+      for fluids. J. Comput. Phys. 31(3):335-362. doi:10.1016/0021-9991(79)90051-2
+    doi: 10.1016/0021-9991(79)90051-2
+    catalogue_check: 'opened: Crossref record'
+    role: rotation as a test of multidimensional advection schemes (the slotted disk)
+  - key: leveque1996
+    citation: LeVeque, R.J. (1996). High-resolution conservative algorithms for advection
+      in incompressible flow. SIAM J. Numer. Anal. 33(2):627-665. doi:10.1137/0733033
+    doi: 10.1137/0733033
+    catalogue_check: 'opened: Crossref record'
+    role: advection tests in incompressible flow fields
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

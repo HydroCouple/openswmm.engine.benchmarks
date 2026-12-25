@@ -1,0 +1,35 @@
+# Generated from the case registry by `python -m suites.analytical.groundwater.suite --gen-refs`. Edit the registry, not this file.
+benchmark: vauclin-1979-recharge
+title: Transient water-table recharge experiment (Vauclin et al. 1979)
+suite: analytical/groundwater
+domain: 2D groundwater
+type: observed
+status: planned
+engine_runs: none
+planned:
+  data: not held here; the paper's figures would have to be digitised, or the data obtained
+    from the authors
+  licence: unverified (journal article; no open dataset is recorded in the catalogue)
+  needs: the paper itself, to set up the model and to state the measurement uncertainty
+measured: Water-table position along the slab at the paper's times.
+metric: 'Observed fit, reported and not gated: root-mean-square and maximum error of the water-table
+  position at each time.'
+proposed_tolerances:
+  gate: report
+  basis: a measured reference supports validation, with the measurement uncertainty stated;
+    no limit is proposed before the data are in hand.
+attribution:
+  sources:
+  - key: vauclin1979
+    citation: Vauclin, Khanji and Vachaud (1979). Experimental and numerical study of a transient,
+      two-dimensional unsaturated-saturated water table recharge problem. Water Resour. Res.
+      15(5):1089-1101. doi:10.1029/wr015i005p01089
+    doi: 10.1029/wr015i005p01089
+    catalogue_check: 'opened: Crossref record'
+    role: the experiment
+  license_note: no data file is stored here; see each source's licence
+provenance:
+  generated_by: definition only; no reference data
+  generator: python -m suites.analytical.groundwater.suite --gen-refs
+  reproducible: false
+  date: '2026-12-22'

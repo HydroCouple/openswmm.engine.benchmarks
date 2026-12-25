@@ -1,0 +1,63 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: square-pulse-advection
+title: Pure advection of a square pulse (numerical diffusion and overshoot)
+suite: analytical/transport
+domain: pollutant transport, Eulerian
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  velocity_m_per_s: 0.5
+  pulse_start_m: 100.0
+  pulse_end_m: 300.0
+  concentration_mg_per_l: 100.0
+  cell_size_m: 10.0
+  length_m: 1500.0
+dataset:
+  file: reference.csv
+  columns:
+    x_cell_centre_m: cell centre
+    c_t0_mg_per_l: cell mean at t = 0
+    c_t1000_mg_per_l: cell mean at 1000 s
+    c_t2000_mg_per_l: cell mean at 2000 s
+formulas:
+- name: Translation
+  expression: C(x, t) = C(x - v t, 0)
+  origin: exact solution of dC/dt + v dC/dx = 0.
+- name: Numerical diffusion from the result
+  expression: D_num = (var(t) - w^2 / 12) / (2 t)
+  origin: 'derived here: a pulse of width w has variance w^2 / 12 about its centroid, and
+    diffusion adds 2 D t.'
+measured: Cell concentrations at 1000 and 2000 s.
+metric: L1 error norm; maximum and minimum concentration (overshoot and undershoot); mass;
+  centroid; variance and the numerical diffusion coefficient it implies.
+proposed_tolerances:
+  mass_frac: 1.0e-06
+  overshoot_frac: 0.0
+  centroid_m: 5.0
+  l1_norm: report
+  basis: conservation and boundedness are requirements; the L1 norm is scheme-dependent and
+    is reported until there is engine evidence.
+attribution:
+  sources:
+  - key: leonard1991
+    citation: Leonard, B.P. (1991). The ULTIMATE conservative difference scheme applied to
+      unsteady one-dimensional advection. Comput. Methods Appl. Mech. Eng. 88(1):17-74. doi:10.1016/0045-7825(91)90232-U
+    doi: 10.1016/0045-7825(91)90232-U
+    catalogue_check: 'opened: Crossref record'
+    role: advection of step and other profiles at constant velocity as a scheme test (profiles
+      known to the catalogue from a snippet)
+  - key: rossmanboulos1996
+    citation: 'Rossman, L.A. and Boulos, P.F. (1996). Numerical Methods for Modeling Water
+      Quality in Distribution Systems: A Comparison. J. Water Resour. Plann. Manage. 122(2):137-146.
+      doi:10.1061/(ASCE)0733-9496(1996)122:2(137)'
+    doi: 10.1061/(ASCE)0733-9496(1996)122:2(137)
+    catalogue_check: 'opened: Crossref record'
+    role: comparison of Eulerian and Lagrangian water-quality methods on pipe networks
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

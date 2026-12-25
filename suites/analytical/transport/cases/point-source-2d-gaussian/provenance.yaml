@@ -1,0 +1,60 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: point-source-2d-gaussian
+title: Instantaneous point release in uniform 2D flow (Gaussian cloud)
+suite: analytical/transport
+domain: pollutant transport, Eulerian
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  mass_kg: 1.0
+  depth_m: 0.5
+  velocity_m_per_s: 0.5
+  longitudinal_coefficient_m2_per_s: 1.0
+  transverse_coefficient_m2_per_s: 0.1
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time since release
+    x_m: distance along the flow from the release
+    y_m: distance across the flow
+    c_kg_per_m3: depth-averaged concentration
+formulas:
+- name: Concentration
+  expression: "C = M / (4 pi h t sqrt(D_L D_T))\n    exp(-(x - u t)^2 / (4 D_L t) - y^2 /\
+    \ (4 D_T t))"
+  origin: the fundamental solution of the depth-averaged advection-diffusion equation. Solutions
+    of this kind are given by Fischer et al. (1979) for rivers and Wexler (1992) for aquifers;
+    neither was read for this exact form, and the tests check it against the equation and
+    the released mass.
+measured: Concentration along the flow through the peak and across it, at 200 and 600 s.
+metric: Maximum error as a fraction of the peak; peak value and position; variances along
+  and across the flow (reference 2 D t); total mass.
+proposed_tolerances:
+  c_frac_of_peak: 0.05
+  variance_frac: 0.05
+  mass_frac: 1.0e-06
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: fischer1979
+    citation: Fischer, H.B., List, E.J., Koh, R.C.Y., Imberger, J. and Brooks, N.H. (1979).
+      Mixing in Rivers. In Mixing in Inland and Coastal Waters, Academic Press, pp. 104-147.
+      doi:10.1016/B978-0-08-051177-1.50009-X
+    doi: 10.1016/B978-0-08-051177-1.50009-X
+    catalogue_check: 'opened: Crossref record'
+    role: instantaneous point-source solutions for rivers
+  - key: wexler1992
+    citation: Wexler, E.J. (1992). Analytical solutions for one-, two-, and three-dimensional
+      solute transport in ground-water systems with uniform flow. Techniques of Water-Resources
+      Investigations (TWRI) Book 3, Chap. B7, U.S. Geological Survey. doi:10.3133/twri03B7
+    doi: 10.3133/twri03B7
+    catalogue_check: 'opened: Crossref record; contents from a snippet'
+    role: point-source solutions in uniform flow
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

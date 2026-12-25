@@ -93,6 +93,40 @@ def write_reference(case) -> str:
     return str(path)
 
 
+SWASHES_CITATION = (
+    "Delestre, Lucas, Ksinant, Darboux, Laguerre, Vo, James and Cordier "
+    "(2013). SWASHES: a compilation of shallow water analytic solutions for "
+    "hydraulic and environmental studies. Int. J. Numer. Methods Fluids "
+    "72(3):269-300.")
+
+# The solution a case family goes back to, where the bibliographic record is
+# confirmed (docs/manual/reference/literature.bib). Ritter (1892) and the
+# bump tests' source are not: those cases cite the compilation alone.
+UNDERLYING = (
+    ("macdonald-", "MacDonald, Baines, Nichols and Samuels (1997). Analytic "
+                   "Benchmark Solutions for Open-Channel Flows. J. Hydraul. "
+                   "Eng. 123(11):1041-1045.",
+     "10.1061/(asce)0733-9429(1997)123:11(1041)"),
+    ("thacker-", "Thacker (1981). Some exact solutions to the nonlinear "
+                 "shallow-water wave equations. J. Fluid Mech. 107:499-508.",
+     "10.1017/s0022112081001882"),
+    ("dressler-", "Dressler (1952). Hydraulic resistance effect upon the "
+                  "dam-break functions. J. Res. Natl. Bur. Stand. 49(3):217.",
+     "10.6028/jres.049.021"),
+    ("stoker-", "Stoker (1992). Water Waves. Wiley (the reissue Crossref records).",
+     "10.1002/9781118033159"),
+)
+
+
+def underlying_lines(case_id: str) -> list[str]:
+    for prefix, citation, doi in UNDERLYING:
+        if case_id.startswith(prefix):
+            return ["  underlying:",
+                    f"    citation: \"{citation}\"",
+                    f"    doi: \"{doi}\""]
+    return []
+
+
 def write_provenance(case, verification_class: str = "analytical",
                      extra: list[str] | None = None) -> str:
     d = config.CASES_DIR / case.id
@@ -102,10 +136,10 @@ def write_provenance(case, verification_class: str = "analytical",
     if verification_class == "analytical":
         source_lines = [
             "source:",
-            "  citation: \"Delestre et al. (2013), SWASHES: a compilation of "
-            "shallow water analytic solutions..., IJNMF\"",
+            f"  citation: \"{SWASHES_CITATION}\"",
             "  doi: 10.1002/fld.3741",
             f"  section: \"{case.swashes_ref}\"",
+            *underlying_lines(case.id),
             "reference:",
             "  file: reference.csv",
             "  columns: [t_s, x_m, h_m, q_m2_per_s]",

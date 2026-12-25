@@ -240,7 +240,7 @@ def build_case(key, sources, dest=COLLECTION, tin_mesh=None, test6b_elevations=N
               tiers=['nightly','weekly'],reference={'class':'self_consistency'},
               notes='Dedicated uk_2d suite; excluded from engine-to-engine parity. See case.json for geometry and source identity.')
     prov=dict(source='Environment Agency SC120002/R Appendix A and Benchmarking_Model_Data.zip',
-              citation='Neelz and Pender (2013), SC120002/R, Appendix A',
+              citation='Néelz and Pender (2013). Benchmarking the latest generation of 2D hydraulic modelling packages. Environment Agency, Bristol, Report SC120002 (ISBN 978-1-84911-306-9). Appendix A.',
               url='https://www.gov.uk/flood-and-coastal-erosion-risk-management-research-reports/2d-benchmarking-evaluating-the-latest-generation-of-the-hydraulic-models-for-fcrm',
               license='unverified',contributed_by='HydroCouple',date_added='2026-10-22',original_units='SI',
               modifications=('GUI constrained Delaunay triangulation of specification geometry; SI depths. ' if dam else

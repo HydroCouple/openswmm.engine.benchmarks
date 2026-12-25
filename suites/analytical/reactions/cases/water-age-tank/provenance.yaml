@@ -1,0 +1,67 @@
+# Generated from the case registry by `python -m suites.analytical.reactions.suite --gen-refs`. Edit the registry, not this file.
+benchmark: water-age-tank
+title: Water age in a completely mixed tank at constant flow
+suite: analytical/reactions
+domain: water age
+type: analytic
+status: reference
+engine_runs: first run 2026-12-22 (openswmm.engine 6.0.0-alpha.4, the build of 2026-12-21);
+  see ENGINE_RUN_REPORT.md in the suite folder
+solver_columns:
+- LEGACY
+- EULERIAN_ARD
+- LAGRANGIAN
+parameters:
+  residence_time_h: 2.0
+  inflow_ages_h: 0, 4, 0
+  initial_ages_h: 0, 0, 10
+dataset:
+  file: reference.csv
+  columns:
+    t_h: time
+    age_fresh_inflow_h: age, inflow age 0, initial age 0
+    age_aged_inflow_h: age, inflow age 4 h, initial age 0
+    age_standing_water_h: age, inflow age 0, initial age 10 h
+formulas:
+- name: Age balance of a mixed tank
+  expression: da/dt = 1 - (Q / V) (a - a_in)
+  origin: derived here from the balance of age times volume, d(V a)/dt = Q a_in - Q a + V,
+    which is the continuous form of the manual's two steps (advance by the step, then mix
+    by volume; section 9.2.1).
+- name: Solution
+  expression: 'a(t) = a_in + V / Q + (a_0 - a_in - V / Q) exp(-Q t / V)
+
+    steady:  a = a_in + V / Q'
+  origin: exact solution of the linear equation above, derived here. That the mean age of
+    the contents of a mixed vessel is V / Q is the standard result of residence-time theory
+    (Danckwerts 1953; the paper was not read).
+measured: Age in the node every half hour for 12 hours.
+metric: Maximum absolute error of the age; error of the steady value.
+proposed_tolerances:
+  age_abs_h: 0.02
+  steady_abs_h: 0.02
+  basis: 'a first proposal with no engine evidence. 0.02 h is 72 s: one routing step of up
+    to a minute plus the time discretisation of the transient.'
+attribution:
+  sources:
+  - key: danckwerts1953
+    citation: Danckwerts, P.V. (1953). Continuous flow systems. Chem. Eng. Sci. 2(1):1-13.
+      doi:10.1016/0009-2509(53)80001-1
+    doi: 10.1016/0009-2509(53)80001-1
+    catalogue_check: 'opened: Crossref record'
+    role: residence-time and age distributions in steady flow systems; background, the paper
+      was not read
+  - key: rossmanhuber2016rm3
+    citation: Rossman, L.A. and Huber, W.C. (2016). Storm Water Management Model Reference
+      Manual Volume III - Water Quality. EPA/600/R-16/093, U.S. EPA. https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    url: https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    catalogue_check: 'opened: EPA NEPIS text copy (chapter 5 read)'
+    role: 'SWMM''s mixing equations: the reactor balance and conduits as completely mixed
+      reactors in series'
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.reactions.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

@@ -1,0 +1,62 @@
+# Generated from the case registry by `python -m suites.analytical.groundwater.suite --gen-refs`. Edit the registry, not this file.
+benchmark: boussinesq-recession-profile
+title: 'Boussinesq drainage recession: water-table shape (nonlinear similarity form)'
+suite: analytical/groundwater
+domain: 2D groundwater
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  breadth_m: 100.0
+  initial_head_at_divide_m: 2.0
+  hydraulic_conductivity_m_per_s: 0.0001
+  drainable_porosity: 0.1
+  rate_a_per_s: 2.23105e-07
+  mean_of_phi: 0.773064
+dataset:
+  file: reference.csv
+  columns:
+    x_m: distance from the channel
+    phi: relative height h / h(B)
+    head_t0_m: initial water-table height
+formulas:
+- name: Similarity solution
+  expression: 'h(x, t) = D phi(x / B) / (1 + a t),   a = c K D / (f B^2)
+
+    x / B = I(phi) / I(1),   I(phi) = integral 0..phi of s ds / sqrt(1 - s^3)
+
+    I(1) = B(2/3, 1/2) / 3,   c = B(2/3, 1/2)^2 / 6 = 1.1155'
+  origin: derived here by separating variables in f dh/dt = K d/dx (h dh/dx) with h = 0 at
+    the channel and no flow at the divide. It is the classical late-time solution attributed
+    to Boussinesq (1904), a record the catalogue did not search; Brutsaert and Nieber (1977)
+    use its outflow form.
+measured: Water-table height along the strip at several times, each divided by the height
+  at the divide at that time.
+metric: Maximum absolute error of the normalised profile over x >= 0.05 B, at t = 30, 60 and
+  120 days.
+proposed_tolerances:
+  normalised_profile_abs: 0.02
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: brutsaert1977
+    citation: Brutsaert and Nieber (1977). Regionalized drought flow hydrographs from a mature
+      glaciated plateau. Water Resour. Res. 13(3):637-643. doi:10.1029/wr013i003p00637
+    doi: 10.1029/wr013i003p00637
+    catalogue_check: 'opened: Crossref record'
+    role: recession analysis built on this solution's outflow
+  - key: troch2013
+    citation: 'Troch, Berne, Bogaart, Harman, Hilberts, Lyon, Paniconi, Pauwels and et al.
+      (2013). The importance of hydraulic groundwater theory in catchment hydrology: The legacy
+      of Wilfried Brutsaert and Jean-Yves Parlange. Water Resour. Res. 49(9):5099-5116. doi:10.1002/wrcr.20407'
+    doi: 10.1002/wrcr.20407
+    catalogue_check: 'opened: Crossref record'
+    role: review of hydraulic (Dupuit-Boussinesq) groundwater theory; background, not the
+      source of the formula
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.groundwater.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

@@ -57,6 +57,16 @@ def gen_refs(check: bool = False) -> list[str]:
     return analytic.gen_refs()
 
 
+def gen_literature_refs(check: bool = False) -> list[str]:
+    """Write the reference-only cases of translib/litcases.py (engine-free).
+
+    With ``check`` nothing is written and the stale files are returned. These
+    cases are not part of ``run``: none has been run against an engine.
+    """
+    from translib import litcases
+    return litcases.gen_refs(check=check)
+
+
 if __name__ == "__main__":
     from harness import scoring
     env = run(sys.argv[1:])

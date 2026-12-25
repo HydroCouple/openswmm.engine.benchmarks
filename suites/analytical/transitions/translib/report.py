@@ -297,6 +297,24 @@ def _case_section(case: Case, env: dict, figs: dict) -> list[str]:
 
 
 FINDINGS = """\
+## Update, 2026-12-24: four cells per conduit
+
+The FV columns now run at the engine's default `FV_MIN_CELLS 4` (1 before). On
+engine `51fb5872`, one cell against four, FV and FV + LTS alike:
+
+| quantity | reference | 1 cell | 4 cells |
+|---|---|---|---|
+| rapid-fill, front reaches 250 m (s) | 121 (independent solution) | 135 | 125 |
+| rapid-fill, head drop error (m) | 0 | 0.082 | 0.013 |
+| surcharge-cycle, hold-mean head error (m) | 0 | 0.025 | 0.017 |
+| inverted-siphon, steady head error (m; limit 0.05) | 0 | 0.071 | 0.031 |
+
+The siphon cells passed and moved from expected-fail to graded. Findings 2, 3
+and 5 below describe the August engine at one cell and no longer hold as
+written: `dw-slot` closes to -5.5 % on surcharge-cycle, and the siphon runs
+steadily with FV. The tier probes of finding 4 were made at one cell and have
+not been repeated at four; the column still pins `FV_LTS_MAX_TIERS 4`.
+
 ## Findings (first calibration sweep, 2026-08-12)
 
 Probe artifacts under `runs/_probe/`; every number below is reproducible from
@@ -371,8 +389,7 @@ def build() -> str:
                     case, runs, t, f"{case.id}__hgl_t{int(t)}s.png",
                     analytic_h=h_ref if t == case.peak_time else None,
                     ymax=10.0,
-                    note="y-axis clipped at 10 m — DW (SLOT) exceeds it "
-                         "(see findings #2)" if t == case.peak_time else None))
+                    note="y-axis clipped at 10 m" if t == case.peak_time else None))
             figs[case.id].append(fig_timeseries(case, runs, node_i=0,
                                                 link_i=60,
                                                 head_ylim=(0.0, 10.0)))
@@ -381,8 +398,7 @@ def build() -> str:
             figs[case.id].append(hgl_snapshot(
                 case, runs, case.t_end, f"{case.id}__hgl_final.png",
                 analytic_h=h_ref, ymax=13.0,
-                note="y-axis clipped at 13 m — FV columns exceed it "
-                     "(see findings #5)"))
+                note="y-axis clipped at 13 m"))
             figs[case.id].append(fig_timeseries(case, runs, node_i=17,
                                                 link_i=13))
     cont = fig_continuity(env)
@@ -408,7 +424,9 @@ def build() -> str:
     L += _matrix_table(env)
     L.append("")
     L.append("Cell = verdict + key metric (rapid-fill: relative front-speed "
-             "error; surcharge-cycle: hold-mean head error, m; "
+             "error against a reference that is itself about 4 % low, so "
+             "it bounds the solvers and does not rank them; front speed is "
+             "graded on rapid-fill-deep; surcharge-cycle: hold-mean head error, m; "
              "inverted-siphon: steady head error, m).")
     L.append("")
     L.append(f"![continuity]({cont})")

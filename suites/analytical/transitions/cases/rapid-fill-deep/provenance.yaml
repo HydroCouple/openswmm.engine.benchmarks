@@ -1,0 +1,90 @@
+# Generated from the case registry by `python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"`. Edit the registry, not this file.
+benchmark: rapid-fill-deep
+title: Pipe-filling bore into half-full still water (front speed and head)
+suite: analytical/transitions
+domain: open-channel to pressurized transitions
+type: analytic
+status: reference
+engine_runs: none
+solver_columns:
+- fv
+- fv-lts
+- dw
+- dw-slot
+- dw-legacy
+parameters:
+  diameter_m: 1.0
+  length_m: 500.0
+  manning_n: 0.01
+  bed_slope: 0.0
+  depth_ahead_m: 0.5
+  flow_ahead_m3_per_s: 0.0
+  inflow_m3_per_s: 2.5
+  front_speed_m_per_s: 6.3662
+  head_above_crown_behind_front_m: 0.638939
+  pipe_filling_threshold_still_water_m3_per_s: 1.54389
+  routing_step_s: 0.25
+  report_step_s: 2.0
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time
+    x_front_m: chainage of the pressurization front
+formulas:
+- name: Front speed
+  expression: w = (Q - Q0) / (A_full - A0)
+  origin: derived here from mass conservation across a front of constant shape; with Q0 =
+    0 it is the expression of the existing rapid-fill case.
+- name: Pressure head above the crown behind the front
+  expression: 'g (I_full + A_full h_p - I_0) = A0 (w - V0)^2 (1 - A0 / A_full)
+
+    I = first moment of the flow area about the free surface'
+  origin: derived here from momentum across the front, neglecting friction and the slope over
+    the length of the front. Not taken from a paper; the configuration is the pipe-filling
+    bore that Wiggert (1972) studied.
+- name: Condition for the bore to fill the pipe (still water ahead)
+  expression: Q^2 > g (I_full - I_0) A_full (A_full - A0) / A0
+  origin: derived here by setting h_p = 0. Below it the same jump conditions give a free-surface
+    bore and this case does not apply.
+measured: Speed of the pressurization front (least-squares slope of front position against
+  time over the middle of the pipe, as the existing rapid-fill grader does), and the head
+  above the crown just behind the front. Continuity error is reported.
+metric: Relative error of the front speed; absolute error of the head behind the front, read
+  one diameter upstream of the front and corrected for the full-flow friction slope over that
+  distance.
+proposed_tolerances:
+  front_speed_frac: 0.1
+  bore_head_m: 0.15
+  mass_pct: 0.5
+  basis: front speed limit copied from the existing rapid-fill case; the head limit is a first
+    proposal with no engine evidence behind it. The existing suite widens the speed limit
+    for dw-slot because the slot stores water above the crown; expect the same here.
+attribution:
+  sources:
+  - key: wiggert1972
+    citation: Wiggert (1972). Transient Flow in Free-Surface, Pressurized Systems. J. Hydraul.
+      Div. 98(1):11-27. doi:10.1061/jyceaj.0003189
+    doi: 10.1061/jyceaj.0003189
+    catalogue_check: 'opened: Crossref record'
+    role: laboratory study of the pipe-filling bore; the configuration, not the source of
+      the formulas
+  - key: vasconcelos2006
+    citation: 'Vasconcelos, Wright and Roe (2006). Improved Simulation of Flow Regime Transition
+      in Sewers: Two-Component Pressure Approach. J. Hydraul. Eng. 132(6):553-562. doi:10.1061/(asce)0733-9429(2006)132:6(553)'
+    doi: 10.1061/(asce)0733-9429(2006)132:6(553)
+    catalogue_check: 'opened: Crossref record'
+    role: regime-transition modelling this case tests
+  - key: pachaly2020
+    citation: Pachaly, Vasconcelos, Allasia, Tassi and Bocchi (2020). Comparing SWMM 5.1 Calculation
+      Alternatives to Represent Unsteady Stormwater Sewer Flows. J. Hydraul. Eng. 146(7):04020046.
+      doi:10.1061/(asce)hy.1943-7900.0001762
+    doi: 10.1061/(asce)hy.1943-7900.0001762
+    catalogue_check: 'opened: Crossref record'
+    role: SWMM 5.1 surcharge options compared on unsteady sewer flows
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"
+  reproducible: true
+  date: '2026-12-22'

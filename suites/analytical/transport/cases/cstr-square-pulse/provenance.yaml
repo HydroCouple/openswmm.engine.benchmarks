@@ -1,0 +1,58 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: cstr-square-pulse
+title: Completely mixed reactor, square concentration pulse (exact ODE solution)
+suite: analytical/transport
+domain: pollutant transport, Eulerian
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  inflow_concentration_mg_per_l: 100.0
+  pulse_duration_h: 3.0
+  residence_time_h: 1.0
+  decay_per_h: 0.5
+dataset:
+  file: reference.csv
+  columns:
+    t_h: time
+    c_no_reaction_mg_per_l: concentration, conservative
+    c_decay_mg_per_l: concentration with first-order decay
+formulas:
+- name: Reactor concentration
+  expression: 'dC/dt = (C_in - C) / tau - k C,   tau = V / Q,   r = 1 / tau + k
+
+    rise:  C = C_ss (1 - exp(-r t)),   C_ss = C_in / (1 + k tau)
+
+    fall:  C = C(t_p) exp(-r (t - t_p))'
+  origin: exact solution of the reactor balance for constant volume and flow, derived here.
+    The balance is Eq. 5-4 of Rossman and Huber (2016), who credit the analytical treatment
+    to Medina et al. (1981).
+measured: Concentration in the node every 15 minutes for 8 hours.
+metric: Maximum absolute error as a fraction of the inflow concentration; the peak must not
+  exceed the inflow concentration.
+proposed_tolerances:
+  c_frac_of_inflow: 0.01
+  overshoot: none
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: rossmanhuber2016rm3
+    citation: Rossman, L.A. and Huber, W.C. (2016). Storm Water Management Model Reference
+      Manual Volume III - Water Quality. EPA/600/R-16/093, U.S. EPA. https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    url: https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    catalogue_check: 'opened: EPA NEPIS text copy (chapter 5 read)'
+    role: 'SWMM''s mixing equations: the reactor balance (Eq. 5-4) and conduits as completely
+      mixed reactors in series'
+  - key: medina1981
+    citation: 'Medina, M.A., Huber, W.C. and Heaney, J.P. (1981). Modeling stormwater storage/treatment
+      transients: theory. J. Environ. Eng. Div. 107(4):781-797. doi:10.1061/JEEGAV.0001199'
+    doi: 10.1061/JEEGAV.0001199
+    catalogue_check: 'opened: Crossref record'
+    role: analytical solution of storage and treatment transients
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

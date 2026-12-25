@@ -1,0 +1,47 @@
+# Generated from the case registry by `python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"`. Edit the registry, not this file.
+benchmark: aureli-2015-lab
+title: Laboratory transient mixed flow test case (Aureli et al. 2015)
+suite: analytical/transitions
+domain: open-channel to pressurized transitions
+type: observed
+status: planned
+engine_runs: none
+solver_columns:
+- fv
+- fv-lts
+- dw
+- dw-slot
+- dw-legacy
+planned:
+  data: not held here; the paper's figures would have to be digitised, or the data obtained
+    from the authors
+  licence: unverified (journal article; no open dataset is recorded in the catalogue)
+  needs: the paper itself, to set up the model and to state the measurement uncertainty
+measured: Pressure or depth histories at the paper's stations.
+metric: 'Observed fit, reported and not gated: root-mean-square and peak error of each history.'
+proposed_tolerances:
+  gate: report
+  basis: a measured reference supports validation, with the measurement uncertainty stated;
+    no limit is proposed before the data are in hand.
+attribution:
+  sources:
+  - key: aureli2015
+    citation: 'Aureli, Dazzi, Maranzoni and Mignosa (2015). Validation of single- and two-equation
+      models for transient mixed flows: a laboratory test case. J. Hydraul. Res. 53(4):440-451.
+      doi:10.1080/00221686.2015.1038324'
+    doi: 10.1080/00221686.2015.1038324
+    catalogue_check: 'opened: Crossref record'
+    role: the experiment
+  - key: kerger2011
+    citation: Kerger, Archambeau, Erpicum, Dewals and Pirotton (2011). An exact Riemann solver
+      and a Godunov scheme for simulating highly transient mixed flows. J. Comput. Appl. Math.
+      235(8):2030-2040. doi:10.1016/j.cam.2010.09.026
+    doi: 10.1016/j.cam.2010.09.026
+    catalogue_check: 'opened: Crossref record'
+    role: exact Riemann solver for slot-type mixed flow
+  license_note: no data file is stored here; see each source's licence
+provenance:
+  generated_by: definition only; no reference data
+  generator: python -c "from suites.analytical.transitions import suite; suite.gen_literature_refs()"
+  reproducible: false
+  date: '2026-12-22'

@@ -1,0 +1,37 @@
+# Generated from the case registry by `python -m suites.analytical.lid.suite --gen-refs`. Edit the registry, not this file.
+benchmark: breuil-rain-gardens-dataset
+title: 'Breuil rain gardens, Paris: two lined cells, June 2024 to June 2025'
+suite: analytical/lid
+domain: LID
+type: observed
+status: planned
+engine_runs: none
+planned:
+  dataset_doi: 10.5281/zenodo.17207332
+  licence: CC BY 4.0
+  data: not downloaded; no file from the dataset is stored in this repository
+  needs: download under the stated licence, a record of the version used, and the site's design
+    values
+measured: Drainage flow, soil water content and gravel storage level through events, and event
+  volumes.
+metric: 'Observed fit, reported and not gated: Nash-Sutcliffe efficiency and volume error
+  per event and over the record, with the split between calibration and validation stated.'
+proposed_tolerances:
+  gate: report
+  basis: a monitoring dataset supports validation, not verification; no limit is proposed
+    before a first comparison.
+attribution:
+  sources:
+  - key: berthier2025data
+    citation: 'Berthier, Chin and Doizelet (2025). [Dataset: Breuil rain gardens, Paris].
+      Zenodo. doi:10.5281/zenodo.17207332'
+    doi: 10.5281/zenodo.17207332
+    licence: CC BY 4.0
+    catalogue_check: 'opened: DataCite record'
+    role: the dataset
+  license_note: no data file is stored here; see each source's licence
+provenance:
+  generated_by: definition only; no reference data
+  generator: python -m suites.analytical.lid.suite --gen-refs
+  reproducible: false
+  date: '2026-12-22'

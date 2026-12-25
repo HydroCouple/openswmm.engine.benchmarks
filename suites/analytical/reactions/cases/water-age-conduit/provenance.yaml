@@ -1,0 +1,83 @@
+# Generated from the case registry by `python -m suites.analytical.reactions.suite --gen-refs`. Edit the registry, not this file.
+benchmark: water-age-conduit
+title: 'Water age along a conduit at constant velocity: plug flow against mixed tanks in series'
+suite: analytical/reactions
+domain: water age
+type: analytic
+status: reference
+engine_runs: first run 2026-12-22 (openswmm.engine 6.0.0-alpha.4, the build of 2026-12-21);
+  see ENGINE_RUN_REPORT.md in the suite folder
+solver_columns:
+- LEGACY
+- EULERIAN_ARD
+- LAGRANGIAN
+parameters:
+  length_m: 1000.0
+  velocity_m_per_s: 0.5
+  travel_time_s: 2000.0
+  initial_age_h: 0.0
+  inflow_ages_h: 0, 1
+  tank_counts: 4, 20
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time
+    x_m: distance from the inlet
+    age_plug_h: age, plug flow, fresh inflow
+    age_4_tanks_h: age, 4 mixed tanks in series, fresh inflow
+    age_20_tanks_h: age, 20 mixed tanks in series, fresh inflow
+    age_plug_aged_inflow_h: age, plug flow, inflow age 1 h
+    age_4_tanks_aged_inflow_h: age, 4 mixed tanks, inflow age 1 h
+formulas:
+- name: Plug flow
+  expression: 'x >  u t:   a = a_init + t
+
+    x <= u t:   a = a_in + x / u
+
+    steady:     a = a_in + x / u'
+  origin: derived here by following parcels (da/dt = 1 along dx/dt = u). It equals a_in +
+    min(t, x / u) only when the water initially in the conduit has the age of the inflow.
+- name: Node j of N mixed tanks in series, s = N t / tau, tau = L / u
+  expression: 'da_j/dt = 1 - (N / tau) (a_j - a_{j-1}),   a_0 = a_in,   a_j(0) = a_init
+
+    a_j(t) = (tau / N) sum_{i=1..j} P(i, s) + a_in P(j, s) + a_init (1 - P(j, s))
+
+    P(i, s) = 1 - exp(-s) sum_{m<i} s^m / m!
+
+    steady:  a_j = a_in + j tau / N'
+  origin: derived here from the cascade of tank age balances (see `water-age-tank`); the tests
+    integrate the cascade numerically and compare. The tanks-in-series representation is that
+    of Rossman and Huber (2016); the age result is not taken from it.
+measured: Age at the four nodes at the tabulated times, and the steady profile.
+metric: Maximum absolute error of the age at each node against the column for the solver's
+  representation, at times away from the arrival of the initial water (|x - u t| above two
+  cell or conduit lengths) for the plug-flow column; error of the steady profile for every
+  solver.
+proposed_tolerances:
+  age_abs_h: 0.02
+  steady_abs_h: 0.02
+  basis: a first proposal with no engine evidence. 0.02 h is 72 s against a travel time of
+    2000 s; it allows one routing step of up to a minute.
+attribution:
+  sources:
+  - key: danckwerts1953
+    citation: Danckwerts, P.V. (1953). Continuous flow systems. Chem. Eng. Sci. 2(1):1-13.
+      doi:10.1016/0009-2509(53)80001-1
+    doi: 10.1016/0009-2509(53)80001-1
+    catalogue_check: 'opened: Crossref record'
+    role: residence-time and age distributions in steady flow systems; background, the paper
+      was not read
+  - key: rossmanhuber2016rm3
+    citation: Rossman, L.A. and Huber, W.C. (2016). Storm Water Management Model Reference
+      Manual Volume III - Water Quality. EPA/600/R-16/093, U.S. EPA. https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    url: https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    catalogue_check: 'opened: EPA NEPIS text copy (chapter 5 read)'
+    role: 'SWMM''s mixing equations: the reactor balance and conduits as completely mixed
+      reactors in series'
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.reactions.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

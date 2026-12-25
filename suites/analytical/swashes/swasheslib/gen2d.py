@@ -30,12 +30,12 @@ def _hms(seconds: float) -> str:
 
 
 def _step(seconds: float) -> str:
-    """Timestep token: H:MM:SS for whole seconds, else plain seconds (the
-    refactored engine's parse_time_seconds accepts a bare number; H:MM:SS
-    cannot carry the sub-second report steps the Thacker cases need)."""
+    """Timestep token as a clock time, H:MM:SS or H:MM:SS.fff. A bare number is
+    read as decimal hours for REPORT_STEP, so the 0.25 s of the Thacker bowls
+    must not be written as "0.25" (corrected 2026-12-24)."""
     if abs(seconds - round(seconds)) < 1e-9:
         return _hms(seconds)
-    return f"{seconds:g}"
+    return f"{int(seconds // 3600)}:{int(seconds % 3600 // 60):02d}:{seconds % 60:06.3f}"
 
 
 def strip_ny(case: CaseSpec) -> int:
@@ -218,6 +218,12 @@ def build_inp(case: CaseSpec, solver: SolverSpec, h5_name: str) -> str:
         "WET_STEP": _step(case.report_step),
         "DRY_STEP": _step(case.report_step),
         "ROUTING_STEP": f"{routing_step:g}",
+        # Unsteady cases are graded at instants, so routing steps must end on
+        # the report times. With the default variable step the first is half a
+        # step, and every 2D frame is then a blend of the fields half a step
+        # either side (thacker-planar-1d, period 2 s, step 1 s: l1 56 % reported
+        # for 17 % computed). The 2D solver's own substeps are unaffected.
+        **({} if case.steady else {"VARIABLE_STEP": "0"}),
     }.items():
         L.append(f"{k:<20s} {v}")
     L.append("")

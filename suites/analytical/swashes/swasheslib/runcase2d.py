@@ -17,14 +17,20 @@ MASS_GATE_PCT = 0.5
 STEADY_GATE = 0.02
 
 
+def strip_y(width: float, n: int = 400) -> np.ndarray:
+    """Midpoints for a transverse mean. Points that include both walls give the
+    walls full weight: 41 of them put the mean bed of the Thacker bowl 6.7 mm
+    too high, against a mean depth of about 2 cm (corrected 2026-12-24)."""
+    return (np.arange(n) + 0.5) * width / n
+
+
 def extract_for_case(case: CaseSpec, h5) -> dict:
     """Case-aware 2D extraction: strip-mean bed for z2d cases, centerline
     arc-length binning + tangential flux for planform (bend) cases. Shared
     by run_cell_2d and the gen-2d-ref reference workflow."""
     if case.z2d is not None:
         def bed_fn(xm, _c=case):
-            ys = np.linspace(0.0, _c.W2d, 41)
-            X, Y = np.meshgrid(xm, ys)
+            X, Y = np.meshgrid(xm, strip_y(_c.W2d))
             return _c.z2d(X, Y).mean(axis=0)
     else:
         bed_fn = case.z            # bend cases: z is s-parameterized

@@ -1,0 +1,119 @@
+# Generated from the case registry by `python -m suites.analytical.groundwater.suite --gen-refs`. Edit the registry, not this file.
+benchmark: sorbing-front-retarded
+title: Advancing front of a linearly sorbing solute in uniform groundwater flow (retarded
+  front behind a flux inlet)
+suite: analytical/groundwater
+domain: 2D groundwater
+type: analytic
+status: reference
+engine_runs: first run 2026-12-22 (openswmm.engine 6.0.0-alpha.4, the build of 2026-12-21);
+  see ENGINE_RUN_REPORT.md in the suite folder
+parameters:
+  seepage_velocity_m_per_s: 1.0e-05
+  dispersivity_m: 1.0
+  dispersion_m2_per_s: 1.0e-05
+  porosity: 0.3
+  bulk_density_kg_per_m3: 1855.0
+  retardation_factors: 1, 2, 5
+  kd_l_per_kg: 0, 0.161725, 0.6469
+  hydraulic_conductivity_m_per_s: 0.002
+  head_gradient: 0.0015
+  saturated_thickness_m: 20.0
+  length_m: 120.0
+  sample_spacing_m: 2.5
+dataset:
+  file: reference.csv
+  columns:
+    t_days: time since the inlet concentration was applied
+    x_m: distance from the inlet
+    c_over_c0_r1: 'fixed-concentration inlet: dissolved concentration over C0, no sorption
+      (R = 1)'
+    c_over_c0_r2: fixed-concentration inlet, R = 2
+    c_over_c0_r5: fixed-concentration inlet, R = 5
+    c_flux_inlet_over_c0_r1: 'flux inlet (graded on the engine): dissolved concentration over
+      C0, R = 1'
+    c_flux_inlet_over_c0_r2: flux inlet, R = 2
+    c_flux_inlet_over_c0_r5: flux inlet, R = 5
+formulas:
+- name: Retardation factor
+  expression: R = 1 + Kd rho_bulk / theta
+  origin: 'derived here from the engine''s relation C = M / (V_water + Kd rho_bulk V_bulk)
+    (design note `docs/design/groundwater-transport.md`): with V_water = theta V_bulk the
+    mass in a bulk volume is M = (theta + Kd rho_bulk) V_bulk C = R theta V_bulk C, so storage
+    is R theta dC/dt while only the dissolved part is carried and dispersed. It is the usual
+    retardation factor of linear equilibrium sorption.'
+- name: Concentration
+  expression: "R dC/dt + v dC/dx = D d2C/dx2,   C(0, t) = C0,   C(x, 0) = 0\nC / C0 = 1/2\
+    \ erfc((R x - v t) / (2 sqrt(D R t)))\n       + 1/2 exp(v x / D) erfc((R x + v t) / (2\
+    \ sqrt(D R t)))"
+  origin: the solution of Ogata and Banks (1961) with velocity and dispersion coefficient
+    divided by R; the division was derived here, and the tests check the expression against
+    the retarded equation. Evaluated with the `ogata-banks` reference of the transport suite,
+    so R = 1 is that case's formula.
+- name: Concentration behind a flux inlet (graded on the engine)
+  expression: "R dC/dt + v dC/dx = D d2C/dx2,   v C - D dC/dx = v C0 at x = 0,   C(x, 0) =\
+    \ 0\na = (R x - v t) / (2 sqrt(D R t)),   b = (R x + v t) / (2 sqrt(D R t)),   P = v^2\
+    \ t / (D R)\nC / C0 = 1/2 erfc(a) + sqrt(P / pi) exp(-a^2)\n       - 1/2 (1 + v x / D\
+    \ + P) exp(v x / D) erfc(b)"
+  origin: the standard solution for a third-type inlet, usually attributed to Lindstrom et
+    al. (1967); the paper was not read and the expression was not taken from it. The tests
+    check it against the equation, the inlet condition and the mass v C0 t that enters.
+- name: Retardation as a change of clock
+  expression: C_R(x, t) = C_1(x, t / R)
+  origin: 'derived here: dividing the equation by R leaves the conservative equation in the
+    time t / R, for either inlet. A scheme that is first order in space keeps this property,
+    so it tests sorption apart from numerical dispersion.'
+- name: Mass in the strip, per unit area
+  expression: R theta integral of C dx = theta integral 0..t of (v C - D dC/dx) at x = 0
+  origin: 'derived here: dissolved plus sorbed mass equals what crossed the inlet by advection
+    and dispersion. The tests check it by quadrature.'
+measured: Dissolved concentration along the strip at 20, 40 and 60 days for each retardation
+  factor; the position of C / C0 = 0.5; dissolved plus sorbed mass in the strip.
+metric: 'Against the flux-inlet columns: root-mean-square and maximum error of C / C0 at each
+  time; the ratio of the front positions for R = 1 and for R = 2 or 5 (reference R, to within
+  the dispersion term); the mass in the strip against the inlet flux; and the largest difference
+  between the profile for R at time t and the profile for R = 1 at t / R.'
+proposed_tolerances:
+  c_over_c0_rms: 0.02
+  c_over_c0_max: 0.05
+  front_position_frac: 0.03
+  mass_balance_frac: 0.001
+  retardation_scaling_max: 0.001
+  basis: 'first proposals. The concentration limits are those proposed for `ogata-banks`,
+    and the mass limit is a conservation check; neither was changed when the reference was
+    changed to the flux inlet on 2026-12-22. The limit on the retardation clock was added
+    then: the property is exact for the equation, and the first run measured 3e-6. With first-order
+    upwind transport the engine fails the concentration and front limits at 1.25 to 5 m cells
+    through numerical dispersion; those cells are marked expected failures while the retardation
+    clock and the mass hold.'
+attribution:
+  sources:
+  - key: ogata1961
+    citation: Ogata, A. and Banks, R.B. (1961). A solution of the differential equation of
+      longitudinal dispersion in porous media. Professional Paper 411-A, U.S. Geological Survey.
+      doi:10.3133/pp411A
+    doi: 10.3133/pp411A
+    catalogue_check: 'opened: Crossref record'
+    role: the conservative solution
+  - key: lindstrom1967
+    citation: Lindstrom, F.T., Haque, R., Freed, V.H. and Boersma, L. (1967). The movement
+      of some herbicides in soils. Linear diffusion and convection of chemicals in soils.
+      Environ. Sci. Technol. 1(7):561-565. doi:10.1021/es60007a001
+    doi: 10.1021/es60007a001
+    catalogue_check: 'opened: Crossref record'
+    role: usually cited for the flux-inlet solution; record confirmed by DOI, paper not read
+  - key: wexler1992
+    citation: Wexler, E.J. (1992). Analytical solutions for one-, two-, and three-dimensional
+      solute transport in ground-water systems with uniform flow. Techniques of Water-Resources
+      Investigations (TWRI) Book 3, Chap. B7, U.S. Geological Survey. doi:10.3133/twri03B7
+    doi: 10.3133/twri03B7
+    catalogue_check: 'opened: Crossref record; contents from a snippet'
+    role: analytical solutions for solute transport in ground water with uniform flow; background,
+      contents known from a snippet
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.groundwater.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

@@ -1,6 +1,6 @@
 # Open-channel ↔ pressurized transition suite
 
-Engine SHA `29cbc361` · refactored `/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine/build/darwin-parity/bin/Release/openswmm` · legacy `/Users/calebbuahin/Documents/Projects/cbuahin_github/openswmm.engine/build/darwin-parity/bin/Release/openswmm-legacy` · single-threaded, OPENSWMM_2D_BACKEND=cpu · swept 2026-08-22T11:55:03
+Engine SHA `51fb5872` · refactored `build/darwin/bin/Release/openswmm` · legacy `build/darwin/bin/Release/openswmm-legacy` · single-threaded, OPENSWMM_2D_BACKEND=cpu · swept 2026-12-24T18:27:03
 
 Three purpose-built cases stress the open-channel ↔ pressurized transition: a filling bore with an analytic front speed, a surcharge/relief cycle with an analytic peak-hold HGL, and a permanently pressurized inverted siphon with an energy-balance HGL. Five solver columns run the identical generated decks (only FLOW_ROUTING and per-solver keys differ). Grading is analytic; expected-fails are documented characteristics, never hidden (see Findings).
 
@@ -8,11 +8,11 @@ Three purpose-built cases stress the open-channel ↔ pressurized transition: a 
 
 | case | FV (no LTS) | FV + LTS | DW (EXTRAN) | DW (SLOT) | Legacy DW (EXTRAN) |
 |---|---|---|---|---|---|
-| rapid-fill | ✅ 0.023 | ✅ 0.023 | ✅ 0.012 | ✅ 0.034 | ✅ 0.012 |
-| surcharge-cycle | ❌ 0.123 | ❌ 0.101 | ⚠️ 0.001 | ⚠️ 10.840 | ⚠️ 0.001 |
-| inverted-siphon | ⚠️ 29.475 | ⚠️ 21.479 | ✅ 0.000 | ✅ 0.000 | ✅ 0.000 |
+| rapid-fill | ✅ 0.008 | ✅ 0.008 | ✅ 0.012 | ✅ 0.112 | ✅ 0.012 |
+| surcharge-cycle | ✅ 0.017 | ✅ 0.017 | ⚠️ 0.001 | ⚠️ 0.001 | ⚠️ 0.001 |
+| inverted-siphon | ✅ 0.031 | ✅ 0.031 | ✅ 0.000 | ✅ 0.000 | ✅ 0.000 |
 
-Cell = verdict + key metric (rapid-fill: relative front-speed error; surcharge-cycle: hold-mean head error, m; inverted-siphon: steady head error, m).
+Cell = verdict + key metric (rapid-fill: relative front-speed error against a reference that is itself about 4 % low, so it bounds the solvers and does not rank them; front speed is graded on rapid-fill-deep; surcharge-cycle: hold-mean head error, m; inverted-siphon: steady head error, m).
 
 ![continuity](figures/continuity.png)
 
@@ -20,7 +20,7 @@ Cell = verdict + key metric (rapid-fill: relative front-speed error; surcharge-c
 
 ## rapid-fill — Rapid filling bore, horizontal pipe (analytic front trajectory)
 
-Ambient column at rest (outfall stage = initial depth); step inflow 2.0 m3/s pressurizes the pipe end-to-end in ~220 s (analytic bore speed 2.97 m/s after formation).
+Ambient column at rest (outfall stage = initial depth); step inflow 2.0 m3/s pressurizes the pipe end-to-end in ~220 s. Reference speed 2.97 m/s is the single-front mass balance, an approximation here (independent Saint-Venant solution: 3.08 m/s; front-speed differences under about 4 % are within the reference's own error). The 10 % speed limit here is a bound, not a ranking: front speed is graded on rapid-fill-deep, whose reference is exact (owner, 2026-12-22).
 
 Chain: 1 pipe(s), 25 conduits, L = 500 m; outfall FIXED 0.2 m; routing step 0.5 s; report 5 s.
 
@@ -36,11 +36,11 @@ Chain: 1 pipe(s), 25 conduits, L = 500 m; outfall FIXED 0.2 m; routing step 0.5 
 
 | solver | verdict | front_speed | front_speed_err | head_drop | head_drop_err | continuity % | wall s |
 |---|---|---|---|---|---|---|---|
-| FV (no LTS) | PASS | 3.038 | 0.023 | 1.559 | 0.088 | 0.0 | — |
-| FV + LTS | PASS | 3.038 | 0.023 | 1.559 | 0.088 | 0.0 | — |
-| DW (EXTRAN) | PASS | 2.934 | 0.012 | 1.646 | 0.001 | -0.697 | — |
-| DW (SLOT) | PASS | 2.869 | 0.034 | 1.646 | 0.001 | -1.155 | — |
-| Legacy DW (EXTRAN) | PASS | 2.934 | 0.012 | 1.646 | 0.001 | -0.697 | — |
+| FV (no LTS) | PASS | 2.992 | 0.008 | 1.634 | 0.013 | -0.0 | 0.44 |
+| FV + LTS | PASS | 2.992 | 0.008 | 1.634 | 0.013 | -0.0 | 0.24 |
+| DW (EXTRAN) | PASS | 2.934 | 0.012 | 1.646 | 0.001 | -0.245 | 0.11 |
+| DW (SLOT) | PASS | 2.636 | 0.112 | 1.646 | 0.001 | -0.401 | 0.48 |
+| Legacy DW (EXTRAN) | PASS | 2.934 | 0.012 | 1.646 | 0.001 | -0.245 | 0.14 |
 
 ## surcharge-cycle — Surcharge onset and relief, sloped chain (peak-hold HGL analytic)
 
@@ -58,15 +58,13 @@ Chain: 3 pipe(s), 120 conduits, L = 600 m; outfall FIXED 1 m; routing step 1 s; 
 
 | solver | verdict | head_hold_err | head_hold_range | links_surcharged | relief_ok | continuity % | wall s |
 |---|---|---|---|---|---|---|---|
-| FV (no LTS) | FAIL | 0.123 | 1.131 | 120 | True | -0.0 | — |
-| | ↳ hold-mean head off by 0.123 m (tol 0.1) | | | | | | 
-| FV + LTS | FAIL | 0.101 | 1.125 | 120 | True | -0.001 | — |
-| | ↳ hold-mean head off by 0.101 m (tol 0.1) | | | | | | 
-| DW (EXTRAN) | XFAIL | 0.001 | 0.000 | 120 | True | -6.093 | — |
+| FV (no LTS) | PASS | 0.017 | 0.000 | 120 | True | -0.0 | 46.56 |
+| FV + LTS | PASS | 0.017 | 0.000 | 120 | True | -0.0 | 42.99 |
+| DW (EXTRAN) | XFAIL | 0.001 | 0.000 | 120 | True | -6.094 | 3.99 |
 | | ↳ routing continuity -6.09% (gate 2.0%) | | | | | | 
-| DW (SLOT) | XFAIL | 10.840 | 20.000 | 120 | False | -33310.754 | — |
-| | ↳ hold-mean head off by 10.840 m (tol 0.1); heads still above crown at end — no relief; routing continuity -33310.75% (gate 2.0%) | | | | | | 
-| Legacy DW (EXTRAN) | XFAIL | 0.001 | 0.000 | 120 | True | -6.094 | — |
+| DW (SLOT) | XFAIL | 0.001 | 0.000 | 120 | True | -5.538 | 9.32 |
+| | ↳ routing continuity -5.54% (gate 2.0%) | | | | | | 
+| Legacy DW (EXTRAN) | XFAIL | 0.001 | 0.000 | 120 | True | -6.094 | 2.67 |
 | | ↳ routing continuity -6.09% (gate 2.0%) | | | | | | 
 
 ## inverted-siphon — Inverted siphon, steady pressurized HGL (energy-balance analytic)
@@ -81,13 +79,29 @@ Chain: 5 pipe(s), 24 conduits, L = 460 m; outfall FIXED 8.6 m; routing step 1 s;
 
 | solver | verdict | head_steady_err | barrel_full | continuity % | wall s |
 |---|---|---|---|---|---|
-| FV (no LTS) | XFAIL | 29.475 | True | -0.0 | — |
-| | ↳ steady head off by 29.475 m (tol 0.05) | | | | 
-| FV + LTS | XFAIL | 21.479 | True | -0.185 | — |
-| | ↳ steady head off by 21.479 m (tol 0.05) | | | | 
-| DW (EXTRAN) | PASS | 0.000 | True | -0.071 | — |
-| DW (SLOT) | PASS | 0.000 | True | -0.307 | — |
-| Legacy DW (EXTRAN) | PASS | 0.000 | True | -0.071 | — |
+| FV (no LTS) | PASS | 0.031 | True | 0.0 | 7.86 |
+| FV + LTS | PASS | 0.031 | True | 0.0 | 7.53 |
+| DW (EXTRAN) | PASS | 0.000 | True | -0.071 | 0.28 |
+| DW (SLOT) | PASS | 0.000 | True | -0.087 | 1.05 |
+| Legacy DW (EXTRAN) | PASS | 0.000 | True | -0.071 | 0.16 |
+
+## Update, 2026-12-24: four cells per conduit
+
+The FV columns now run at the engine's default `FV_MIN_CELLS 4` (1 before). On
+engine `51fb5872`, one cell against four, FV and FV + LTS alike:
+
+| quantity | reference | 1 cell | 4 cells |
+|---|---|---|---|
+| rapid-fill, front reaches 250 m (s) | 121 (independent solution) | 135 | 125 |
+| rapid-fill, head drop error (m) | 0 | 0.082 | 0.013 |
+| surcharge-cycle, hold-mean head error (m) | 0 | 0.025 | 0.017 |
+| inverted-siphon, steady head error (m; limit 0.05) | 0 | 0.071 | 0.031 |
+
+The siphon cells passed and moved from expected-fail to graded. Findings 2, 3
+and 5 below describe the August engine at one cell and no longer hold as
+written: `dw-slot` closes to -5.5 % on surcharge-cycle, and the siphon runs
+steadily with FV. The tier probes of finding 4 were made at one cell and have
+not been repeated at four; the column still pins `FV_LTS_MAX_TIERS 4`.
 
 ## Findings (first calibration sweep, 2026-08-12)
 

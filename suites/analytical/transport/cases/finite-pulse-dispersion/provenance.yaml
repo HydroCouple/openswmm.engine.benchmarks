@@ -1,0 +1,65 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: finite-pulse-dispersion
+title: Finite-duration inlet pulse with dispersion, with and without decay
+suite: analytical/transport
+domain: pollutant transport, Eulerian
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  velocity_m_per_s: 0.5
+  dispersion_m2_per_s: 5.0
+  pulse_duration_s: 600.0
+  decay_per_s: 0.0005
+  length_m: 2000.0
+  sample_spacing_m: 50.0
+dataset:
+  file: reference.csv
+  columns:
+    t_s: time
+    x_m: distance from the inlet
+    c_over_c0: conservative
+    c_over_c0_decay: with first-order decay
+formulas:
+- name: Continuous injection with first-order decay
+  expression: "A(x, t) = 1/2 exp((v - u) x / (2 D)) erfc((x - u t) / (2 sqrt(D t)))\n    \
+    \    + 1/2 exp((v + u) x / (2 D)) erfc((x + u t) / (2 sqrt(D t)))\nu = sqrt(v^2 + 4 lambda\
+    \ D)"
+  origin: the standard extension of the Ogata-Banks solution to first-order decay. The compendium
+    usually cited for it (van Genuchten and Alves 1982) is unconfirmed in the catalogue, so
+    the tests check the expression against the equation.
+- name: Pulse
+  expression: C / C0 = A(x, t) - A(x, t - t_p)   for t > t_p
+  origin: superposition, derived here. Runkel (1996) gives an exact solution for a load of
+    finite duration; its boundary treatment was not read and may differ from the fixed concentration
+    used here.
+measured: Concentration along the channel at 1200 and 2400 s.
+metric: Root-mean-square and maximum error of C / C0; peak value, peak position and the mass
+  in the channel.
+proposed_tolerances:
+  c_over_c0_rms: 0.02
+  peak_frac: 0.05
+  peak_position_m: 25.0
+  basis: a first proposal with no engine evidence.
+attribution:
+  sources:
+  - key: runkel1996
+    citation: 'Runkel, R.L. (1996). Solution of the advection-dispersion equation: continuous
+      load of finite duration. J. Environ. Eng. 122(9):830-832. doi:10.1061/(ASCE)0733-9372(1996)122:9(830)'
+    doi: 10.1061/(ASCE)0733-9372(1996)122:9(830)
+    catalogue_check: 'opened: Crossref record'
+    role: exact solution for a load of finite duration
+  - key: ogata1961
+    citation: Ogata, A. and Banks, R.B. (1961). A solution of the differential equation of
+      longitudinal dispersion in porous media. Professional Paper 411-A, U.S. Geological Survey.
+      doi:10.3133/pp411A
+    doi: 10.3133/pp411A
+    catalogue_check: 'opened: Crossref record'
+    role: the continuous-injection solution it is built from
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

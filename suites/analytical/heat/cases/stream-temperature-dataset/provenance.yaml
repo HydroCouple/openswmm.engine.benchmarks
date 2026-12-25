@@ -1,0 +1,66 @@
+# Generated from the case registry by `python -m suites.analytical.heat.suite --gen-refs`. Edit the registry, not this file.
+benchmark: stream-temperature-dataset
+title: Stream or channel temperature against an open monitoring dataset (none selected yet)
+suite: analytical/heat
+domain: heat transport
+type: observed
+status: planned
+engine_runs: none
+solver_columns:
+- LEGACY
+- EULERIAN_ARD
+- LAGRANGIAN
+planned:
+  dataset: none selected yet; two candidates are named in the problem statement (the Fehraltorf
+    Urban Water Observatory dataset and U.S. Geological Survey stream-temperature releases)
+  dataset_doi: 'none: no dataset has been selected'
+  licence: not applicable until a dataset is selected
+  data: none; no file from any dataset is stored in this repository
+  needs: an open dataset with water temperature at two or more stations, flow, air temperature,
+    humidity, wind and shortwave radiation, under a licence that allows redistribution of
+    derived comparisons
+measured: 'Water temperature at the monitored stations through the record: daily mean, daily
+  range and timing of the daily maximum.'
+metric: 'Observed fit, reported and not gated: root-mean-square error and bias of temperature,
+  and the error of the daily range and of the time of the daily maximum, with the split between
+  calibration and validation stated.'
+proposed_tolerances:
+  gate: report
+  basis: a monitoring dataset supports validation, not verification; no limit is proposed
+    before a dataset is chosen and a first comparison made.
+attribution:
+  sources:
+  - key: blumensaat2026
+    citation: Blumensaat, Bloem, Ebi, Disch, Förster, Maurer, Rodriguez and Rieckermann (2026).
+      The UWO dataset - long-term observations from a full-scale field laboratory to better
+      understand urban hydrology at small spatio-temporal scales. Earth Syst. Sci. Data 18(7):5187-5208.
+      doi:10.5194/essd-18-5187-2026
+    doi: 10.5194/essd-18-5187-2026
+    catalogue_check: 'opened: web page and Crossref record'
+    role: 'candidate dataset 1: its description; not yet selected, no data read'
+  - key: blumensaat2026data
+    citation: '[The UWO dataset of Blumensaat et al. (2026), main record]. Eawag ERIC. doi:10.25678/000C5K'
+    doi: 10.25678/000C5K
+    licence: Sensor data CC0; swisstopo geodata free with attribution
+    catalogue_check: 'opened: web page'
+    role: 'candidate dataset 1: the data record; not downloaded'
+  - key: martin2018
+    citation: Martin, J.L., McCutcheon, S.C. and Schottman, R.W. (2018). Hydrodynamics and
+      Transport for Water Quality Modeling. CRC Press. doi:10.1201/9780203751510
+    doi: 10.1201/9780203751510
+    catalogue_check: 'opened: Crossref record'
+    role: the engine manual's source for the surface heat-exchange formulation the comparison
+      would exercise; not a data source
+  - key: bencala1983
+    citation: 'Bencala, K.E. and Walters, R.A. (1983). Simulation of solute transport in a
+      mountain pool-and-riffle stream: A transient storage model. Water Resour. Res. 19(3):718-724.
+      doi:10.1029/wr019i003p00718'
+    doi: 10.1029/wr019i003p00718
+    catalogue_check: 'opened: Crossref record'
+    role: lineage of the bed zone the comparison would exercise; not a data source
+  license_note: no data file is stored here; see each source's licence
+provenance:
+  generated_by: definition only; no reference data
+  generator: python -m suites.analytical.heat.suite --gen-refs
+  reproducible: false
+  date: '2026-12-22'

@@ -1,0 +1,61 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: solid-body-rotation-paths
+title: 'Particle paths in solid-body rotation: exact circle, and the drift of Euler and Runge-Kutta
+  steps'
+suite: analytical/transport
+domain: pollutant transport, Lagrangian particles
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  period_s: 3600.0
+  start_radius_m: 50.0
+dataset:
+  file: reference.csv
+  columns:
+    steps_per_revolution: time steps in one period
+    dt_s: time step
+    radius_ratio_euler: final over initial radius, Euler
+    radius_ratio_midpoint: final over initial radius, midpoint (RK2)
+    radius_ratio_rk4: final over initial radius, classical RK4
+    phase_error_euler_rad: angle turned minus 2 pi, Euler
+    phase_error_midpoint_rad: angle turned minus 2 pi, midpoint
+    phase_error_rk4_rad: angle turned minus 2 pi, RK4
+formulas:
+- name: Exact path
+  expression: 'x = xc + cos(omega t) (x0 - xc) - sin(omega t) (y0 - yc)
+
+    y = yc + sin(omega t) (x0 - xc) + cos(omega t) (y0 - yc)'
+  origin: solution of dx/dt = -omega (y - yc), dy/dt = omega (x - xc).
+- name: Radius change per step, h = omega dt
+  expression: 'Euler:     sqrt(1 + h^2)
+
+    midpoint:  sqrt(1 + h^4 / 4)
+
+    RK4:       sqrt(1 - h^6 / 72 + h^8 / 576)'
+  origin: derived here from the amplification factor of each scheme for dz/dt = i omega z;
+    the tests integrate the path numerically and compare.
+measured: Distance from the axis and angle after one revolution.
+metric: Radius ratio and phase error against the row for the integrator and step count in
+  use.
+proposed_tolerances:
+  radius_ratio_abs: 0.001
+  phase_rad: 0.001
+  basis: the closed forms are exact for an exact velocity field; the limit allows for interpolation
+    on a fine mesh and is a first proposal.
+attribution:
+  sources:
+  - key: lange2017
+    citation: Lange, M. and van Sebille, E. (2017). Parcels v0.9. Geosci. Model Dev. 10(11):4175-4186.
+      doi:10.5194/gmd-10-4175-2017
+    doi: 10.5194/gmd-10-4175-2017
+    catalogue_check: 'opened: Crossref record; test description from a snippet'
+    role: radial rotation as an analytic test of particle advection (test description from
+      a snippet)
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

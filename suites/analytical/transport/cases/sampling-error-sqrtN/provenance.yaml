@@ -1,0 +1,58 @@
+# Generated from the case registry by `python -m suites.analytical.transport.suite --gen-refs`. Edit the registry, not this file.
+benchmark: sampling-error-sqrtN
+title: Sampling error of a particle-count concentration falls as 1 / sqrt(N)
+suite: analytical/transport
+domain: pollutant transport, Lagrangian particles
+type: analytic
+status: reference
+engine_runs: none
+parameters:
+  particle_numbers: 100 to 1 000 000
+  shares: 0.01, 0.05, 0.2
+dataset:
+  file: reference.csv
+  columns:
+    particles: N
+    rel_error_p0.01: relative error, 1 % of the mass in the cell
+    rel_error_p0.05: relative error, 5 %
+    rel_error_p0.2: relative error, 20 %
+formulas:
+- name: Relative standard error of a cell count
+  expression: sqrt((1 - p) / (N p)),   p = share of the mass in the cell
+  origin: derived here from the binomial distribution. That sampling error falls as one over
+    the square root of the sample size is general; the statement of it for particle models
+    that the catalogue found is from a snippet only.
+- name: Particles needed
+  expression: N = (1 - p) / (p e^2)   for relative error e
+  origin: the same expression solved for N.
+measured: Standard deviation over seeds of a cell's concentration, divided by its expected
+  value, at each particle number.
+metric: Slope of log error against log N (reference -0.5), and the ratio of the measured to
+  the tabulated error.
+proposed_tolerances:
+  slope_abs: 0.05
+  error_ratio: 0.7 to 1.4 with 20 seeds
+  basis: 'statistical: the standard deviation estimated from 20 samples has a relative uncertainty
+    of about 16 %.'
+attribution:
+  sources:
+  - key: yang2019
+    citation: Yang, F., Liang, D., Wu, X. and Xiao, Y. (2019). On the application of the depth-averaged
+      random walk method to solute transport simulations. J. Hydroinformatics 22(1):33-45.
+      doi:10.2166/hydro.2019.015
+    doi: 10.2166/hydro.2019.015
+    catalogue_check: 'opened: repository page'
+    role: parametric study of particle number in a depth-averaged random-walk model
+  - key: nordam2023
+    citation: Nordam, T., Kristiansen, R., Nepstad, R., van Sebille, E. and Booth, A.M. (2023).
+      Geosci. Model Dev. 16(18):5339-5363. doi:10.5194/gmd-16-5339-2023
+    doi: 10.5194/gmd-16-5339-2023
+    catalogue_check: 'opened: journal page'
+    role: Eulerian and Lagrangian solutions compared, with their error behaviour
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.transport.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'

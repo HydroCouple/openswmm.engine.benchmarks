@@ -1,0 +1,93 @@
+# Generated from the case registry by `python -m suites.analytical.reactions.suite --gen-refs`. Edit the registry, not this file.
+benchmark: chain-plug-flow
+title: 'First-order reaction chain A -> B -> C in a conduit: plug flow against mixed tanks
+  in series'
+suite: analytical/reactions
+domain: multi-species reactions
+type: analytic
+status: reference
+engine_runs: first run 2026-12-22 (openswmm.engine 6.0.0-alpha.4, the build of 2026-12-21);
+  see ENGINE_RUN_REPORT.md in the suite folder
+solver_columns:
+- LEGACY
+- EULERIAN_ARD
+- LAGRANGIAN
+parameters:
+  length_m: 1000.0
+  velocity_m_per_s: 0.5
+  travel_time_s: 2000.0
+  k1_tau_values: 0.5, 1, 2, 5
+  k2_over_k1_values: 0.2, 1, 5
+  tank_counts: 1, 5, 20
+dataset:
+  file: reference.csv
+  columns:
+    k1_tau: first rate times travel time
+    k2_tau: second rate times travel time
+    a_plug: A, plug flow
+    b_plug: B, plug flow
+    c_plug: C, plug flow
+    a_1_tank: A, one mixed tank
+    b_1_tank: B, one mixed tank
+    c_1_tank: C, one mixed tank
+    a_5_tanks: A, 5 tanks in series
+    b_5_tanks: B, 5 tanks in series
+    c_5_tanks: C, 5 tanks in series
+    a_20_tanks: A, 20 tanks in series
+    b_20_tanks: B, 20 tanks in series
+    c_20_tanks: C, 20 tanks in series
+formulas:
+- name: Plug flow (travel time tau)
+  expression: 'A = A0 exp(-k1 tau)
+
+    B = A0 k1 (exp(-k1 tau) - exp(-k2 tau)) / (k2 - k1)      (k1 = k2 = k:  B = A0 k tau exp(-k
+    tau))
+
+    C = A0 - A - B'
+  origin: the solution of a linear decay chain, usually credited to Bateman (1910); record
+    not confirmed. Derived here by integrating dA/dt = -k1 A, dB/dt = k1 A - k2 B, dC/dt =
+    k2 B over the travel time, which is what a parcel in steady plug flow experiences.
+- name: N completely mixed tanks in series, a = k1 tau / N, b = k2 tau / N
+  expression: 'A_N = A0 (1 + a)^-N
+
+    B_N = A0 a ((1 + a)^-N - (1 + b)^-N) / (b - a)      (a = b:  B_N = A0 N a (1 + a)^-(N
+    + 1))
+
+    C_N = A0 - A_N - B_N'
+  origin: derived here from the steady balance of each tank, 0 = (c_in - c) N / tau + reaction,
+    by induction over the tanks. N = 1 is one completely mixed tank. The reactor balance is
+    that of Rossman and Huber (2016); the chain result is not taken from it.
+- name: Peak of the intermediate in plug flow
+  expression: 'tau* = ln(k2 / k1) / (k2 - k1)      (k1 = k2 = k:  tau* = 1 / k)'
+  origin: derived here from dB/dt = 0.
+measured: Steady outlet concentrations of A, B and C.
+metric: Absolute error of each species as a fraction of the inlet concentration of A, against
+  the columns that match the solver's representation; the other columns show the formulation
+  difference. A + B + C against the inlet concentration.
+proposed_tolerances:
+  c_frac_of_inlet: 0.01
+  c_frac_of_inlet_eulerian: 0.02
+  mass_sum_frac: 1.0e-06
+  basis: a first proposal with no engine evidence. The Eulerian limit is wider because numerical
+    diffusion moves its outlet from the plug-flow values towards the tank values; the mass
+    sum is a conservation requirement.
+attribution:
+  sources:
+  - key: rossmanhuber2016rm3
+    citation: Rossman, L.A. and Huber, W.C. (2016). Storm Water Management Model Reference
+      Manual Volume III - Water Quality. EPA/600/R-16/093, U.S. EPA. https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    url: https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100P2NY.TXT
+    catalogue_check: 'opened: EPA NEPIS text copy (chapter 5 read)'
+    role: 'SWMM''s mixing equations: the reactor balance and conduits as completely mixed
+      reactors in series'
+  - key: chapra1997
+    citation: Chapra (1997). Surface Water-Quality Modeling. McGraw-Hill.
+    catalogue_check: 'opened: Crossref, review record only'
+    role: textbook treatment of plug-flow and mixed-flow reactors; background
+  license_note: reference values are computed in this repository; no source code or data were
+    copied
+provenance:
+  generated_by: closed-form expressions in the suite's references module
+  generator: python -m suites.analytical.reactions.suite --gen-refs
+  reproducible: true
+  date: '2026-12-22'
