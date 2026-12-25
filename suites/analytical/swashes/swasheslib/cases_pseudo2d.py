@@ -112,7 +112,7 @@ def _puddle(h_fn, z_of, zL, L):
 # split-Riemann loss.
 # ============================================================================
 # FV RESOLVED 2026-08-13 — the width-step single-flux fix (engine:
-# mesh.face_geom + faceSide; plans/FV_WIDTH_STEP_SINGLE_FLUX_PLAN.md).
+# mesh.face_geom + faceSide).
 # Root cause was NOT resolution and NOT junction loss: each side of a width
 # step was reconstructed in its OWN section, so the step's wall exerted no
 # force. Giving the face ONE shared section makes the pair a single well-posed

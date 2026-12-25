@@ -5,8 +5,7 @@ Stress cases that probe solver robustness rather than accuracy: surcharge
 cycling, dry-bed starts, ponding, extreme timestep ratios, long continuous
 runs. Graded on convergence, timestep collapse, and crash/timeout behavior.
 
-Migration source and status: see README.md in this directory and
-plans/BENCHMARK_PLATFORM_PLAN_2026-08-22.md (Migration inventory).
+Migration source and status: see README.md in this directory.
 """
 from __future__ import annotations
 

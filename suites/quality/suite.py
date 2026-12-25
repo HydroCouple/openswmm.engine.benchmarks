@@ -5,8 +5,7 @@ Water quality: buildup/washoff, treatment expressions, co-pollutants, street
 sweeping, and LID-with-pollutants. Exercises the pollutant comparison coverage
 added to harness/compare.py (Appendix A gap 2) and the LID Performance parser.
 
-Migration source and status: see README.md in this directory and
-plans/BENCHMARK_PLATFORM_PLAN_2026-08-22.md (Migration inventory).
+Migration source and status: see README.md in this directory.
 """
 from __future__ import annotations
 

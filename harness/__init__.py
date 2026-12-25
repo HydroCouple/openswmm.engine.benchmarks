@@ -12,8 +12,6 @@ Modules:
   anonymize  best-effort model anonymization for contributed models
   report     job summaries; delegates site rendering to harness.site
   site       static dashboard (scoreboard, per-run pages, tag facets)
-
-See plans/BENCHMARK_PLATFORM_PLAN_2026-08-22.md.
 """
 
 def use_utf8_stdio() -> None:

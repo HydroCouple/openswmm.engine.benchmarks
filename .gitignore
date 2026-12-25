@@ -1,3 +1,6 @@
+# Plans stay local.
+plans/
+
 # Generated results are NEVER committed — see the plan's
 # "Reporting, artifacts & publishing" section. They live in CI artifacts and
 # the Pages deployment instead.

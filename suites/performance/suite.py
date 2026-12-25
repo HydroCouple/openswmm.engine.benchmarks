@@ -5,8 +5,7 @@ Wall-clock measurement across synthetic scale models (grid_10k..500k,
 *_heavy) and representative real networks. Produces timing series for the
 github-action-benchmark trend dashboard; correctness is not graded here.
 
-Migration source and status: see README.md in this directory and
-plans/BENCHMARK_PLATFORM_PLAN_2026-08-22.md (Migration inventory).
+Migration source and status: see README.md in this directory.
 """
 from __future__ import annotations
 

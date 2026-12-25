@@ -6,7 +6,7 @@ so scraping it is the ONLY way to grade an arbitrary registered engine. The
 openswmm Python binding offers a structured, parse-free path
 (``openswmm.engine.get_report_snapshot``) with richer data, but it works for
 openswmm alone and requires in-process execution — it is an enrichment, never
-the critical path (see plans/BENCHMARK_PLATFORM_PLAN_2026-08-22.md, Appendix A).
+the critical path.
 
 Merges the two near-duplicate scrapers previously in
 ``epaswmm5_qa/core/runner.py`` and ``suites/epa_qa/harness/qalib.py``, and adds

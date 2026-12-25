@@ -23,11 +23,7 @@ dimensions that matter to practitioners.
 > dashboard, and the engine-repo switchover are still to come.
 >
 > **No engine has been run through the harness yet** — everything verifiable
-> without one is verified, and the rest is not. See
-> [the agent handoff](plans/AGENT_HANDOFF_2026-08-22.md) for exactly what is
-> and is not proven, and
-> [the platform plan](plans/BENCHMARK_PLATFORM_PLAN_2026-08-22.md) for the
-> design and implementation order.
+> without one is verified, and the rest is not.
 
 ## What gets measured
 
@@ -107,7 +103,6 @@ corpus/           the model library: <collection>/<case>/{model.inp,metadata.yam
 data/             shared forcing files (rainfall, timeseries)
 legacy/           pre-migration source material (XPSWMM projects, summaries)
 site/             dashboard templates (generated output is never committed)
-plans/            design documents
 ```
 
 ## Adding an engine

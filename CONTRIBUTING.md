@@ -123,7 +123,5 @@ coordinates, absolute file paths — and flag findings for you to confirm.
 
 ## Code contributions
 
-Harness changes follow the same PR flow. Please read
-[the platform plan](plans/BENCHMARK_PLATFORM_PLAN_2026-08-22.md) first — it
-records the architecture and the reasoning behind it, including which
-decisions are deliberate.
+Harness changes follow the same PR flow. Please read the manual's architecture
+page (`docs/manual/concepts/architecture.rst`) first.

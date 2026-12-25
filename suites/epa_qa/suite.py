@@ -5,8 +5,7 @@ Legacy-vs-refactored parity on the 21 EPA QA models (Rossman 2006
 methodology), with the SWMM4 .dat comparison points as an external reference
 and the refactored engine's numerical options swept as a config matrix.
 
-Migration source and status: see README.md in this directory and
-plans/BENCHMARK_PLATFORM_PLAN_2026-08-22.md (Migration inventory).
+Migration source and status: see README.md in this directory.
 """
 from __future__ import annotations
 

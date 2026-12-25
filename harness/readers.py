@@ -6,8 +6,7 @@
 (requires h5py; imported lazily).
 
 Promoted from epaswmm5_qa/core/readers.py, extended here with subcatchment,
-system, and pollutant series accessors plus the output-dialect adapter
-(see plans/BENCHMARK_PLATFORM_PLAN_2026-08-22.md, Appendix A gaps 1–3).
+system, and pollutant series accessors plus the output-dialect adapter.
 
 Self-contained — depends only on the Python stdlib + numpy, NOT on the
 (fragile, churn-prone) openswmm.engine binding. Both the legacy EPA SWMM 5.3

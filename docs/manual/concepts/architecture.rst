@@ -42,7 +42,7 @@ Repository layout
    * - ``results/``, ``badges/``, ``site/build/``
      - Generated output. Git-ignored; CI keeps it as workflow artifacts and
        in the Pages deployment.
-   * - ``plans/``, ``docs/``
+   * - ``docs/``
      - Design documents and working notes. This manual is ``docs/manual/``.
 
 How a sweep flows
