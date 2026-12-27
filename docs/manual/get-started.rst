@@ -47,6 +47,7 @@ List the suites the runner discovers:
    parity
    performance
    quality
+   rd52_2d
    stability
    uk_2d
    uk_river

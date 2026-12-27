@@ -123,6 +123,9 @@ Other suites
    * - ``bridge_flume``
      - ``--tier``, ``--only``, ``--exe``, ``--output-dir``, ``--max-wall``,
        ``--jobs``.
+   * - ``rd52_2d``
+     - ``--tier``, ``--only``, ``--data-dir``, ``--exe``, ``--output-dir``,
+       ``--max-wall``, ``--jobs``. Downloads about 1 MB on first use.
    * - ``coupling``
      - ``--native-bin``, ``--library``, ``--output-dir``, ``--skip-unsteady``,
        ``--max-wall``.

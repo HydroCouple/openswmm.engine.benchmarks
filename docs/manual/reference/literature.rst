@@ -8,7 +8,7 @@ Literature and the cases
 
 Which published solution, benchmark report or open dataset each suite and
 case rests on. The bibliography is :download:`literature.bib`
-(114 entries); the key in square brackets after each reference is
+(117 entries); the key in square brackets after each reference is
 its BibTeX key.
 
 Every reference here was taken from literature catalogues compiled on
@@ -256,6 +256,18 @@ Open-channel to pressurized transitions
    * - Parr et al. (2010). A Model Study of Bridge Hydraulics, Edition 2 [``parr2010``]
      - K-TRAN: KU-03-4R, `link <https://rosap.ntl.bts.gov/view/dot/18231>`__
      - ``bridge_flume``: nine measured runs
+     - existing suite
+   * - Carrier et al. (2003). Tsunami run-up and draw-down on a plane beach [``carrier2003``]
+     - `doi:10.1017/S0022112002002653 <https://doi.org/10.1017/S0022112002002653>`__
+     - ``rd52_2d``: ``run-up``
+     - existing suite
+   * - Biscarini et al. (2016). On the Simulation of Floods in a Narrow Bending Valley: The Malpasset Dam Break Case Study [``biscarini2016``]
+     - `doi:10.3390/w8110545 <https://doi.org/10.3390/w8110545>`__
+     - ``rd52_2d``: ``malpasset``, measured levels and arrival times
+     - existing suite
+   * - Valiani et al. (2002). Case Study: Malpasset Dam-Break Simulation using a Two-Dimensional Finite Volume Method [``valiani2002``]
+     - `doi:10.1061/(ASCE)0733-9429(2002)128:5(460) <https://doi.org/10.1061/(ASCE)0733-9429(2002)128:5(460)>`__
+     - ``rd52_2d``: ``malpasset``
      - existing suite
 
 Open datasets:
@@ -732,7 +744,7 @@ Verification practice
      - no case yet
    * - Brunner et al. (2018). HEC-RAS Verification and Validation Tests [``brunner2018``]
      - RD-52, `link <https://www.hec.usace.army.mil/software/hec-ras/documentation/RD-52_HEC-RAS%20Verification%20and%20Validation.pdf>`__
-     - ``bridge_flume``: geometry and measurements of section 4.3.9
+     - ``bridge_flume``: geometry and measurements of section 4.3.9; ``rd52_2d``: set-up of sections 4.2.7 and 4.4.1
      - existing suite
    * - Roache (2002). Code Verification by the Method of Manufactured Solutions [``roache2002``]
      - `doi:10.1115/1.1436090 <https://doi.org/10.1115/1.1436090>`__

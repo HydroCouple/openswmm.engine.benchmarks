@@ -82,6 +82,10 @@ verdicts and reference classes used below.
      - University of Kansas bridge flume, nine measured runs
      - Engine with 2D HDF5 output
      - ``results/bridge_flume/``
+   * - ``rd52_2d``
+     - Long-wave run-up and the Malpasset dam break (data fetched)
+     - Engine with 2D HDF5 output
+     - ``results/rd52_2d/``
    * - ``uk_2d``
      - UK Environment Agency 2D benchmark scenarios
      - Engine with 2D HDF5 output
@@ -347,6 +351,14 @@ measurements.
    with nothing adjusted. The same flume without the bridge is graded for the
    1D solvers against a standard-step backwater profile; the dynamic wave is
    an expected failure there. See :repo:`suites/bridge_flume/README.md`.
+
+``rd52_2d``
+   Two 2D cases of the HEC-RAS verification report. Run-up of a long wave on
+   a frictionless slope (Carrier et al. 2003) is graded against the published
+   solution. The Malpasset dam break of 1959 is run on the TELEMAC example
+   mesh and compared with surveyed levels and a physical model, reported and
+   not graded. Both need data that are downloaded on first use and never
+   stored here. See :repo:`suites/rd52_2d/README.md`.
 
 ``uk_2d``
    The UK Environment Agency 2D benchmark: ten historical scenarios kept

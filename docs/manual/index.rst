@@ -45,7 +45,7 @@ What it measures
      - ``analytical/*`` and ``quality/reactions`` suites
    * - Agreement with measurements
      - How does the model compare with laboratory or field observations?
-     - ``bridge_flume``, ``coupling``, ``uk_2d`` and ``uk_river`` suites (reported, not used
+     - ``bridge_flume``, ``coupling``, ``rd52_2d``, ``uk_2d`` and ``uk_river`` suites (reported, not used
        to claim validation)
 
 Only the cases graded against an exact or manufactured solution support an

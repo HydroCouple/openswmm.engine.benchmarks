@@ -616,6 +616,14 @@ _add("parr2010", "techreport", ["Parr", "Milburn", "Malone", "Bender"], "2010",
      number="K-TRAN: KU-03-4R", url="https://rosap.ntl.bts.gov/view/dot/18231",
      licence="unverified", check="opened: ROSA P record, not the PDF",
      note="Published August 2010. No DOI. The measurements used here are those printed in RD-52.")
+_art("carrier2003", ["Carrier", "Wu", "Yeh"], "2003", "Tsunami run-up and draw-down on a plane beach",
+     "J. Fluid Mech.", "475:79-99", "10.1017/S0022112002002653")
+_art("biscarini2016", ["Biscarini", "Di Francesco", "Ridolfi", "Manciola"], "2016",
+     "On the Simulation of Floods in a Narrow Bending Valley: The Malpasset Dam Break Case Study",
+     "Water", "8(11):545", "10.3390/w8110545")
+_art("valiani2002", ["Valiani", "Caleffi", "Zanni"], "2002",
+     "Case Study: Malpasset Dam-Break Simulation using a Two-Dimensional Finite Volume Method",
+     "J. Hydraul. Eng.", "128(5):460-472", "10.1061/(ASCE)0733-9429(2002)128:5(460)")
 _art("roache2002", ["Roache"], "2002",
      "Code Verification by the Method of Manufactured Solutions",
      "J. Fluids Eng.", "124(1):4-10", "10.1115/1.1436090")
