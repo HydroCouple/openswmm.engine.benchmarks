@@ -42,6 +42,7 @@ List the suites the runner discovers:
 
    $ python run_regression.py --list
    coupling
+   bridge_flume
    epa_qa
    parity
    performance

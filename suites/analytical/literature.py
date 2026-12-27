@@ -608,7 +608,14 @@ _add("brunner2018", "techreport", ["Brunner", "Sanchez", "Molls", "Parr"], "2018
      number="RD-52",
      url="https://www.hec.usace.army.mil/software/hec-ras/documentation/"
          "RD-52_HEC-RAS%20Verification%20and%20Validation.pdf",
-     check="opened: PDF", note="April 2018. 154 pp. No DOI.")
+     check="opened: PDF", note="April 2018. 154 pp. No DOI. The bridge flume data were read "
+                               "from the September 2020 edition.")
+_add("parr2010", "techreport", ["Parr", "Milburn", "Malone", "Bender"], "2010",
+     title="A Model Study of Bridge Hydraulics, Edition 2",
+     institution="Kansas Department of Transportation, Bureau of Materials and Research",
+     number="K-TRAN: KU-03-4R", url="https://rosap.ntl.bts.gov/view/dot/18231",
+     licence="unverified", check="opened: ROSA P record, not the PDF",
+     note="Published August 2010. No DOI. The measurements used here are those printed in RD-52.")
 _art("roache2002", ["Roache"], "2002",
      "Code Verification by the Method of Manufactured Solutions",
      "J. Fluids Eng.", "124(1):4-10", "10.1115/1.1436090")

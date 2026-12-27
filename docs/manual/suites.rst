@@ -78,6 +78,10 @@ verdicts and reference classes used below.
      - Rubinato et al. (2017) 1D-2D exchange
      - Native engine test binaries
      - ``results/coupling/``
+   * - ``bridge_flume``
+     - University of Kansas bridge flume, nine measured runs
+     - Engine with 2D HDF5 output
+     - ``results/bridge_flume/``
    * - ``uk_2d``
      - UK Environment Agency 2D benchmark scenarios
      - Engine with 2D HDF5 output
@@ -336,6 +340,13 @@ measurements.
    (``test_engine_2d_exchange_rubinato_*``) from ``--native-bin`` and loads
    the engine library given by ``--library``. See
    :repo:`suites/coupling/README.md`.
+
+``bridge_flume``
+   Flow through a bridge opening (Parr et al. 2010, as printed in RD-52):
+   nine measured water-surface profiles against the 2D shallow-water solver,
+   with nothing adjusted. The same flume without the bridge is graded for the
+   1D solvers against a standard-step backwater profile; the dynamic wave is
+   an expected failure there. See :repo:`suites/bridge_flume/README.md`.
 
 ``uk_2d``
    The UK Environment Agency 2D benchmark: ten historical scenarios kept

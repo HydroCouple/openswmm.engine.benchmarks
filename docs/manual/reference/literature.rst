@@ -8,7 +8,7 @@ Literature and the cases
 
 Which published solution, benchmark report or open dataset each suite and
 case rests on. The bibliography is :download:`literature.bib`
-(113 entries); the key in square brackets after each reference is
+(114 entries); the key in square brackets after each reference is
 its BibTeX key.
 
 Every reference here was taken from literature catalogues compiled on
@@ -253,6 +253,10 @@ Open-channel to pressurized transitions
      - `doi:10.1038/s41597-020-0384-z <https://doi.org/10.1038/s41597-020-0384-z>`__
      - Hydraulics, wash-off and sediment transport in a street section
      - no case yet
+   * - Parr et al. (2010). A Model Study of Bridge Hydraulics, Edition 2 [``parr2010``]
+     - K-TRAN: KU-03-4R, `link <https://rosap.ntl.bts.gov/view/dot/18231>`__
+     - ``bridge_flume``: nine measured runs
+     - existing suite
 
 Open datasets:
 
@@ -728,8 +732,8 @@ Verification practice
      - no case yet
    * - Brunner et al. (2018). HEC-RAS Verification and Validation Tests [``brunner2018``]
      - RD-52, `link <https://www.hec.usace.army.mil/software/hec-ras/documentation/RD-52_HEC-RAS%20Verification%20and%20Validation.pdf>`__
-     - HEC-RAS verification and validation tests
-     - no case yet
+     - ``bridge_flume``: geometry and measurements of section 4.3.9
+     - existing suite
    * - Roache (2002). Code Verification by the Method of Manufactured Solutions [``roache2002``]
      - `doi:10.1115/1.1436090 <https://doi.org/10.1115/1.1436090>`__
      - Method of manufactured solutions

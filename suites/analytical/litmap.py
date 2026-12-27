@@ -45,7 +45,8 @@ DOMAINS = [
       "tijsseling2007", "ghidaoui2005", "rossman2017rm2"]),
     ("2D surface flow and 1D-2D exchange", (),
      ["neelz2013", "neelz2010", "rubinato2017", "alcrudo1993", "sanudo2024",
-      "sanudo2024data", "li2022", "li2022data", "naves2020", "naves2020data"]),
+      "sanudo2024data", "li2022", "li2022data", "naves2020", "naves2020data",
+      "parr2010"]),
     ("Hydrology", ("hydrology",),
      ["woolhiser1967", "morris1980", "henderson1964", "digiammarco1996",
       "greenampt1911", "meinlarson1973", "horton1933", "horton1941",
@@ -100,6 +101,8 @@ EXISTING: dict[str, tuple] = {
          "models, run in the parity sweep); the ``epa_qa`` suite is a scaffold",
          S_CORPUS),),
     "neelz2013": (("``uk_2d``; ``corpus/uk-ea-2d`` (7 cases)", S_SUITE),),
+    "parr2010": (("``bridge_flume``: nine measured runs", S_SUITE),),
+    "brunner2018": (("``bridge_flume``: geometry and measurements of section 4.3.9", S_SUITE),),
     "rubinato2017": (("``coupling``; ``corpus/rubinato-2017``", S_SUITE),),
     "greenampt1911": (
         ("``analytical/manufactured``: ``grnampt-saturated-trajectory``", S_SUITE),),
@@ -156,7 +159,6 @@ PURPOSE = {
     "chu2005": "Ponding and infiltration into layered soils under unsteady rain",
     "stovin2024data": "Green roof test bed rainfall and runoff, 2007",
     "wang2008": "Task-committee procedure for verifying and validating free-surface models",
-    "brunner2018": "HEC-RAS verification and validation tests",
     "roache2002": "Method of manufactured solutions",
 }
 

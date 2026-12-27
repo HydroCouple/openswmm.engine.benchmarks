@@ -120,6 +120,9 @@ Other suites
      - ``--exe``, ``--output-dir``.
    * - ``quality/reactions``
      - ``--exe``.
+   * - ``bridge_flume``
+     - ``--tier``, ``--only``, ``--exe``, ``--output-dir``, ``--max-wall``,
+       ``--jobs``.
    * - ``coupling``
      - ``--native-bin``, ``--library``, ``--output-dir``, ``--skip-unsteady``,
        ``--max-wall``.
