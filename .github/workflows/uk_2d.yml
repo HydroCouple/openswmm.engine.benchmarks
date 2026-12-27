@@ -53,7 +53,8 @@ jobs:
         run: python -m suites.uk_2d.analytical --output-dir results/uk_2d/analytical
       - name: Weekly evidence sweep with explicit partial coverage
         if: github.event_name == 'schedule'
-        run: python run_regression.py --suite uk_2d --tier nightly --max-wall 600 --output-dir results/uk_2d/weekly
+        # 6A took 8 and 6B 16 minutes on 2026-12-21; a slow runner can double that.
+        run: python run_regression.py --suite uk_2d --tier nightly --max-wall 3600 --output-dir results/uk_2d/weekly
       - name: Full coverage qualification
         if: inputs.tier == 'weekly'
         run: python run_regression.py --suite uk_2d --tier weekly --require-complete --max-wall 3600 --output-dir results/uk_2d/weekly

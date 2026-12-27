@@ -87,8 +87,8 @@ Runtime budget
 ==============
 
 Every sweeping workflow passes ``--max-wall``: 300 s in Validate, Nightly,
-Engine push and the UK 2D pilot; 600 s for the UK river runs and the
-scheduled UK 2D sweep; 3600 s for the manual UK 2D weekly qualification. A
+Engine push and the UK 2D pilot; 600 s for the UK river runs;
+3600 s for the scheduled UK 2D sweep and the manual weekly qualification. A
 case measured to cost more is skipped there with a warning, and cases with a
 ``ci_runtime`` trim run on a shorter simulated period. See
 :ref:`runtime-gate`. Each Nightly sweep job is limited to 330 minutes; one
