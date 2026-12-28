@@ -6,6 +6,7 @@ tags:
 - dynamic_wave
 - evaporation
 - expected_high_continuity
+- expected_not_converging
 - flooding
 - hydraulics
 - outlet

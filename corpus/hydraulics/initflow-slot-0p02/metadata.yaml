@@ -1,0 +1,23 @@
+id: initflow-slot-0p02
+title: Ten 1 m pipes fully surcharged, SLOT surcharge method, conduit InitFlow 0.02 m3/s
+model: model.inp
+tags:
+- circular_xsect
+- dynamic_wave
+- hydraulics
+- regression
+- surcharge
+- synthetic
+units: SI
+size_class: XS
+runtime_class: fast
+tiers:
+- nightly
+reference:
+  class: self_consistency
+notes: >-
+  Ten flat 300 m x 1 m circular pipes, fully surcharged by a fixed 2.0 m tailwater,
+  0.02 m3/s inflow at J1 for 6 h, conduit InitFlow 0.02 m3/s. The expectation is agreement
+  between the 0 and 0.02 m3/s runs (self-consistency), not a closed-form answer.
+  Measured at engine 7578da65 the routing continuity error is 0.002 % (-60.741 % before engine commit e686a129).
+routing: DYNWAVE

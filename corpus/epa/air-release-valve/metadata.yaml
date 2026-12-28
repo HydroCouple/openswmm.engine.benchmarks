@@ -7,6 +7,7 @@ tags:
 - dwf
 - dynamic_wave
 - expected_high_continuity
+- expected_not_converging
 - flooding
 - flow_instability
 - force_main

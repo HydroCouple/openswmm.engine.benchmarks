@@ -1,0 +1,28 @@
+id: still-tpa-2p0
+title: Still water, TPA surcharge method, 2.0 m head in 1 m pipes
+model: model.inp
+tags:
+- analytical
+- circular_xsect
+- dynamic_wave
+- hydraulics
+- regression
+- surcharge
+- synthetic
+units: SI
+size_class: XS
+runtime_class: fast
+tiers:
+- nightly
+reference:
+  class: self_consistency
+notes: >-
+  Exact solution: a closed system at rest stays at rest. Every link flow is zero,
+  every node head stays at 2.0 m and the stored volume is unchanged, so the routing
+  continuity error is zero. The solver-health check (1 % ceiling) stands in for the
+  stored-volume test. Measured routing continuity error -0.0981 %, under the 1 % ceiling, so no solver-health expected failure. The stored volume still jumps by 24.5 ft3 at t=0, which this gate cannot see.
+routing: DYNWAVE
+expected_failures:
+- engine: swmm-5.3.0
+  report_error: 'invalid keyword TPA'
+  reason: "SWMM 5.3.0 (legacy engine) has no TPA surcharge method and rejects the deck at [OPTIONS] line 8 (ERROR 205: invalid keyword TPA). The v6 engine runs it; this is an expected input rejection, not a parity defect."

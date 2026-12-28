@@ -29,7 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 from harness import (compare, corpus, engines, readers, rptparse, runner,  # noqa: E402
-                     runtime, scoring)
+                     runtime, scoring, solver_health)
 
 SUITE = "parity"
 SUITE_DIR = Path(__file__).resolve().parent
@@ -582,6 +582,18 @@ def run(argv: list[str] | None = None) -> dict | None:
     return envelope
 
 
+_HEALTH_PINS: dict = {}
+
+
+def _health_pins(eid):
+    """This platform's solver-health pins for one engine; None on a platform with no pins
+    by design (macOS). A missing file on a pinned platform raises."""
+    key = (solver_health.current_platform(), eid)
+    if key not in _HEALTH_PINS:
+        _HEALTH_PINS[key] = solver_health.require_pins(*key)
+    return _HEALTH_PINS[key]
+
+
 def _expected_rejection(case, eid, info):
     """Match a documented input rejection, never a timeout or launch failure."""
     if (not info or not info.get("launched") or info.get("produced_output")
@@ -722,7 +734,7 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
                               f"continuity_fail_pct of {limit} %")
                 if limit_gates:
                     verdict = "FAIL"
-            scoring.save_cell(scores, envelope, {
+            cell = {
                 "case": case.id, "solver": eid,
                 "reference_class": case.reference_class,
                 "verdict": verdict,
@@ -748,6 +760,8 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
                 # (see the tag's definition in harness/schemas/tags.yaml).
                 "expected_high_continuity":
                     "expected_high_continuity" in case.tags,
+                "expected_not_converging":
+                    "expected_not_converging" in case.tags,
                 # The trim rides on the cell: a shortened run's numbers must
                 # never be published as if they came from the full period.
                 "trimmed": bool(info.get("trim_note")),
@@ -756,7 +770,9 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
                                               info.get("trim_note"),
                                               info.get("localized_note"),
                                               info.get("stderr", ""))
-                                  if x)[:280]})
+                                  if x)[:280]}
+            solver_health.apply(cell, case, _health_pins(eid))
+            scoring.save_cell(scores, envelope, cell)
 
         for pair in reg.active_comparisons():
             # A pair compares two engines and nothing observed, whatever the
@@ -809,7 +825,7 @@ def _sweep_case(case, resolved, reg, scores, envelope, timeout,
             xfail = next(
                 (x for x in (case.meta.get("expected_failures") or [])
                  if x.get("engine") in (pair.b, pair.a, "*")
-                 and not x.get("report_error")), None)
+                 and not x.get("report_error") and not x.get("check")), None)
             if xfail:
                 verdict = "XPASS" if verdict == "PASS" else "XFAIL"
 

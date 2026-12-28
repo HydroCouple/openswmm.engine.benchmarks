@@ -149,6 +149,14 @@ properties:
             failure: an ERROR line of the engine's report, or the harness's own
             "DIVERGED: ..." line for a run whose report shows non-finite
             continuity.
+        check:
+          enum: [solver_health]
+          description: >-
+            Scopes the entry to one check instead of the engine-to-engine
+            parity pair. `solver_health` marks a known defect of the per-case
+            solver-health gate (harness/solver_health.py): the case is
+            expected to be over the ceilings and grades XFAIL, XPASS when the
+            defect is gone. Such an entry never touches the parity cells.
 
   data_files:
     type: array

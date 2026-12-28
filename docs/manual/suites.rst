@@ -129,7 +129,12 @@ The ``stability`` suite is a scaffold. Convergence is graded from the parity
 sweep: each run cell carries the report's ``% of Steps Not Converging``
 (``pct_not_converging``), average iterations per step and minimum time step,
 and a crash or timeout makes the run cell ``ERROR``. The ``stability`` badge
-counts a run as stable at or below 1.0 % of steps not converging.
+counts a run as stable at or below 1.0 % of steps not converging, leaving
+out cases tagged ``expected_not_converging`` (models that never converge
+under the Picard iteration, by the evidence of their committed reports) and
+counting them on the badge. The same figure also grades each dynamic-wave run
+cell per case against a ceiling or a per-platform pin; see
+:ref:`grading-solver-health`.
 
 Verification
 ============

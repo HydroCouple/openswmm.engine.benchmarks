@@ -49,6 +49,13 @@ class FakeCase:
         return rtol, atol
 
 
+@pytest.fixture(autouse=True)
+def _no_health_pins(monkeypatch):
+    """These tests run made-up engine ids, which have no solver-health pin file; on a
+    pinned platform (Linux, Windows) the sweep would refuse to run without one."""
+    monkeypatch.setattr(suite, "_health_pins", lambda eid: None)
+
+
 @pytest.fixture
 def case(tmp_path):
     d = tmp_path / "corpus" / "coll" / "c1"
