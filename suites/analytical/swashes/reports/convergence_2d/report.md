@@ -494,6 +494,23 @@ Results are in `reports/convergence_2d_4eb5ff84/` (same layout; `extract.npz` no
   0.077 m (were 0.32, 0.21, 0.15, 0.098 m).
 - **Dam breaks.** Order-2 errors moved by a few percent at most; orders remain below 1 as expected at a discontinuity.
 
+**Correction 2026-12-28: the order-2 comparison with 57ca5975 mixes two engine changes** (raised in the PR #18 review). Between 57ca5975 and 4eb5ff84 the engine's
+order-2 default time scheme also changed, from SSP-RK2 to HANCOCK (d6fd7262), and the study decks named no time scheme. So every order-2 difference from 57ca5975
+quoted above (Thacker, Sampson, dam breaks, emerged bump) is the sum of the second shoreline fix and the new time scheme, and this rerun does not separate them. The
+fdef8d32 results in the body of this report and the 57ca5975 results are SSP-RK2 (those engines have no `ORDER2_TIME_SCHEME` key); the 4eb5ff84 results are HANCOCK.
+Order 1 is not affected.
+
+- Size of the time-scheme part on the planar case: the maintainer measured RK2 errors 1 to 7 % larger than HANCOCK on a current engine build
+  (HydroCouple/openswmm.engine#388, which now tracks the Thacker order-2 result). Measured here on 4eb5ff84 (`findings/time_scheme/results.csv`): L1 depth error at
+  t = 4 s, order 2, RK2 against HANCOCK, +7.1 % (nx = 40), +4.1 % (nx = 80), +1.3 % (nx = 160). On the planar case the error fell from 57ca5975 to 4eb5ff84 by 28 %, 21 %
+  and 13 % at nx = 40, 80, 160 (`errors.csv` of the two reruns), so the time scheme is the smaller part there; at nx = 320 the fall is 3 %, which is within the
+  size of the time-scheme effect on the coarser levels, and RK2 was not run at nx = 320 on 4eb5ff84. The other cases were not run under RK2 on 4eb5ff84 either, so
+  their split is not known.
+- The order-2 decks now name the scheme: `convergence2d.SCHEMES["o2"]` writes `ORDER2_TIME_SCHEME HANCOCK`, as HydroCouple/openswmm.engine.benchmarks#24 does for
+  the UK cases. With the key written, the three planar levels above reproduce the stored 4eb5ff84 errors to every printed digit (same file), so
+  `reports/convergence_2d_4eb5ff84/` was not regenerated. Decks generated from now on do not reproduce the fdef8d32 or 57ca5975 order-2 results, and those
+  engines do not know the key. The order-2 decks kept under `findings/` are the decks as run on those engines and were left unchanged.
+
 **Suite cells.** The two Thacker `2d-explicit` cells grade BASELINE-PASS on 4eb5ff84 against the pins taken on fdef8d32 (profile difference 1.9e-9 m at most), so
 the pins were not changed. Analytic L1(h): 30.1 % radial, 29.3 % planar, as before.
 
