@@ -1,0 +1,210 @@
+
+  OPENSWMM ENGINE - VERSION 6.0.0-alpha.4
+  ------------------------------------------------------------
+
+  WARNING 04: minimum elevation drop used for Conduit CD1
+  2D solver: cpu (explicit marcher); MOMENTUM_EQUATION FULL_SWE; LTS_TIERS 4; 12800 cells (0 quads)
+  
+  ****************
+  Analysis Options
+  ****************
+  Flow Units ............... CMS
+  Process Models:
+    Rainfall/Runoff ........ NO
+    RDII ................... NO
+    Snowmelt ............... NO
+    Groundwater ............ NO
+    Flow Routing ........... YES
+    Ponding Allowed ........ NO
+    Water Quality .......... NO
+  Flow Routing Method ...... DYNWAVE
+  Surcharge Method ......... EXTRAN
+  Starting Date ............ 01/01/2026 00:00:00
+  Ending Date .............. 01/01/2026 00:00:07
+  Antecedent Dry Days ...... 0.0
+  Report Time Step ......... 00:00:00
+  Routing Time Step ........ 0.25 sec
+  Variable Time Step ....... YES
+  Maximum Trials ........... 8
+  Number of Threads ........ 1
+  Head Tolerance ........... 0.001524 m
+  
+  
+  **************************        Volume        Volume
+  Flow Routing Continuity        hectare-m      10^6 ltr
+  **************************     ---------     ---------
+  Dry Weather Inflow .......         0.000         0.000
+  Wet Weather Inflow .......         0.000         0.000
+  Groundwater Inflow .......         0.000         0.000
+  RDII Inflow ..............         0.000         0.000
+  External Inflow ..........         0.000         0.000
+  External Outflow .........         0.000         0.000
+  Flooding Loss ............         0.000         0.000
+  Evaporation Loss .........         0.000         0.000
+  Exfiltration Loss ........         0.000         0.000
+  Initial Stored Volume ....         0.000         0.000
+  Final Stored Volume ......         0.000         0.000
+  Continuity Error (%) .....         0.000
+  
+  
+  **************************        Volume        Volume
+  2D Surface Routing Continuity  cubic meters      10^6 ltr
+  **************************     ---------     ---------
+  Initial Stored Volume ....         0.157         0.000
+  Rainfall Inflow ..........         0.000         0.000
+  1D -> 2D Spill Inflow ....         0.000         0.000
+  Outfall Inflow ...........         0.000         0.000
+  Boundary Inflow ..........         0.000         0.000
+  2D -> 1D Drain Outflow ...         0.000         0.000
+  Outfall Withdrawal .......         0.000         0.000
+  Boundary Outflow .........         0.000         0.000
+  Evaporation Loss .........         0.000         0.000
+  Infiltration Loss ........         0.000         0.000
+  Final Stored Volume ......         0.157         0.000
+  Continuity Error (%) .....         0.000
+  
+  
+  *************************
+  2D Solver Statistics
+  *************************
+  Internal Steps ...........          1305
+  Face-Kernel Evals ........       5967618
+  Avg Internal Step (s) ....        0.0054
+  Last Internal Step (s) ...        0.0060
+  Active Cells min/mean/max     16.7 / 31.0 / 33.6  (%)
+  LTS Tier 0 Occupancy (%) .          62.2
+  LTS Tier 1 Occupancy (%) .          13.2
+  LTS Tier 2 Occupancy (%) .          18.3
+  LTS Tier 3 Occupancy (%) .           6.3
+  
+  
+  
+  
+  ***************************
+  Time-Step Critical Elements
+  ***************************
+  None
+  
+  
+  ********************************
+  Highest Flow Instability Indexes
+  ********************************
+  All links are stable.
+  
+  
+  *********************************
+  Most Frequent Nonconverging Nodes
+  *********************************
+  Convergence obtained at all time steps.
+  
+  
+  *************************
+  Routing Time Step Summary
+  *************************
+  Minimum Time Step           :     0.25 sec
+  Average Time Step           :     0.25 sec
+  Maximum Time Step           :     0.25 sec
+  % of Time in Steady State   :     0.00
+  Average Iterations per Step :     2.00
+  % of Steps Not Converging   :     0.00
+  Time Step Frequencies       :
+      0.250 -  0.250 sec      :   100.00 %
+      0.250 -  0.250 sec      :     0.00 %
+      0.250 -  0.250 sec      :     0.00 %
+      0.250 -  0.250 sec      :     0.00 %
+      0.250 -  0.250 sec      :     0.00 %
+  
+  
+  
+  
+  
+  
+  ******************
+  Node Depth Summary
+  ******************
+
+  ---------------------------------------------------------------------------------
+                                 Average  Maximum  Maximum  Time of Max    Reported
+                                   Depth    Depth      HGL   Occurrence   Max Depth
+  Node                 Type       Meters   Meters   Meters  days hr:min      Meters
+  ---------------------------------------------------------------------------------
+  JD1                  JUNCTION     0.00     0.00     0.00     0  00:00        0.00
+  OD1                  OUTFALL      0.00     0.00     0.00     0  00:00        0.00
+  
+  
+  *******************
+  Node Inflow Summary
+  *******************
+
+  -------------------------------------------------------------------------------------------------
+                                  Maximum  Maximum                  Lateral       Total        Flow
+                                  Lateral    Total  Time of Max      Inflow      Inflow     Balance
+                                   Inflow   Inflow   Occurrence      Volume      Volume       Error
+  Node                 Type           CMS      CMS  days hr:min    10^6 ltr    10^6 ltr     Percent
+  -------------------------------------------------------------------------------------------------
+  JD1                  JUNCTION     0.000    0.000     0  00:00           0           0       0.000 ltr
+  OD1                  OUTFALL      0.000    0.000     0  00:00           0           0       0.000 ltr
+  
+  
+  **********************
+  Node Surcharge Summary
+  **********************
+  
+  No nodes were surcharged.
+  
+  
+  *********************
+  Node Flooding Summary
+  *********************
+  
+  No nodes were flooded.
+  
+  
+  ***********************
+  Outfall Loading Summary
+  ***********************
+ 
+  ----------------------------------------------------------- 
+                         Flow       Avg       Max       Total 
+                         Freq      Flow      Flow      Volume 
+  Outfall Node           Pcnt       CMS       CMS    10^6 ltr 
+  -----------------------------------------------------------
+  OD1                    0.00     0.000     0.000       0.000 
+  -----------------------------------------------------------
+  System                 0.00     0.000     0.000       0.000
+  
+  
+  ********************
+  Link Flow Summary
+  ********************
+
+  -----------------------------------------------------------------------------
+                                 Maximum  Time of Max   Maximum    Max/    Max/
+                                  |Flow|   Occurrence   |Veloc|    Full    Full
+  Link                 Type          CMS  days hr:min     m/sec    Flow   Depth
+  -----------------------------------------------------------------------------
+  CD1                  CONDUIT     0.000     0  00:00      0.00    0.00    0.00
+  
+  
+  ***************************
+  Flow Classification Summary
+  ***************************
+
+  -------------------------------------------------------------------------------------
+                      Adjusted    ---------- Fraction of Time in Flow Class ---------- 
+                       /Actual         Up    Down  Sub   Sup   Up    Down  Norm  Inlet 
+  Conduit               Length    Dry  Dry   Dry   Crit  Crit  Crit  Crit  Ltd   Ctrl  
+  -------------------------------------------------------------------------------------
+  CD1                     1.00   1.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00
+  
+  *************************
+  Conduit Surcharge Summary
+  *************************
+  
+  No conduits were surcharged.
+  
+  
+
+  Analysis begun on:  Tue Dec  1 08:35:23 2026
+  Analysis ended on:  Tue Dec  1 08:35:24 2026
+  Total elapsed time: 00:00:01

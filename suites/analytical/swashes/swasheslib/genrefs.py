@@ -93,13 +93,62 @@ def write_reference(case) -> str:
     return str(path)
 
 
+def write_sampson_frictional(case) -> str:
+    """tau = 1e-3 1/s linear-friction reference (paper values a = 3 km,
+    h0 = 10 m, B = 5 m/s). Not gradable against the Manning-only engine."""
+    from . import analytic as an
+    d = config.CASES_DIR / case.id
+    x = _ref_grid(case)
+    rows = [f"# {case.id} — LINEAR-FRICTION reference, tau = {an.SA_TAU} 1/s",
+            "# NOT graded: the engine has Manning friction only "
+            "(formulation mismatch).",
+            "# Sampson, Easton & Singh (2006) ANZIAM J. 47 C373, eqs "
+            "(43)-(47); y-uniform, strip == line.",
+            "t_s,x_m,h_m,q_m2_per_s"]
+    for t in case.compare_times:
+        h, u, _ = an.sampson_canal(x, 0.0 * x, t, tau=an.SA_TAU)
+        for xi, hi, qi in zip(x, h, h * u):
+            rows.append(f"{t:.6g},{xi:.8g},{hi:.10g},{qi:.10g}")
+    path = d / "reference_frictional.csv"
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return str(path)
+
+
 def write_provenance(case, verification_class: str = "analytical",
                      extra: list[str] | None = None) -> str:
     d = config.CASES_DIR / case.id
     d.mkdir(parents=True, exist_ok=True)
     xs = shock_x(case) if (case in STEADY_CASES
                            or case in PSEUDO2D_CASES) else None
-    if verification_class == "analytical":
+    if case.id.startswith("sampson-"):
+        source_lines = [
+            "source:",
+            "  citation: \"Sampson, Easton & Singh (2006), Moving boundary "
+            "shallow water flow above parabolic bottom topography, ANZIAM J. "
+            "47 (EMAC2005) C373-C387\"",
+            "  url: https://journal.austms.org.au/ojs/index.php/ANZIAMJ/"
+            "article/view/1050/983",
+            "  section: \"4.1 flow for tau < p, eqs (43)-(50). Also "
+            "documented as SWASHES 4.2.3 (Delestre et al. 2013, "
+            "arXiv:1110.0288), same a, h0, tau, B; SWASHES uses L = 10000 "
+            "m, here 9000 m. Implemented independently from the paper and "
+            "cross-checked against the SWASHES 4.2.3 formulas\"",
+            "reference:",
+            "  file: reference.csv",
+            "  columns: [t_s, x_m, h_m, q_m2_per_s]",
+            "  note: \"reference.csv is the tau = 0 (FRICTIONLESS) solution: "
+            "the engine has Manning friction only, so it is the only variant "
+            "the engine can be graded against. The linear-friction solution "
+            "(tau = 1e-3 1/s) is reference_frictional.csv and is NOT graded "
+            "(formulation mismatch).\"",
+            "  frictional_file: reference_frictional.csv",
+            "  generator: \"python run_swashes.py gen-refs --cases "
+            f"{case.id}\"",
+            "  independent_implementation: true",
+            "license: unverified   # formula transcribed from the paper; no "
+            "data vendored",
+        ]
+    elif verification_class == "analytical":
         source_lines = [
             "source:",
             "  citation: \"Delestre et al. (2013), SWASHES: a compilation of "
@@ -193,6 +242,8 @@ def main(case_glob: str | None = None, check: bool = False) -> None:
             continue
         ref = write_reference(case)
         prov = write_provenance(case)
+        if case.id.startswith("sampson-"):
+            write_sampson_frictional(case)
         msg = f"{case.id}: {ref}"
         if check:
             worst = self_check(case)

@@ -30,12 +30,15 @@ def _hms(seconds: float) -> str:
 
 
 def _step(seconds: float) -> str:
-    """Timestep token: H:MM:SS for whole seconds, else plain seconds (the
-    refactored engine's parse_time_seconds accepts a bare number; H:MM:SS
-    cannot carry the sub-second report steps the Thacker cases need)."""
+    """Timestep token for REPORT_STEP/WET_STEP/DRY_STEP: H:MM:SS for whole
+    seconds, else H:MM:SS.ss. A bare decimal must not be written here: the
+    engine reads it as legacy decimal HOURS (OptionsHandler.cpp, legacyTime),
+    so "0.25" meant 900 s and the run reported a single end-of-run frame."""
     if abs(seconds - round(seconds)) < 1e-9:
         return _hms(seconds)
-    return f"{seconds:g}"
+    whole = int(seconds)
+    frac = f"{seconds - whole:.6f}".rstrip("0")[1:]        # ".25"
+    return _hms(whole) + frac
 
 
 def strip_ny(case: CaseSpec) -> int:
@@ -53,7 +56,8 @@ def _eta_downstream(case: CaseSpec) -> float:
     return zL + float(h[-1])
 
 
-def build_inp(case: CaseSpec, solver: SolverSpec, h5_name: str) -> str:
+def build_inp(case: CaseSpec, solver: SolverSpec, h5_name: str,
+              init_depth_fmt: str = ".6g", z_fmt: str = ".8g") -> str:
     nx = case.nx
     dx = case.dx
     ny = strip_ny(case)
@@ -154,7 +158,7 @@ def build_inp(case: CaseSpec, solver: SolverSpec, h5_name: str) -> str:
                 if d > 0.0:
                     any_depth = True
                 tri_rows.append(
-                    f"{tv[0]} {tv[1]} {tv[2]} {n_man:g} {d:.6g}")
+                    f"{tv[0]} {tv[1]} {tv[2]} {n_man:g} {d:{init_depth_fmt}}")
                 # Velocity IC only where there is water to carry it.
                 if case.uv02d is not None and d > 0.0:
                     u0, v0 = case.uv02d(np.array([cx]), np.array([cy]))
@@ -248,7 +252,7 @@ def build_inp(case: CaseSpec, solver: SolverSpec, h5_name: str) -> str:
     for iy in range(nvy):
         for ix in range(nvx):
             L.append(f"{VX[vid(ix, iy)]:.6g} {VY[vid(ix, iy)]:.6g} "
-                     f"{Z[iy, ix]:.8g}")
+                     f"{Z[iy, ix]:{z_fmt}}")
     L.append("")
     L.append("[2D_TRIANGLES]")
     L.append(";;V1 V2 V3 MANNINGS_N INIT_DEPTH")
