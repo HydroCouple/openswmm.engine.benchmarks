@@ -241,7 +241,7 @@ vertex z), float64 output. Maximum |eta - eta0| over wet cells and maximum speed
   formulas, transcribed by hand from the arXiv text, in `test_agrees_with_swashes_4_2_3` (tau = 1e-3 and 0; depth and shoreline agree to 1e-9). The critical and
   over-damped regimes (paper eqs 52-58) are **not implemented**. The text of the paper is not kept in the repository.
 - **Geometry:** a parabolic *canal* (bed depends on x only, V = 0), here a 9000 m x 200 m walled strip.
-- **Unit tests** (`swasheslib/tests/test_sampson.py`, 26 tests): PDE residual (continuity and x-momentum by central differences, tau = 1e-3, 0, 4e-3, four times),
+- **Unit tests** (`tests/test_swashes_sampson.py`, 26 tests): PDE residual (continuity and x-momentum by central differences, tau = 1e-3, 0, 4e-3, four times),
   eq (36) for the closed form (45), tau = 0 limit equal to `thacker_planar_1d` (SWASHES 4.2.1) and the paper's frictionless shoreline (26), decay envelope
   exp(-tau t/2), the shoreline function, the SWASHES 4.2.3 cross-check, and that `tau` has no default.
 - **Formulation mismatch (tau > 0 NOT scored).** The engine has Manning friction only. Manning was **not** substituted. The scored configuration is the frictionless
@@ -520,13 +520,11 @@ fbfc7d73 still writes the bare decimal.
 
 ## What is committed (git)
 
-- Not ignored (would be committed): `report.md`, all CSV/PNG, and `levels/` (renamed from `runs/` because `.gitignore:35` ignores `suites/**/runs/`): per-level `errors.csv`, `functionals.csv`,
-  `shoreline.csv`, `run_info.json`, `extract.npz`, `engine_stderr.txt`, `model_rpt.txt` and the coarsest `model.inp` of each case x scheme; plus `findings/` scripts, decks and results. Checked with
-  `git check-ignore`: none of these match an ignore rule (`*.rpt` and `*.out` do, which is why the engine reports are written as `model_rpt.txt`). Old default-precision `model.rpt` files left in the
-  earlier `findings/o2_cfl_sensitivity/*` folders are ignored and would not be committed.
-- The kept per-level extracts (`extract.npz`: centroids, bed, area, depth, vx, vy at the compare times; every frame for Sampson) total **24.7 MB** across the 42 levels and are not git-ignored;
-  `levels/` is 26 MB on disk.
-- `python run_swashes.py convergence-2d analyze` regenerates all CSVs/PNGs from `levels/` without an engine.
+- Committed: `report.md`, the aggregate CSVs and PNGs in this folder, and `findings/` (scripts, decks and results).
+- Not committed (since the PR #18 review, 2026-12-28): `levels/`, the per-run output of each level (`errors.csv`, `functionals.csv`, `shoreline.csv`, `run_info.json`, `extract.npz`,
+  `engine_stderr.txt`, `model_rpt.txt` and the coarsest `model.inp` of each case x scheme). It is git-ignored here and in `convergence_2d_4eb5ff84/` and `convergence_2d_57ca5975/`
+  (26 MB, 2.7 MB and 2.7 MB on disk). Paths under `levels/` quoted in this report therefore exist only after a local `convergence-2d run`; the decks regenerate from the driver.
+- `python run_swashes.py convergence-2d analyze` regenerates all CSVs/PNGs from a local `levels/` without an engine.
 
 ## Not done / unverified
 

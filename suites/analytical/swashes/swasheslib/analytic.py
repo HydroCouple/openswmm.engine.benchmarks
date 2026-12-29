@@ -759,7 +759,7 @@ def thacker2d_planar(x: np.ndarray, y: np.ndarray, t: float,
 #   friction" (Delestre et al. 2013, arXiv:1110.0288): same a, h0, tau, B;
 #   SWASHES uses L = 10 000 m, here L = 9 000 m. Implemented independently from
 #   the paper and cross-checked against the SWASHES §4.2.3 formulas in
-#   swasheslib/tests/test_sampson.py.
+#   tests/test_swashes_sampson.py.
 #
 #   Model (27)-(29): U_t + U U_x + V U_y + tau U + g zeta_x = 0 (same for V),
 #   zeta_t + ((h+zeta)U)_x + ((h+zeta)V)_y = 0 with LINEAR friction tau*U and

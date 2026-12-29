@@ -31,7 +31,7 @@ for name, fn in (("old_token", old), ("fixed_token", fixed)):
     (d / "surface.h5").unlink(); (d / "model.out").unlink(missing_ok=True)
     rows.append([cv._engine_commit(), name, fn(case.report_step), len(t), float(t[0]), float(t[-1]), res["wall_s"]])
     print(rows[-1], flush=True)
-with open(HERE / "frames.csv", "w", newline="") as f:
+with open(HERE / "frames.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f, lineterminator="\n")
     w.writerow(["engine_commit", "deck", "report_step_token", "frames", "first_frame_s", "last_frame_s", "wall_s"])
     w.writerows(rows)

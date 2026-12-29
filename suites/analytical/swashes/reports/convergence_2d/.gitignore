@@ -1,3 +1,3 @@
-# fourth-level field data (97 MB); regenerate with convergence-2d run --levels 4
-levels/*/o?_nx320/extract.npz
-levels/*/o?_nx720/extract.npz
+# per-run output is not committed (PR #18 review); regenerate with
+# python run_swashes.py convergence-2d run (SWASHES_CONV2D_REPORT_DIR selects this folder)
+levels/

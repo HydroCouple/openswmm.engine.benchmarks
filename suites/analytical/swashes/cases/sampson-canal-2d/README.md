@@ -34,7 +34,7 @@ The suite matrix (`run_swashes.py run`) has no `CellPolicy` for this case, so it
 it is scored only by `python run_swashes.py convergence-2d run` (reports/convergence_2d/).
 
 The τ = 0 limit with u0(0) = 0 equals SWASHES 4.2.1 (`thacker_planar_1d`) — confirmed by a unit test
-(`swasheslib/tests/test_sampson.py`) — but at the paper's km scale and on a 2D strip.
+(`tests/test_swashes_sampson.py`) — but at the paper's km scale and on a 2D strip.
 
 ## Tiers (open question)
 
@@ -46,5 +46,5 @@ maintainers: where the tier belongs for the SWASHES suite.
 ## Reproduce
 
     python run_swashes.py gen-refs --cases sampson-canal-2d
-    python -m pytest swasheslib/tests/test_sampson.py
+    python -m pytest tests/test_swashes_sampson.py        # from the repo root
     python run_swashes.py convergence-2d run --cases sampson-canal-2d
